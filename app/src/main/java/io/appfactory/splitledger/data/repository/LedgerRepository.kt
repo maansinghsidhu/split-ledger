@@ -27,13 +27,17 @@ import io.appfactory.splitledger.domain.model.ReceiptBoundingBox
 import io.appfactory.splitledger.domain.model.ReceiptLineItem
 import io.appfactory.splitledger.domain.model.SettlementRecord
 import io.appfactory.splitledger.domain.model.SplitMode
+import io.appfactory.splitledger.platform.ReceiptBitmapUtils
 import io.appfactory.splitledger.platform.SplitLedgerWidgetUpdater
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.io.File
 import java.util.Calendar
 
 data class LedgerSnapshot(
@@ -53,6 +57,11 @@ data class SettlementInput(
     val amountMinor: Long,
     val currencyCode: String,
     val note: String = "Settled in SplitLedger",
+)
+
+data class CacheClearSummary(
+    val deletedFiles: Int,
+    val freedBytes: Long,
 )
 
 /**
@@ -184,9 +193,49 @@ class LedgerRepository(
         return savedId
     }
 
-    suspend fun deleteExpense(expenseId: Long) {
+    suspend fun deleteExpense(expenseId: Long): ExpenseRecord? {
+        val existingExpenses = dao.observeExpensesWithRelations().first()
+        val target = existingExpenses.firstOrNull { it.expense.id == expenseId }?.toDomain()
         dao.deleteExpenseById(expenseId)
+        val orphanPath = target?.receiptImagePath
+        if (!orphanPath.isNullOrBlank()) {
+            val stillReferenced = existingExpenses.any {
+                it.expense.id != expenseId && it.expense.receiptImagePath == orphanPath
+            }
+            if (!stillReferenced) {
+                ReceiptBitmapUtils.deleteReceiptFileIfSafe(context, orphanPath)
+            }
+        }
         SplitLedgerWidgetUpdater.refreshAll(context)
+        return target
+    }
+
+    suspend fun clearTransientCaches(): CacheClearSummary = withContext(Dispatchers.IO) {
+        var count = 0
+        var bytes = 0L
+        listOf(File(context.cacheDir, "exports"), File(context.cacheDir, "shared")).forEach { dir ->
+            if (dir.exists()) {
+                dir.listFiles()?.forEach { file ->
+                    if (file.isFile) {
+                        val size = file.length()
+                        if (file.delete()) {
+                            count++
+                            bytes += size
+                        }
+                    }
+                }
+            }
+        }
+        context.cacheDir.listFiles()?.forEach { file ->
+            if (file.isFile && file.name.startsWith("cam-")) {
+                val size = file.length()
+                if (file.delete()) {
+                    count++
+                    bytes += size
+                }
+            }
+        }
+        CacheClearSummary(deletedFiles = count, freedBytes = bytes)
     }
 
     suspend fun recordSettlement(input: SettlementInput) {
@@ -232,20 +281,22 @@ class LedgerRepository(
         SplitLedgerWidgetUpdater.refreshAll(context)
     }
 
-    suspend fun buildBackupJson(): String {
+    suspend fun buildBackupJson(): String = LedgerExportEngine.encodeBackupJson(buildBackupPayload())
+
+    suspend fun buildCompactBackupJson(): String = LedgerExportEngine.encodeCompactBackupJson(buildBackupPayload())
+
+    private suspend fun buildBackupPayload(): LedgerBackupPayload {
         val snap = snapshotFlow.first()
-        val payload =
-            LedgerBackupPayload(
-                exportedAtMs = System.currentTimeMillis(),
-                defaultCurrency = snap.settings.defaultCurrency,
-                groups = snap.groups,
-                members = snap.members,
-                expenses = snap.expenses,
-                settlements = snap.settlements,
-                budgets = snap.budgets,
-                customRates = snap.customRates,
-            )
-        return LedgerExportEngine.encodeBackupJson(payload)
+        return LedgerBackupPayload(
+            exportedAtMs = System.currentTimeMillis(),
+            defaultCurrency = snap.settings.defaultCurrency,
+            groups = snap.groups,
+            members = snap.members,
+            expenses = snap.expenses,
+            settlements = snap.settlements,
+            budgets = snap.budgets,
+            customRates = snap.customRates,
+        )
     }
 
     private data class PartialSnapshot(
@@ -279,10 +330,8 @@ suspend fun LedgerRepository.loadSampleTripDemo() {
     seedSampleTripInternal()
 }
 
-suspend fun LedgerRepository.restoreFromBackupJson(rawJson: String): Result<Int> {
-    val result = BackupRestoreRunner.restore(context, dao, preferences, rawJson)
-    return result
-}
+suspend fun LedgerRepository.restoreFromBackupJson(rawJson: String): Result<Int> =
+    BackupRestoreRunner.restore(context, dao, preferences, rawJson)
 
 private object BackupRestoreRunner {
     suspend fun restore(
@@ -292,12 +341,17 @@ private object BackupRestoreRunner {
         rawJson: String,
     ): Result<Int> = runCatching {
         val payload = LedgerExportEngine.decodeBackupJson(rawJson).getOrThrow()
+        val sanitizedExpenses =
+            payload.expenses.map { exp ->
+                val safePath = ReceiptBitmapUtils.sanitizeReceiptPath(context, exp.receiptImagePath)
+                exp.copy(receiptImagePath = safePath)
+            }
         dao.clearAllAndRestore(
             groups = payload.groups.map { it.toEntity() },
             members = payload.members.map { it.toEntity() },
-            expenses = payload.expenses.map { it.toEntity() },
-            shares = payload.expenses.flatMap { exp -> exp.shares.map { it.toEntity(exp.id) } },
-            lineItems = payload.expenses.flatMap { exp -> exp.lineItems.map { it.toEntity(exp.id) } },
+            expenses = sanitizedExpenses.map { it.toEntity() },
+            shares = sanitizedExpenses.flatMap { exp -> exp.shares.map { it.toEntity(exp.id) } },
+            lineItems = sanitizedExpenses.flatMap { exp -> exp.lineItems.map { it.toEntity(exp.id) } },
             settlements = payload.settlements.map { it.toEntity() },
             budgets = payload.budgets.map { it.toEntity() },
             customRates =
@@ -308,7 +362,7 @@ private object BackupRestoreRunner {
         preferences.setDefaultCurrency(payload.defaultCurrency)
         payload.groups.firstOrNull()?.let { preferences.setActiveGroupId(it.id) }
         SplitLedgerWidgetUpdater.refreshAll(context)
-        payload.expenses.size
+        sanitizedExpenses.size
     }
 }
 

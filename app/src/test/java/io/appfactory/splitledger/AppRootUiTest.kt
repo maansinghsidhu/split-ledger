@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.printToString
@@ -100,13 +101,19 @@ class AppRootUiTest {
 
         waitForText("FREE TIER")
         composeRule.onNodeWithText("Settings").performClick()
-        waitForText("Free <-> Pro Preview")
+        waitForText("Account, Plans & Backups")
 
-        composeRule.onAllNodes(isToggleable()).onFirst().performClick()
+        scrollVerticalListTo(hasText("Developer / Preview Tools"))
+        composeRule.onNodeWithText("Developer / Preview Tools").performClick()
+        waitForText("Preview Mode (Free <-> Pro)")
+
+        scrollVerticalListTo(hasText("Preview Mode (Free <-> Pro)"))
+        composeRule.onNode(hasText("Preview Mode (Free <-> Pro)") and isToggleable()).performClick()
+        composeRule.onAllNodes(verticalScrollableMatcher).onFirst().performScrollToIndex(0)
         waitForText("PRO VISION")
         composeRule.onNodeWithText("PRO VISION").assertIsDisplayed()
 
-        composeRule.onNodeWithText("Scan & Split").performClick()
+        composeRule.onNodeWithText("Scan").performClick()
         waitForText("Bistro Ramen & Izakaya")
         composeRule.onNodeWithText("Bistro Ramen & Izakaya").performScrollTo().performClick()
 

@@ -119,4 +119,78 @@ class ReceiptLineParserAndCatalogTest {
         assertEquals(-1250L, MoneyFormatter.parseToMinor("-12.50", "USD"))
         assertEquals(1520L, MoneyFormatter.parseToMinor("1,520", "JPY"))
     }
+
+    @Test
+    fun parseWordBoundaries_doesNotMisclassifyCurrencySubstringsOrCavatappiAsTax() {
+        val lines =
+            listOf(
+                OcrTextLine("SUNNY BISTRO", 0.10f, 0.05f, 0.80f, 0.09f),
+                OcrTextLine("AVOCADO TOAST 12.50", 0.08f, 0.15f, 0.92f, 0.19f),
+                OcrTextLine("AUDIO CABLE 19.99", 0.08f, 0.22f, 0.92f, 0.26f),
+                OcrTextLine("CAVATAPPI PASTA 16.00", 0.08f, 0.29f, 0.92f, 0.33f),
+                OcrTextLine("TOTAL 48.49", 0.08f, 0.40f, 0.92f, 0.44f),
+            )
+        val parsed =
+            ReceiptLineParser.parse(
+                OcrRecognitionResult(
+                    rawText = lines.joinToString("\n") { it.text },
+                    lines = lines,
+                    engineName = "Test OCR",
+                    confidence = 0.95f,
+                ),
+            )
+
+        assertEquals("USD", parsed.currencyCode)
+        assertEquals(0L, parsed.taxMinor)
+        assertEquals(3, parsed.lineItems.size)
+        assertEquals("AVOCADO TOAST", parsed.lineItems[0].name)
+        assertEquals(1250L, parsed.lineItems[0].lineTotalMinor)
+        assertEquals("AUDIO CABLE", parsed.lineItems[1].name)
+        assertEquals(1999L, parsed.lineItems[1].lineTotalMinor)
+        assertEquals("CAVATAPPI PASTA", parsed.lineItems[2].name)
+        assertEquals(1600L, parsed.lineItems[2].lineTotalMinor)
+    }
+
+    @Test
+    fun parseThousandsSeparators_scalesProperlyForUsdAndZeroDecimalJpy() {
+        val usdLines =
+            listOf(
+                OcrTextLine("OMAKASE HOUSE", 0.10f, 0.05f, 0.80f, 0.09f),
+                OcrTextLine("OMAKASE 12,800", 0.08f, 0.15f, 0.92f, 0.19f),
+                OcrTextLine("TAX 1,280", 0.08f, 0.22f, 0.92f, 0.26f),
+            )
+        val usdParsed =
+            ReceiptLineParser.parse(
+                OcrRecognitionResult(
+                    rawText = usdLines.joinToString("\n") { it.text },
+                    lines = usdLines,
+                    engineName = "Test OCR",
+                    confidence = 0.95f,
+                ),
+            )
+        assertEquals("USD", usdParsed.currencyCode)
+        assertEquals(1280000L, usdParsed.lineItems.single().lineTotalMinor)
+        assertEquals(128000L, usdParsed.taxMinor)
+        assertEquals(1408000L, usdParsed.totalMinor)
+
+        val jpyLines =
+            listOf(
+                OcrTextLine("TOKYO SUSHI JPY", 0.10f, 0.05f, 0.80f, 0.09f),
+                OcrTextLine("OMAKASE 12,800", 0.08f, 0.15f, 0.92f, 0.19f),
+                OcrTextLine("TAX 1,280", 0.08f, 0.22f, 0.92f, 0.26f),
+            )
+        val jpyParsed =
+            ReceiptLineParser.parse(
+                OcrRecognitionResult(
+                    rawText = jpyLines.joinToString("\n") { it.text },
+                    lines = jpyLines,
+                    engineName = "Test OCR",
+                    confidence = 0.95f,
+                ),
+            )
+        assertEquals("JPY", jpyParsed.currencyCode)
+        assertEquals(12800L, jpyParsed.lineItems.single().lineTotalMinor)
+        assertEquals(1280L, jpyParsed.taxMinor)
+        assertEquals(14080L, jpyParsed.totalMinor)
+    }
 }

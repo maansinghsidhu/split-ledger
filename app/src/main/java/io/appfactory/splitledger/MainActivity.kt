@@ -6,18 +6,23 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import io.appfactory.splitledger.data.preferences.AppThemeMode
 import io.appfactory.splitledger.data.preferences.UserSettings
+import io.appfactory.splitledger.platform.ReceiptBitmapUtils
 import io.appfactory.splitledger.ui.AppRoot
 import io.appfactory.splitledger.ui.SplitLedgerDestination
 import io.appfactory.splitledger.ui.theme.SplitLedgerTheme
@@ -26,6 +31,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
+import android.graphics.Color as AndroidColor
 
 class MainActivity : ComponentActivity() {
     private lateinit var appContainer: AppContainer
@@ -34,6 +40,7 @@ class MainActivity : ComponentActivity() {
     private var launchEventToken by mutableIntStateOf(0)
     private var addExpenseEventToken by mutableIntStateOf(0)
     private var pendingSharedUri by mutableStateOf<Uri?>(null)
+    private var pendingSharedError by mutableStateOf<String?>(null)
 
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,15 +58,50 @@ class MainActivity : ComponentActivity() {
                 .collectAsStateWithLifecycle(initialValue = UserSettings())
             val widthSizeClass = calculateWindowSizeClass(this).widthSizeClass
             val isExpanded = widthSizeClass != WindowWidthSizeClass.Compact
+            val systemDark = isSystemInDarkTheme()
+            val darkTheme =
+                when (settings.themeMode) {
+                    AppThemeMode.SYSTEM -> systemDark
+                    AppThemeMode.LIGHT -> false
+                    AppThemeMode.DARK -> true
+                }
 
-            SplitLedgerTheme(dynamicColor = settings.dynamicColor) {
+            LaunchedEffect(darkTheme) {
+                enableEdgeToEdge(
+                    statusBarStyle =
+                        if (darkTheme) {
+                            SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+                        } else {
+                            SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+                        },
+                    navigationBarStyle =
+                        if (darkTheme) {
+                            SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+                        } else {
+                            SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+                        },
+                )
+            }
+
+            SplitLedgerTheme(
+                darkTheme = darkTheme,
+                dynamicColor = settings.dynamicColor,
+                hapticsEnabled = settings.hapticsEnabled,
+            ) {
                 AppRoot(
                     appContainer = appContainer,
                     isExpandedWidth = isExpanded,
                     initialDestination = launchDestination,
                     launchAddExpenseOnStart = launchAddExpense,
                     pendingSharedUri = pendingSharedUri,
+                    pendingSharedError = pendingSharedError,
                     onConsumedSharedUri = { pendingSharedUri = null },
+                    onConsumedSharedError = { pendingSharedError = null },
+                    onConsumedLaunchEvent = { launchEventToken = 0 },
+                    onConsumedAddExpense = {
+                        launchAddExpense = false
+                        addExpenseEventToken = 0
+                    },
                     launchEventToken = launchEventToken,
                     addExpenseEventToken = addExpenseEventToken,
                 )
@@ -109,10 +151,15 @@ class MainActivity : ComponentActivity() {
                     val safeUri =
                         withContext(Dispatchers.IO) {
                             copySharedUriToCache(appContext, sharedUri)
-                        } ?: sharedUri
-                    pendingSharedUri = safeUri
-                    launchDestination = SplitLedgerDestination.SCAN_SPLIT
-                    launchEventToken++
+                        }
+                    if (safeUri != null) {
+                        pendingSharedUri = safeUri
+                        launchDestination = SplitLedgerDestination.SCAN_SPLIT
+                        launchEventToken++
+                    } else {
+                        pendingSharedError =
+                            "Shared receipt is too large (max 25 MB) or cannot be read."
+                    }
                 }
                 intent.action = Intent.ACTION_MAIN
                 intent.removeExtra(Intent.EXTRA_STREAM)
@@ -147,6 +194,7 @@ class MainActivity : ComponentActivity() {
         val isPdf = mime.contains("pdf") || uri.toString().lowercase().endsWith(".pdf")
         val ext = if (isPdf) "pdf" else "jpg"
         val dir = File(appContext.cacheDir, "shared").apply { mkdirs() }
+        ReceiptBitmapUtils.pruneOldFiles(dir)
         val outFile = File(dir, "shared-${System.currentTimeMillis()}.$ext")
         appContext.contentResolver.openInputStream(uri)?.use { input ->
             val buffer = ByteArray(8 * 1024)
@@ -156,7 +204,10 @@ class MainActivity : ComponentActivity() {
                     val read = input.read(buffer)
                     if (read == -1) break
                     copied += read
-                    if (copied > MAX_SHARED_BYTES) return@runCatching null
+                    if (copied > MAX_SHARED_BYTES) {
+                        outFile.delete()
+                        return@runCatching null
+                    }
                     output.write(buffer, 0, read)
                 }
             }

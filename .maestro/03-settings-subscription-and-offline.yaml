@@ -1,0 +1,43 @@
+appId: io.appfactory.splitledger
+---
+- launchApp:
+    clearState: true
+- tapOn: "Settings"
+- assertVisible: "Settings"
+- scrollUntilVisible:
+    element: "Upgrade & Compare"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Upgrade & Compare"
+- assertVisible: "SplitLedger Pro Vision"
+- scrollUntilVisible:
+    element: "Monthly"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Monthly"
+- scrollUntilVisible:
+    element: "Yearly"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Yearly"
+- scrollUntilVisible:
+    element: "Lifetime"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Lifetime"
+- scrollUntilVisible:
+    element: "Restore Purchases"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Restore Purchases"
+- tapOn: "Back"
+- scrollUntilVisible:
+    element: "Configure Local Profile"
+    direction: UP
+    timeout: 20000
+- assertVisible: "OFFLINE FOSS MODE"
+- tapOn: "Configure Local Profile"
+- assertVisible: "Local FOSS Profile"
+- tapOn: "Save Profile"
+- assertVisible: "Local FOSS User"
+- assertVisible: "Log Out"

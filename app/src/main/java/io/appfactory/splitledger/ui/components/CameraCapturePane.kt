@@ -52,6 +52,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.exifinterface.media.ExifInterface
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import java.io.File
@@ -66,6 +68,7 @@ fun ReceiptCameraCaptureCard(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     var hasCameraPermission by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
@@ -73,6 +76,19 @@ fun ReceiptCameraCaptureCard(
         )
     }
     var cameraUnavailable by remember { mutableStateOf(false) }
+
+    DisposableEffect(lifecycleOwner, context) {
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    hasCameraPermission =
+                        ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+                        PackageManager.PERMISSION_GRANTED
+                }
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     val permissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -114,6 +130,7 @@ private fun CameraLiveCaptureBody(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var imageCapture by remember { mutableStateOf<ImageCapture?>(null) }
+    var isCapturing by remember { mutableStateOf(false) }
     val ioExecutor = remember { Executors.newSingleThreadExecutor() }
 
     DisposableEffect(Unit) {
@@ -146,13 +163,27 @@ private fun CameraLiveCaptureBody(
     ) {
         Button(
             onClick = {
-                capturePhotoToBitmap(context, ioExecutor, imageCapture, onCapturedBitmap, onCameraError)
+                isCapturing = true
+                capturePhotoToBitmap(
+                    context = context,
+                    ioExecutor = ioExecutor,
+                    capture = imageCapture,
+                    onCapturedBitmap = { bmp ->
+                        isCapturing = false
+                        onCapturedBitmap(bmp)
+                    },
+                    onError = {
+                        isCapturing = false
+                        onCameraError()
+                    },
+                )
             },
+            enabled = imageCapture != null && !isCapturing,
             modifier = Modifier.weight(1f).heightIn(min = 48.dp),
         ) {
             Icon(Icons.Outlined.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Snap Receipt")
+            Text(if (isCapturing) "Capturing..." else "Snap Receipt")
         }
         OutlinedButton(
             onClick = onPickFromGallery,
@@ -210,10 +241,12 @@ private fun CameraPreviewView(
     val previewView = remember { PreviewView(context) }
 
     DisposableEffect(lifecycleOwner) {
+        var disposed = false
         val providerFuture = ProcessCameraProvider.getInstance(context)
         val executor = ContextCompat.getMainExecutor(context)
         val listener =
             Runnable {
+                if (disposed) return@Runnable
                 runCatching {
                     val provider = providerFuture.get()
                     val preview = Preview.Builder().build().also { it.surfaceProvider = previewView.surfaceProvider }
@@ -228,6 +261,7 @@ private fun CameraPreviewView(
             }
         providerFuture.addListener(listener, executor)
         onDispose {
+            disposed = true
             runCatching { if (providerFuture.isDone) providerFuture.get().unbindAll() }
         }
     }

@@ -240,11 +240,17 @@ fun ReceiptTapeHeaderBar(
     ) {
         Text(
             text = leftLabel.uppercase(),
+            modifier = Modifier.weight(1f, fill = false),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = rightLabel.uppercase(),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -291,8 +297,8 @@ fun ProPreviewBottomSheet(
                 if (isBillingLive) {
                     "Unlock on-device itemized receipt OCR, Tap-to-Claim overlays, and batch tax bundles."
                 } else {
-                    "Billing is disabled in pre-console preview mode. Toggle Pro Preview freely to " +
-                        "test every AI & Vision workflow offline."
+                    "Explore itemized receipt OCR, Tap-to-Claim bounding boxes, and batch PDF tax bundles " +
+                        "using local Pro preview."
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -312,7 +318,7 @@ fun ProPreviewBottomSheet(
                     onClick = onDismiss,
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 ) {
-                    Text("Keep ${currentTier.name}")
+                    Text(if (currentTier == AppTier.PRO) "Keep Pro" else "Keep Free")
                 }
                 Button(
                     onClick = {

@@ -14,6 +14,7 @@ object ShareFileHelper {
         contents: String,
     ): File = withContext(Dispatchers.IO) {
         val dir = File(context.cacheDir, "exports").apply { mkdirs() }
+        ReceiptBitmapUtils.pruneOldFiles(dir)
         File(dir, filename).apply { writeText(contents) }
     }
 

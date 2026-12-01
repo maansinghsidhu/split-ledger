@@ -9,6 +9,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
+import io.appfactory.splitledger.BuildConfig
+import io.appfactory.splitledger.data.preferences.AppThemeMode
 import io.appfactory.splitledger.data.preferences.UserSettings
 import io.appfactory.splitledger.data.repository.LedgerRepository
 import io.appfactory.splitledger.data.repository.restoreFromBackupJson
@@ -16,13 +18,16 @@ import io.appfactory.splitledger.domain.export.LedgerExportEngine
 import io.appfactory.splitledger.platform.AccountAuthCapabilities
 import io.appfactory.splitledger.platform.AccountAuthRepository
 import io.appfactory.splitledger.platform.AppTier
+import io.appfactory.splitledger.platform.AuthProviderKind
 import io.appfactory.splitledger.platform.AuthResult
 import io.appfactory.splitledger.platform.AuthState
 import io.appfactory.splitledger.platform.CloudLedgerSyncRepository
+import io.appfactory.splitledger.platform.DeleteAccountResult
 import io.appfactory.splitledger.platform.DistributionInfo
 import io.appfactory.splitledger.platform.EntitlementRepository
 import io.appfactory.splitledger.platform.EntitlementSource
 import io.appfactory.splitledger.platform.ShareFileHelper
+import io.appfactory.splitledger.ui.screens.subscription.BillingPlanOption
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,9 +35,84 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
+import java.util.Locale
+
+sealed interface DeleteAccountDialogState {
+    data object Hidden : DeleteAccountDialogState
+
+    data object StepOneExplain : DeleteAccountDialogState
+
+    data object StepTwoConfirm : DeleteAccountDialogState
+
+    data class RequiresReauth(
+        val providerKind: AuthProviderKind,
+        val email: String,
+        val errorMessage: String? = null,
+        val isSubmitting: Boolean = false,
+    ) : DeleteAccountDialogState
+
+    data object Deleting : DeleteAccountDialogState
+}
+
+sealed interface SettingsPrefAction {
+    data class SetThemeMode(val mode: AppThemeMode) : SettingsPrefAction
+
+    data class SetDynamicColor(val enabled: Boolean) : SettingsPrefAction
+
+    data class SetHapticsEnabled(val enabled: Boolean) : SettingsPrefAction
+
+    data class SetDefaultCurrency(val code: String) : SettingsPrefAction
+
+    data class SetDefaultTipPercent(val percent: Int) : SettingsPrefAction
+
+    data class SetDefaultTaxPercent(val percent: Int) : SettingsPrefAction
+
+    data object ClearTransientCache : SettingsPrefAction
+}
+
+sealed interface SettingsAuthAction {
+    data class SignInGoogle(val activity: Activity?) : SettingsAuthAction
+
+    data class SignInEmail(val email: String, val password: String) : SettingsAuthAction
+
+    data class CreateAccount(val displayName: String, val email: String, val password: String) : SettingsAuthAction
+
+    data class SendPasswordReset(val email: String) : SettingsAuthAction
+
+    data class SignInPreview(val displayName: String, val email: String) : SettingsAuthAction
+
+    data object ClearAuthError : SettingsAuthAction
+
+    data object SyncNow : SettingsAuthAction
+
+    data object SignOut : SettingsAuthAction
+}
+
+sealed interface DeleteAccountAction {
+    data object Start : DeleteAccountAction
+
+    data object AdvanceToConfirm : DeleteAccountAction
+
+    data object ConfirmDelete : DeleteAccountAction
+
+    data class ReauthGoogle(val activity: Activity?) : DeleteAccountAction
+
+    data class ReauthPassword(val password: String) : DeleteAccountAction
+
+    data object Dismiss : DeleteAccountAction
+}
+
+private data class SettingsExtraState(
+    val isSyncing: Boolean = false,
+    val authBusy: Boolean = false,
+    val authErrorMessage: String? = null,
+    val statusMessage: String? = null,
+    val deleteDialogState: DeleteAccountDialogState = DeleteAccountDialogState.Hidden,
+)
 
 data class SettingsUiState(
     val tier: AppTier = AppTier.FREE,
@@ -40,15 +120,21 @@ data class SettingsUiState(
     val isBillingLive: Boolean = false,
     val distributionChannel: String = DistributionInfo.CHANNEL,
     val isFossFlavor: Boolean = DistributionInfo.IS_FOSS,
+    val appVersionLabel: String = "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
     val settings: UserSettings = UserSettings(),
     val authState: AuthState = AuthState.SignedOut,
-    val authCapabilities: AccountAuthCapabilities = AccountAuthCapabilities(false, false, "", ""),
+    val authCapabilities: AccountAuthCapabilities =
+        AccountAuthCapabilities(supportsGoogleSignIn = false, modeTitle = "", modeDescription = ""),
     val groupCount: Int = 0,
     val expenseCount: Int = 0,
     val isSyncing: Boolean = false,
+    val authBusy: Boolean = false,
+    val authErrorMessage: String? = null,
     val statusMessage: String? = null,
+    val deleteDialogState: DeleteAccountDialogState = DeleteAccountDialogState.Hidden,
 )
 
+@Suppress("TooManyFunctions")
 class SettingsViewModel(
     private val repository: LedgerRepository,
     private val entitlementRepository: EntitlementRepository,
@@ -57,8 +143,7 @@ class SettingsViewModel(
     @Suppress("unused")
     private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
-    private val isSyncing = MutableStateFlow(false)
-    private val statusMessage = MutableStateFlow<String?>(null)
+    private val extraState = MutableStateFlow(SettingsExtraState())
 
     val uiState: StateFlow<SettingsUiState> =
         combine(
@@ -66,8 +151,8 @@ class SettingsViewModel(
             entitlementRepository.tier,
             entitlementRepository.source,
             accountAuthRepository.authState,
-            isSyncing,
-        ) { snap, tier, source, auth, syncing ->
+            extraState,
+        ) { snap, tier, source, auth, extra ->
             SettingsUiState(
                 tier = tier,
                 entitlementSource = source,
@@ -79,10 +164,12 @@ class SettingsViewModel(
                 authCapabilities = accountAuthRepository.capabilities,
                 groupCount = snap.groups.size,
                 expenseCount = snap.expenses.size,
-                isSyncing = syncing,
+                isSyncing = extra.isSyncing,
+                authBusy = extra.authBusy,
+                authErrorMessage = extra.authErrorMessage,
+                statusMessage = extra.statusMessage,
+                deleteDialogState = extra.deleteDialogState,
             )
-        }.combine(statusMessage) { state, msg ->
-            state.copy(statusMessage = msg)
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
@@ -91,111 +178,110 @@ class SettingsViewModel(
 
     fun toggleProPreview(enablePro: Boolean) {
         viewModelScope.launch {
-            try {
+            runCatchingCancellable {
                 entitlementRepository.setPreviewTier(if (enablePro) AppTier.PRO else AppTier.FREE)
-                statusMessage.value = if (enablePro) "Switched to Pro Vision Preview" else "Switched to Free Tier"
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                statusMessage.value = "Could not update preview tier."
+                setStatus(if (enablePro) "Switched to SplitLedger Pro preview" else "Switched to SplitLedger Free")
+            } ?: setStatus("Could not update subscription preview.")
+        }
+    }
+
+    fun selectUpgradePlan(plan: BillingPlanOption) {
+        if (!entitlementRepository.isBillingLive) {
+            toggleProPreview(true)
+            return
+        }
+        viewModelScope.launch {
+            setStatus("Play Billing purchase flow for ${plan.title} is starting soon.")
+        }
+    }
+
+    fun refreshPurchases() {
+        viewModelScope.launch {
+            runCatchingCancellable {
+                entitlementRepository.refreshEntitlements()
+                val isPro = entitlementRepository.tier.value == AppTier.PRO
+                setStatus(
+                    if (isPro) {
+                        "SplitLedger Pro entitlement active."
+                    } else {
+                        "No prior Play purchase found — Free plan active."
+                    },
+                )
+            } ?: setStatus("Could not refresh purchases right now.")
+        }
+    }
+
+    fun onPreferenceAction(action: SettingsPrefAction) {
+        viewModelScope.launch {
+            when (action) {
+                is SettingsPrefAction.SetThemeMode -> repository.preferences.setThemeMode(action.mode)
+                is SettingsPrefAction.SetDynamicColor -> repository.preferences.setDynamicColor(action.enabled)
+                is SettingsPrefAction.SetHapticsEnabled -> repository.preferences.setHapticsEnabled(action.enabled)
+                is SettingsPrefAction.SetDefaultCurrency -> {
+                    repository.preferences.setDefaultCurrency(action.code)
+                    setStatus("Default currency set to ${action.code}")
+                }
+                is SettingsPrefAction.SetDefaultTipPercent ->
+                    repository.preferences.setDefaultTipPercent(action.percent)
+                is SettingsPrefAction.SetDefaultTaxPercent ->
+                    repository.preferences.setDefaultTaxPercent(action.percent)
+                SettingsPrefAction.ClearTransientCache -> {
+                    val summary = repository.clearTransientCaches()
+                    val mb = String.format(Locale.US, "%.2f", summary.freedBytes / (1024f * 1024f))
+                    setStatus(
+                        if (summary.removedFiles == 0) {
+                            "Temporary cache is already clean."
+                        } else {
+                            "Cleared ${summary.removedFiles} cached file(s) ($mb MB freed)."
+                        },
+                    )
+                }
             }
         }
     }
 
-    fun setDynamicColor(enabled: Boolean) {
+    fun onAuthAction(action: SettingsAuthAction) {
         viewModelScope.launch {
-            try {
-                repository.preferences.setDynamicColor(enabled)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                statusMessage.value = "Could not save theme preference."
-            }
-        }
-    }
-
-    fun setDefaultCurrency(code: String) {
-        viewModelScope.launch {
-            try {
-                repository.preferences.setDefaultCurrency(code)
-                statusMessage.value = "Default currency set to $code"
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                statusMessage.value = "Could not save currency preference."
-            }
-        }
-    }
-
-    fun signInWithGoogle(activity: Activity?) {
-        viewModelScope.launch {
-            try {
-                statusMessage.value =
-                    when (val res = accountAuthRepository.signInWithGoogle(activity)) {
-                        is AuthResult.Success -> "Signed in as ${res.user.displayName}"
-                        AuthResult.Cancelled -> "Sign-in cancelled"
-                        is AuthResult.Error -> res.message
+            when (action) {
+                SettingsAuthAction.ClearAuthError -> extraState.update { it.copy(authErrorMessage = null) }
+                SettingsAuthAction.SyncNow -> syncSnapshotInternal()
+                SettingsAuthAction.SignOut -> signOutInternal()
+                is SettingsAuthAction.SendPasswordReset -> sendResetInternal(action.email)
+                is SettingsAuthAction.SignInGoogle ->
+                    handleAuthSubmission { accountAuthRepository.signInWithGoogle(action.activity) }
+                is SettingsAuthAction.SignInEmail ->
+                    handleAuthSubmission { accountAuthRepository.signInWithEmail(action.email, action.password) }
+                is SettingsAuthAction.CreateAccount ->
+                    handleAuthSubmission {
+                        accountAuthRepository.createAccountWithEmail(
+                            action.displayName,
+                            action.email,
+                            action.password,
+                        )
                     }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                statusMessage.value = "Sign-in failed."
+                is SettingsAuthAction.SignInPreview ->
+                    handleAuthSubmission { accountAuthRepository.signInPreview(action.displayName, action.email) }
             }
         }
     }
 
-    fun signInPreviewProfile(
-        displayName: String,
-        email: String,
-    ) {
-        viewModelScope.launch {
-            try {
-                val res = accountAuthRepository.signInPreview(displayName, email)
-                if (res is AuthResult.Success) {
-                    statusMessage.value = "Active profile: ${res.user.displayName}"
+    fun onDeleteAccountAction(action: DeleteAccountAction) {
+        when (action) {
+            DeleteAccountAction.Start ->
+                extraState.update { it.copy(deleteDialogState = DeleteAccountDialogState.StepOneExplain) }
+            DeleteAccountAction.AdvanceToConfirm ->
+                extraState.update { it.copy(deleteDialogState = DeleteAccountDialogState.StepTwoConfirm) }
+            DeleteAccountAction.Dismiss ->
+                extraState.update { it.copy(deleteDialogState = DeleteAccountDialogState.Hidden) }
+            DeleteAccountAction.ConfirmDelete -> viewModelScope.launch { executeAccountDeletion() }
+            is DeleteAccountAction.ReauthGoogle ->
+                viewModelScope.launch {
+                    reauthAndDelete { accountAuthRepository.reauthenticateWithGoogle(action.activity) }
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                statusMessage.value = "Could not activate preview profile."
-            }
-        }
-    }
-
-    fun syncSnapshotNow() {
-        viewModelScope.launch {
-            isSyncing.value = true
-            try {
-                val backupJson = repository.buildBackupJson()
-                val state = uiState.value
-                val result =
-                    cloudSyncRepository.syncSnapshot(state.authState, backupJson, state.expenseCount, state.groupCount)
-                result.onSuccess { syncRes ->
-                    accountAuthRepository.updateSyncTimestamp("${syncRes.summary} (${syncRes.destinationLabel})")
-                    statusMessage.value = syncRes.summary
-                }.onFailure { err ->
-                    statusMessage.value = "Sync failed: ${err.message}"
+            is DeleteAccountAction.ReauthPassword ->
+                viewModelScope.launch {
+                    reauthAndDelete { accountAuthRepository.reauthenticateWithPassword(action.password) }
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                statusMessage.value = "Sync failed."
-            } finally {
-                isSyncing.value = false
-            }
-        }
-    }
-
-    fun signOut() {
-        viewModelScope.launch {
-            try {
-                accountAuthRepository.signOut()
-                statusMessage.value = "Signed out — all local ledger data stays on device"
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                statusMessage.value = "Could not sign out."
-            }
         }
     }
 
@@ -206,19 +292,175 @@ class SettingsViewModel(
     ) {
         val appContext = context.applicationContext
         viewModelScope.launch {
-            try {
+            runCatchingCancellable {
                 val msg = SettingsBackupHelper.execute(appContext, repository, exportCsv, restoreUri)
-                if (msg != null) statusMessage.value = msg
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                statusMessage.value = "Backup action failed."
-            }
+                if (msg != null) setStatus(msg)
+            } ?: setStatus("Backup action failed.")
         }
     }
 
     internal fun clearMessageInternal() {
-        statusMessage.value = null
+        extraState.update { it.copy(statusMessage = null) }
+    }
+
+    private suspend fun handleAuthSubmission(block: suspend () -> AuthResult) {
+        extraState.update { it.copy(authBusy = true, authErrorMessage = null) }
+        try {
+            when (val res = block()) {
+                is AuthResult.Success ->
+                    extraState.update {
+                        it.copy(
+                            authBusy = false,
+                            authErrorMessage = null,
+                            statusMessage = "Signed in as ${res.user.displayName}",
+                        )
+                    }
+                AuthResult.Cancelled ->
+                    extraState.update {
+                        it.copy(authBusy = false, statusMessage = "Sign-in cancelled.")
+                    }
+                is AuthResult.Error ->
+                    extraState.update {
+                        it.copy(authBusy = false, authErrorMessage = res.message)
+                    }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            extraState.update {
+                it.copy(authBusy = false, authErrorMessage = "Authentication failed. Please try again.")
+            }
+        }
+    }
+
+    private suspend fun sendResetInternal(email: String) {
+        extraState.update { it.copy(authBusy = true, authErrorMessage = null) }
+        try {
+            accountAuthRepository.sendPasswordResetEmail(email)
+                .onSuccess { msg -> extraState.update { it.copy(authBusy = false, statusMessage = msg) } }
+                .onFailure { err ->
+                    extraState.update {
+                        it.copy(
+                            authBusy = false,
+                            authErrorMessage = err.message ?: "Could not send password reset email.",
+                        )
+                    }
+                }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            extraState.update {
+                it.copy(authBusy = false, authErrorMessage = "Could not send password reset email.")
+            }
+        }
+    }
+
+    private suspend fun syncSnapshotInternal() {
+        extraState.update { it.copy(isSyncing = true) }
+        try {
+            val backupJson = repository.buildCompactBackupJson()
+            val state = uiState.value
+            val result =
+                cloudSyncRepository.syncSnapshot(state.authState, backupJson, state.expenseCount, state.groupCount)
+            result.onSuccess { syncRes ->
+                accountAuthRepository.updateSyncTimestamp("${syncRes.summary} (${syncRes.destinationLabel})")
+                setStatus(syncRes.summary)
+            }.onFailure { err ->
+                setStatus("Sync failed: ${err.message ?: "Please check your connection."}")
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            setStatus("Sync failed. Your local ledger remains intact.")
+        } finally {
+            extraState.update { it.copy(isSyncing = false) }
+        }
+    }
+
+    private suspend fun signOutInternal() {
+        runCatchingCancellable {
+            accountAuthRepository.signOut()
+            setStatus("Logged out — all local ledger data stays safe on your device.")
+        } ?: setStatus("Could not log out.")
+    }
+
+    private suspend fun executeAccountDeletion() {
+        extraState.update { it.copy(deleteDialogState = DeleteAccountDialogState.Deleting) }
+        val result =
+            accountAuthRepository.deleteAccount { uid ->
+                cloudSyncRepository.deleteCloudBackup(uid)
+            }
+        when (result) {
+            DeleteAccountResult.Success -> {
+                extraState.update {
+                    it.copy(
+                        deleteDialogState = DeleteAccountDialogState.Hidden,
+                        statusMessage = "Account & cloud backup deleted. Local ledger data stays on this device.",
+                    )
+                }
+            }
+            is DeleteAccountResult.RequiresRecentLogin -> {
+                extraState.update {
+                    it.copy(
+                        deleteDialogState =
+                        DeleteAccountDialogState.RequiresReauth(
+                            providerKind = result.providerKind,
+                            email = result.email,
+                            errorMessage = result.message,
+                        ),
+                    )
+                }
+            }
+            is DeleteAccountResult.Error -> {
+                extraState.update {
+                    it.copy(
+                        deleteDialogState = DeleteAccountDialogState.Hidden,
+                        statusMessage = result.message,
+                    )
+                }
+            }
+        }
+    }
+
+    private suspend fun reauthAndDelete(reauthBlock: suspend () -> AuthResult) {
+        val currentReauth = extraState.value.deleteDialogState as? DeleteAccountDialogState.RequiresReauth ?: return
+        extraState.update { it.copy(deleteDialogState = currentReauth.copy(isSubmitting = true, errorMessage = null)) }
+        when (val res = reauthBlock()) {
+            is AuthResult.Success -> executeAccountDeletion()
+            AuthResult.Cancelled ->
+                extraState.update {
+                    it.copy(
+                        deleteDialogState =
+                        currentReauth.copy(
+                            isSubmitting = false,
+                            errorMessage = "Verification cancelled.",
+                        ),
+                    )
+                }
+            is AuthResult.Error ->
+                extraState.update {
+                    it.copy(
+                        deleteDialogState =
+                        currentReauth.copy(
+                            isSubmitting = false,
+                            errorMessage = res.message,
+                        ),
+                    )
+                }
+        }
+    }
+
+    private fun setStatus(message: String) {
+        extraState.update { it.copy(statusMessage = message) }
+    }
+
+    private suspend inline fun runCatchingCancellable(crossinline block: suspend () -> Unit): Unit? = try {
+        block()
+        Unit
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
     }
 
     class Factory(

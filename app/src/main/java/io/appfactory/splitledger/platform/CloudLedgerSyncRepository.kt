@@ -17,4 +17,6 @@ interface CloudLedgerSyncRepository {
         expenseCount: Int,
         groupCount: Int,
     ): Result<SyncSnapshotResult>
+
+    suspend fun deleteCloudBackup(uid: String): Result<Unit>
 }

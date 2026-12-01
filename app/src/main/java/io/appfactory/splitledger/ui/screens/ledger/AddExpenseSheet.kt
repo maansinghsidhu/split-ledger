@@ -234,6 +234,8 @@ fun AddExpenseBottomSheet(
     defaultCurrency: String,
     onDismiss: () -> Unit,
     onSaveExpense: (ExpenseRecord) -> Unit,
+    defaultTaxPercent: Int = 0,
+    defaultTipPercent: Int = 0,
 ) {
     val appContext = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
@@ -243,12 +245,19 @@ fun AddExpenseBottomSheet(
     val customInputs = sheetData.customInputs
 
     val photoPicker =
-        rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
             if (uri != null) {
                 scope.launch {
                     val bitmap = ReceiptBitmapUtils.decodeReceiptOrPdfBitmap(appContext, uri)
                     if (bitmap != null) {
-                        form.attachedReceiptPath = ReceiptBitmapUtils.saveReceiptBitmap(appContext, bitmap)
+                        try {
+                            form.attachedReceiptPath = ReceiptBitmapUtils.saveReceiptBitmap(appContext, bitmap)
+                            form.validationError = null
+                        } finally {
+                            bitmap.recycle()
+                        }
+                    } else {
+                        form.validationError = "Could not load receipt file (check 25 MB limit)."
                     }
                 }
             }
@@ -275,7 +284,13 @@ fun AddExpenseBottomSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text("Log Expense", style = MaterialTheme.typography.headlineMedium)
-            ExpenseAmountsAndMerchantSection(form, totals.grandTotalMinor)
+            ExpenseAmountsAndMerchantSection(
+                form = form,
+                grandTotalMinor = totals.grandTotalMinor,
+                subtotalMinor = subtotalMinor,
+                defaultTaxPercent = defaultTaxPercent,
+                defaultTipPercent = defaultTipPercent,
+            )
             ExpenseCategoryAndScopeSection(form, activeGroup)
             if (!form.isPersonalEntry && members.isNotEmpty()) {
                 ParticipantSplitSection(
@@ -291,7 +306,7 @@ fun AddExpenseBottomSheet(
                 activeGroup = activeGroup,
                 totals = totals,
                 customInputs = customInputs,
-                onPickPhoto = { photoPicker.launch("image/*") },
+                onPickPhoto = { photoPicker.launch(arrayOf("image/*", "application/pdf")) },
                 onSaveExpense = onSaveExpense,
                 onDismiss = onDismiss,
             )
@@ -350,6 +365,9 @@ private fun computeSheetTotals(
 private fun ExpenseAmountsAndMerchantSection(
     form: SheetFormState,
     grandTotalMinor: Long,
+    subtotalMinor: Long,
+    defaultTaxPercent: Int,
+    defaultTipPercent: Int,
 ) {
     OutlinedTextField(
         value = form.title,
@@ -386,6 +404,19 @@ private fun ExpenseAmountsAndMerchantSection(
         )
     }
     TaxServiceTipRow(form)
+    if (subtotalMinor > 0L && (defaultTaxPercent > 0 || defaultTipPercent > 0)) {
+        FilterChip(
+            selected = false,
+            onClick = {
+                val calcTax = ((subtotalMinor * defaultTaxPercent) + 50L) / 100L
+                val calcTip = ((subtotalMinor * defaultTipPercent) + 50L) / 100L
+                form.taxText = MoneyFormatter.formatEditableAmount(calcTax, form.currencyCode)
+                form.tipText = MoneyFormatter.formatEditableAmount(calcTip, form.currencyCode)
+                form.validationError = null
+            },
+            label = { Text("Apply Defaults (${defaultTaxPercent}% tax · ${defaultTipPercent}% tip)") },
+        )
+    }
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = MaterialTheme.shapes.small,
@@ -396,7 +427,8 @@ private fun ExpenseAmountsAndMerchantSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Total (Exact)", style = MaterialTheme.typography.labelLarge)
+            Text("Total (Exact)", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.width(8.dp))
             TabularAmountText(
                 text = MoneyFormatter.formatMinor(grandTotalMinor, form.currencyCode),
                 color = MaterialTheme.colorScheme.primary,
@@ -411,7 +443,10 @@ private fun TaxServiceTipRow(form: SheetFormState) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
             value = form.taxText,
-            onValueChange = { form.taxText = it },
+            onValueChange = {
+                form.taxText = it
+                form.validationError = null
+            },
             label = { Text("Tax") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
@@ -419,7 +454,10 @@ private fun TaxServiceTipRow(form: SheetFormState) {
         )
         OutlinedTextField(
             value = form.serviceText,
-            onValueChange = { form.serviceText = it },
+            onValueChange = {
+                form.serviceText = it
+                form.validationError = null
+            },
             label = { Text("Service") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
@@ -427,7 +465,10 @@ private fun TaxServiceTipRow(form: SheetFormState) {
         )
         OutlinedTextField(
             value = form.tipText,
-            onValueChange = { form.tipText = it },
+            onValueChange = {
+                form.tipText = it
+                form.validationError = null
+            },
             label = { Text("Tip") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
@@ -513,15 +554,29 @@ private fun ParticipantSplitSection(
                 onClick = {
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     form.splitMode = mode
-                    members.forEach { m ->
-                        customInputs[m.id] =
-                            when (mode) {
-                                SplitMode.PERCENTAGE -> (100 / members.size.coerceAtLeast(1)).toString()
-                                SplitMode.SHARES -> "1"
-                                SplitMode.UNEQUAL ->
-                                    MoneyFormatter.formatEditableAmount(computedShares[m.id] ?: 0L, form.currencyCode)
-                                else -> "1"
+                    form.validationError = null
+                    when (mode) {
+                        SplitMode.PERCENTAGE -> {
+                            val activeIds = members.filter { selectedParticipants[it.id] == true }.map { it.id }
+                            val count = activeIds.size.coerceAtLeast(1)
+                            val base = 100 / count
+                            val rem = 100 % count
+                            members.forEach { m ->
+                                val idx = activeIds.indexOf(m.id)
+                                customInputs[m.id] =
+                                    when {
+                                        idx < 0 -> "0"
+                                        idx < rem -> (base + 1).toString()
+                                        else -> base.toString()
+                                    }
                             }
+                        }
+                        SplitMode.UNEQUAL ->
+                            members.forEach { m ->
+                                customInputs[m.id] =
+                                    MoneyFormatter.formatEditableAmount(computedShares[m.id] ?: 0L, form.currencyCode)
+                            }
+                        else -> members.forEach { m -> customInputs[m.id] = "1" }
                     }
                 },
                 label = { Text(mode.label) },
@@ -536,8 +591,14 @@ private fun ParticipantSplitSection(
             currencyCode = form.currencyCode,
             customValue = customInputs[member.id] ?: "",
             shareMinor = computedShares[member.id] ?: 0L,
-            onToggle = { selectedParticipants[member.id] = it },
-            onCustomChange = { customInputs[member.id] = it },
+            onToggle = {
+                selectedParticipants[member.id] = it
+                form.validationError = null
+            },
+            onCustomChange = {
+                customInputs[member.id] = it
+                form.validationError = null
+            },
         )
     }
 }
@@ -617,14 +678,26 @@ private fun SheetAttachmentAndSaveSection(
     onDismiss: () -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
-    OutlinedButton(onClick = onPickPhoto, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-        Icon(
-            imageVector = if (form.attachedReceiptPath != null) Icons.Outlined.Check else Icons.Outlined.AttachFile,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(if (form.attachedReceiptPath != null) "Receipt Photo Attached" else "Attach Receipt Photo (Free)")
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = onPickPhoto, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+            Icon(
+                imageVector = if (form.attachedReceiptPath != null) Icons.Outlined.Check else Icons.Outlined.AttachFile,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = if (form.attachedReceiptPath != null) "Receipt Attached" else "Attach Receipt / PDF (Free)",
+            )
+        }
+        if (form.attachedReceiptPath != null) {
+            OutlinedButton(
+                onClick = { form.attachedReceiptPath = null },
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text("Remove")
+            }
+        }
     }
     if (form.validationError != null) {
         Text(

@@ -16,6 +16,7 @@ import io.appfactory.splitledger.domain.ocr.DemoReceiptBench
 import io.appfactory.splitledger.domain.ocr.DemoReceiptId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 
@@ -34,6 +35,9 @@ interface ReceiptOcrEngine {
 }
 
 object ReceiptBitmapUtils {
+    private const val MAX_URI_BYTES = 25 * 1024 * 1024
+    private const val STALE_CACHE_MS = 24 * 60 * 60 * 1000L
+
     suspend fun decodeReceiptOrPdfBitmap(
         context: Context,
         uri: Uri,
@@ -67,10 +71,13 @@ object ReceiptBitmapUtils {
     suspend fun loadSavedReceiptBitmap(
         path: String?,
         maxDimension: Int = 1600,
+        context: Context? = null,
     ): Bitmap? = withContext(Dispatchers.IO) {
-        if (path.isNullOrBlank()) return@withContext null
+        val safePath =
+            if (context != null) sanitizeReceiptPath(context, path) else path
+        if (safePath.isNullOrBlank()) return@withContext null
         runCatching {
-            val f = File(path)
+            val f = File(safePath)
             if (!f.exists()) return@runCatching null
             val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(f.absolutePath, boundsOpts)
@@ -84,6 +91,40 @@ object ReceiptBitmapUtils {
         }.getOrNull()
     }
 
+    fun sanitizeReceiptPath(
+        context: Context,
+        rawPath: String?,
+    ): String? {
+        if (rawPath.isNullOrBlank()) return null
+        return runCatching {
+            val receiptsRoot = File(context.filesDir, "receipts").canonicalPath + File.separator
+            val candidate = File(rawPath)
+            val canonical = candidate.canonicalPath
+            if (canonical.startsWith(receiptsRoot) && candidate.isFile) canonical else null
+        }.getOrNull()
+    }
+
+    fun deleteReceiptFileIfSafe(
+        context: Context,
+        rawPath: String?,
+    ) {
+        val safe = sanitizeReceiptPath(context, rawPath) ?: return
+        runCatching { File(safe).delete() }
+    }
+
+    fun pruneOldFiles(
+        directory: File,
+        maxAgeMs: Long = STALE_CACHE_MS,
+    ) {
+        if (!directory.exists()) return
+        val cutoff = System.currentTimeMillis() - maxAgeMs
+        directory.listFiles()?.forEach { file ->
+            if (file.isFile && file.lastModified() < cutoff) {
+                runCatching { file.delete() }
+            }
+        }
+    }
+
     private fun renderPdfFirstPage(
         context: Context,
         uri: Uri,
@@ -91,6 +132,7 @@ object ReceiptBitmapUtils {
     ): Bitmap? = runCatching {
         val fd = context.contentResolver.openFileDescriptor(uri, "r") ?: return@runCatching null
         fd.use { pfd ->
+            if (pfd.statSize > MAX_URI_BYTES) return@runCatching null
             PdfRenderer(pfd).use { renderer ->
                 if (renderer.pageCount <= 0) return@runCatching null
                 renderer.openPage(0).use { page ->
@@ -118,8 +160,9 @@ object ReceiptBitmapUtils {
         maxDimension: Int = 1600,
     ): Bitmap? = withContext(Dispatchers.IO) {
         runCatching {
+            val bytes = readBoundedBytes(context, uri) ?: return@runCatching null
             val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, boundsOpts) }
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, boundsOpts)
             if (boundsOpts.outWidth <= 0 || boundsOpts.outHeight <= 0) {
                 null
             } else {
@@ -129,13 +172,27 @@ object ReceiptBitmapUtils {
                         inSampleSize = sampleSize
                         inPreferredConfig = Bitmap.Config.ARGB_8888
                     }
-                val rawBitmap =
-                    context.contentResolver.openInputStream(uri)?.use {
-                        BitmapFactory.decodeStream(it, null, decodeOpts)
-                    }
+                val rawBitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, decodeOpts)
                 rawBitmap?.let { rotateIfNeeded(it, readExifRotation(context, uri)) }
             }
         }.getOrNull()
+    }
+
+    private fun readBoundedBytes(
+        context: Context,
+        uri: Uri,
+    ): ByteArray? = context.contentResolver.openInputStream(uri)?.use { stream ->
+        val buffer = ByteArray(8 * 1024)
+        val out = ByteArrayOutputStream()
+        var total = 0
+        while (true) {
+            val read = stream.read(buffer)
+            if (read == -1) break
+            total += read
+            if (total > MAX_URI_BYTES) return@use null
+            out.write(buffer, 0, read)
+        }
+        out.toByteArray()
     }
 
     private fun calculateInSampleSize(

@@ -72,6 +72,7 @@ data class SplitScanUiState(
     val tipPercentPreset: Int? = null,
     val breakdown: ItemizedSplitBreakdown =
         LargestRemainderAllocator.calculateItemizedSplit(emptyList(), emptyList(), 0L, 0L, 0L),
+    val defaultTipPercent: Int = 0,
     val useVisualOverlay: Boolean = true,
     val statusMessage: String? = null,
 )
@@ -409,6 +410,7 @@ class SplitScanViewModel(
         if (parsedTax.wasNegative || parsedSvc.wasNegative || parsedTip.wasNegative) {
             statusMessage.value = "Tax, service, and tip cannot be negative."
         }
+        val tipChanged = tipInput != draft.value.tipText
         updateDraft { current ->
             current.copy(
                 title = title,
@@ -420,7 +422,7 @@ class SplitScanViewModel(
                 taxMinor = parsedTax.value,
                 serviceMinor = parsedSvc.value,
                 tipMinor = parsedTip.value,
-                tipPercent = null,
+                tipPercent = if (tipChanged) null else current.tipPercent,
             )
         }
     }
@@ -431,6 +433,11 @@ class SplitScanViewModel(
         val tipMinor = ((itemsSum * safePercent) + 50L) / 100L
         val formattedTip = MoneyFormatter.formatEditableAmount(tipMinor, draft.value.currency)
         updateDraft { it.copy(tipMinor = tipMinor, tipText = formattedTip, tipPercent = safePercent) }
+    }
+
+    fun clearDraft() {
+        updateDraft { ReceiptDraft() }
+        statusMessage.value = "Cleared current receipt scan draft."
     }
 
     fun enableProPreview() {
@@ -450,6 +457,10 @@ class SplitScanViewModel(
         val subtotal = state.lineItems.sumOf { it.lineTotalMinor }
         if (subtotal <= 0L) {
             statusMessage.value = "Add or scan at least one line item before saving."
+            return
+        }
+        if (state.splitMode == SplitMode.ITEMIZED && state.breakdown.unassignedItemsSubtotalMinor > 0L) {
+            statusMessage.value = "Assign all unclaimed items (or tap Split Unclaimed) before saving."
             return
         }
         val record = SplitDraftAssembler.buildExpenseRecord(state, subtotal)
@@ -683,6 +694,7 @@ private object SplitDraftAssembler {
             tipText = currentDraft.tipText,
             tipPercentPreset = currentDraft.tipPercent,
             breakdown = breakdown,
+            defaultTipPercent = snap.settings.defaultTipPercent,
             useVisualOverlay = currentDraft.useVisualOverlay,
             statusMessage = msg,
         )

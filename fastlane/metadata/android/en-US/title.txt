@@ -1,1 +1,1 @@
-SplitLedger: Receipt Splitter
+SplitLedger: Receipts & Bills

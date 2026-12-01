@@ -64,6 +64,7 @@ import io.appfactory.splitledger.platform.AppTier
 import io.appfactory.splitledger.ui.components.SwissLedgerSectionHeader
 import io.appfactory.splitledger.ui.components.TabularAmountText
 import io.appfactory.splitledger.ui.components.TierBadgePill
+import io.appfactory.splitledger.ui.screens.settings.CurrencyPickerDialog
 import java.util.Locale
 
 @Composable
@@ -77,6 +78,8 @@ fun BudgetsVaultScreen(
     val appContext = LocalContext.current.applicationContext
     var editingBudgetCategoryName by rememberSaveable { mutableStateOf<String?>(null) }
     var editingRateCode by rememberSaveable { mutableStateOf<String?>(null) }
+    var showFromCurrencyPicker by rememberSaveable { mutableStateOf(false) }
+    var showToCurrencyPicker by rememberSaveable { mutableStateOf(false) }
     val editingBudget =
         editingBudgetCategoryName?.let { catName -> state.budgetBars.firstOrNull { it.category.name == catName } }
     val editingRateCurrency =
@@ -91,6 +94,27 @@ fun BudgetsVaultScreen(
         val msg = state.statusMessage ?: return@LaunchedEffect
         snackbarHostState.showSnackbar(msg)
         viewModel.clearStatusMessage()
+    }
+
+    if (showFromCurrencyPicker) {
+        CurrencyPickerDialog(
+            selectedCode = state.converterFrom,
+            title = "Convert From Currency",
+            onSelect = { code ->
+                viewModel.updateConverter(state.converterAmountInput, code, state.converterTo)
+            },
+            onDismiss = { showFromCurrencyPicker = false },
+        )
+    }
+    if (showToCurrencyPicker) {
+        CurrencyPickerDialog(
+            selectedCode = state.converterTo,
+            title = "Convert To Currency",
+            onSelect = { code ->
+                viewModel.updateConverter(state.converterAmountInput, state.converterFrom, code)
+            },
+            onDismiss = { showToCurrencyPicker = false },
+        )
     }
 
     BudgetsDialogs(
@@ -121,8 +145,9 @@ fun BudgetsVaultScreen(
         onRunBatchDemo = { viewModel.runBatchDemoScan(appContext) },
         onExportPdf = { viewModel.exportTaxBundlePdf(appContext) },
         onExportCsv = { viewModel.exportTaxBundleCsv(appContext) },
-        onEnablePro = viewModel::enableProPreview,
         onOpenProSheet = onOpenProPreviewSheet,
+        onOpenFromPicker = { showFromCurrencyPicker = true },
+        onOpenToPicker = { showToCurrencyPicker = true },
         onUpdateConverter = viewModel::updateConverter,
         modifier = modifier,
     )
@@ -137,8 +162,9 @@ private fun BudgetsVaultList(
     onRunBatchDemo: () -> Unit,
     onExportPdf: () -> Unit,
     onExportCsv: () -> Unit,
-    onEnablePro: () -> Unit,
     onOpenProSheet: () -> Unit,
+    onOpenFromPicker: () -> Unit,
+    onOpenToPicker: () -> Unit,
     onUpdateConverter: (String, String, String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -171,12 +197,16 @@ private fun BudgetsVaultList(
                 onRunBatchDemo = onRunBatchDemo,
                 onExportPdf = onExportPdf,
                 onExportCsv = onExportCsv,
-                onEnablePro = onEnablePro,
                 onOpenProSheet = onOpenProSheet,
             )
         }
         item {
-            OfflineCurrencyConverterCard(state = state, onUpdateConverter = onUpdateConverter)
+            OfflineCurrencyConverterCard(
+                state = state,
+                onOpenFromPicker = onOpenFromPicker,
+                onOpenToPicker = onOpenToPicker,
+                onUpdateConverter = onUpdateConverter,
+            )
         }
         item {
             Text(
@@ -338,7 +368,6 @@ private fun TaxTravelBatchCard(
     onRunBatchDemo: () -> Unit,
     onExportPdf: () -> Unit,
     onExportCsv: () -> Unit,
-    onEnablePro: () -> Unit,
     onOpenProSheet: () -> Unit,
 ) {
     Surface(
@@ -360,25 +389,43 @@ private fun TaxTravelBatchCard(
                         style = MaterialTheme.typography.titleMedium,
                     )
                 }
+                Spacer(modifier = Modifier.width(8.dp))
                 TabularAmountText(
                     text = MoneyFormatter.formatMinor(state.taxTotalMinor, state.baseCurrency),
                     color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.titleLarge,
                 )
             }
+            if (state.taxDeductibleExpenses.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    state.taxDeductibleExpenses.take(3).forEach { exp ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                text = "• ${exp.title}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            TabularAmountText(
+                                text = MoneyFormatter.formatMinor(exp.totalMinor, exp.currencyCode),
+                                style = MaterialTheme.typography.labelMedium,
+                            )
+                        }
+                    }
+                }
+            }
             if (state.isBatchScanning) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             if (state.tier == AppTier.PRO) {
                 TaxTravelProActions(onPickBatchFiles, onRunBatchDemo, onExportPdf, onExportCsv)
             } else {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = onEnablePro, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                        Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("Unlock Batch & PDF")
-                    }
-                    OutlinedButton(onClick = onOpenProSheet, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Text("Compare")
-                    }
+                Button(onClick = onOpenProSheet, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Unlock Batch & PDF")
                 }
             }
         }
@@ -419,10 +466,11 @@ private fun TaxTravelProActions(
 @Composable
 private fun OfflineCurrencyConverterCard(
     state: BudgetsVaultUiState,
+    onOpenFromPicker: () -> Unit,
+    onOpenToPicker: () -> Unit,
     onUpdateConverter: (String, String, String) -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
-    val quickCodes = remember { listOf("USD", "EUR", "GBP", "JPY", "CHF", "CAD", "AUD", "INR") }
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -430,20 +478,15 @@ private fun OfflineCurrencyConverterCard(
         shape = MaterialTheme.shapes.medium,
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("OFFLINE MULTI-CURRENCY CONVERTER", style = MaterialTheme.typography.labelSmall)
+            Text("OFFLINE MULTI-CURRENCY CONVERTER (32 CURRENCIES)", style = MaterialTheme.typography.labelSmall)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                OutlinedTextField(
-                    value = state.converterAmountInput,
-                    onValueChange = { onUpdateConverter(it, state.converterFrom, state.converterTo) },
-                    label = { Text(state.converterFrom) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
-                    modifier = Modifier.weight(1f),
-                )
+                OutlinedButton(onClick = onOpenFromPicker, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                    Text("From ${state.converterFrom}")
+                }
                 IconButton(
                     onClick = {
                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -453,24 +496,28 @@ private fun OfflineCurrencyConverterCard(
                 ) {
                     Icon(Icons.Outlined.SwapHoriz, contentDescription = "Swap currencies")
                 }
-                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                    OutlinedButton(
-                        onClick = {
-                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            val next = quickCodes[(quickCodes.indexOf(state.converterTo) + 1) % quickCodes.size]
-                            onUpdateConverter(state.converterAmountInput, state.converterFrom, next)
-                        },
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) {
-                        Text("To ${state.converterTo}")
-                    }
-                    Spacer(modifier = Modifier.height(4.dp))
-                    TabularAmountText(
-                        text = state.converterOutputFormatted,
-                        color = MaterialTheme.colorScheme.primary,
-                        style = MaterialTheme.typography.titleLarge,
-                    )
+                OutlinedButton(onClick = onOpenToPicker, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                    Text("To ${state.converterTo}")
                 }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OutlinedTextField(
+                    value = state.converterAmountInput,
+                    onValueChange = { onUpdateConverter(it, state.converterFrom, state.converterTo) },
+                    label = { Text("Amount (${state.converterFrom})") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
+                )
+                TabularAmountText(
+                    text = state.converterOutputFormatted,
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.titleLarge,
+                )
             }
         }
     }
@@ -485,19 +532,39 @@ private fun EditBudgetLimitDialog(
     var limitInput by rememberSaveable(item.category.name) {
         mutableStateOf(MoneyFormatter.formatEditableAmount(item.limitMinor, item.currencyCode))
     }
+    var errorMsg by rememberSaveable(item.category.name) { mutableStateOf<String?>(null) }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("${item.category.displayName} Budget") },
         text = {
             OutlinedTextField(
                 value = limitInput,
-                onValueChange = { limitInput = it.replace("-", "") },
+                onValueChange = {
+                    limitInput = it.replace("-", "")
+                    errorMsg = null
+                },
                 label = { Text("Monthly Limit (${item.currencyCode})") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
+                isError = errorMsg != null,
+                supportingText = errorMsg?.let { msg -> { Text(msg) } },
             )
         },
-        confirmButton = { Button(onClick = { onSave(limitInput) }) { Text("Save") } },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val minor = MoneyFormatter.parseToMinor(limitInput, item.currencyCode)
+                    if (minor == null || minor < 0L) {
+                        errorMsg = "Enter a valid non-negative amount."
+                    } else {
+                        onSave(limitInput)
+                    }
+                },
+            ) {
+                Text("Save")
+            }
+        },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }
@@ -512,6 +579,8 @@ private fun EditCurrencyRateDialog(
     onReset: () -> Unit,
 ) {
     var rateText by rememberSaveable(spec.code) { mutableStateOf(currentRate.toString()) }
+    var errorMsg by rememberSaveable(spec.code) { mutableStateOf<String?>(null) }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("${spec.code} Offline Exchange Rate") },
@@ -520,14 +589,32 @@ private fun EditCurrencyRateDialog(
                 Text("Units of ${spec.code} per 1 USD (used offline for trips & budgets):")
                 OutlinedTextField(
                     value = rateText,
-                    onValueChange = { rateText = it.replace("-", "") },
+                    onValueChange = {
+                        rateText = it.replace("-", "")
+                        errorMsg = null
+                    },
                     label = { Text("${spec.code} per 1 USD") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
+                    isError = errorMsg != null,
+                    supportingText = errorMsg?.let { msg -> { Text(msg) } },
                 )
             }
         },
-        confirmButton = { Button(onClick = { onSave(rateText) }) { Text("Save Rate") } },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val rate = rateText.toDoubleOrNull()
+                    if (rate == null || !rate.isFinite() || rate <= 0.0) {
+                        errorMsg = "Enter a positive exchange rate."
+                    } else {
+                        onSave(rateText)
+                    }
+                },
+            ) {
+                Text("Save Rate")
+            }
+        },
         dismissButton = {
             Row {
                 if (hasCustomOverride) TextButton(onClick = onReset) { Text("Reset") }

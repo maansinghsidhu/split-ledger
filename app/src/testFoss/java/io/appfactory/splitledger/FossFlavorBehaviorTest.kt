@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import androidx.test.core.app.ApplicationProvider
 import io.appfactory.splitledger.domain.ocr.DemoReceiptId
+import io.appfactory.splitledger.platform.AuthProviderKind
 import io.appfactory.splitledger.platform.AuthResult
 import io.appfactory.splitledger.platform.AuthState
 import io.appfactory.splitledger.platform.FossCloudLedgerSyncRepository
@@ -28,7 +29,26 @@ class FossFlavorBehaviorTest {
         val accountRepo = FossLocalAccountRepository(context)
 
         assertFalse(accountRepo.capabilities.supportsGoogleSignIn)
+        assertFalse(accountRepo.capabilities.supportsEmailPasswordAuth)
+        assertFalse(accountRepo.capabilities.supportsCloudSync)
+        assertFalse(accountRepo.capabilities.supportsAccountDeletion)
         assertFalse(accountRepo.capabilities.isLiveGoogleFirebaseConfigured)
+        assertEquals(AuthState.SignedOut, accountRepo.authState.value)
+
+        assertTrue(accountRepo.signInWithEmail("user@example.com", "secret123") is AuthResult.Error)
+        assertTrue(accountRepo.createAccountWithEmail("User", "user@example.com", "secret123") is AuthResult.Error)
+        assertTrue(accountRepo.sendPasswordResetEmail("user@example.com").isFailure)
+        assertTrue(accountRepo.reauthenticateWithGoogle(null) is AuthResult.Error)
+        assertTrue(accountRepo.reauthenticateWithPassword("secret123") is AuthResult.Error)
+        assertEquals(AuthState.SignedOut, accountRepo.authState.value)
+
+        val googleFallback = accountRepo.signInWithGoogle(null)
+        assertTrue(googleFallback is AuthResult.Success)
+        val localGoogleUser = (googleFallback as AuthResult.Success).user
+        assertEquals("foss-local", localGoogleUser.id)
+        assertEquals(AuthProviderKind.FOSS_LOCAL, localGoogleUser.providerKind)
+        assertFalse(localGoogleUser.isPreviewMode)
+        accountRepo.signOut()
         assertEquals(AuthState.SignedOut, accountRepo.authState.value)
 
         val result = accountRepo.signInPreview("FOSS Tester", "foss@device.local")

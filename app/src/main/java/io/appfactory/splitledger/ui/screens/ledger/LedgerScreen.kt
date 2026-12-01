@@ -39,7 +39,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -106,6 +108,7 @@ fun LedgerScreen(
     onNavigateToScanner: () -> Unit,
     onNavigateToSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    onConsumedAddExpense: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val addExpenseState = rememberSaveable { mutableStateOf(false) }
@@ -114,12 +117,25 @@ fun LedgerScreen(
     val triggers = remember { LedgerModalTriggers(addExpenseState, createGroupState, addMemberState) }
 
     LaunchedEffect(openAddExpenseTrigger) {
-        if (openAddExpenseTrigger > 0) triggers.showAddExpense = true
+        if (openAddExpenseTrigger > 0) {
+            triggers.showAddExpense = true
+            onConsumedAddExpense()
+        }
     }
     LaunchedEffect(state.statusMessage) {
         val msg = state.statusMessage ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(msg)
-        viewModel.clearStatusMessage()
+        val actionLabel = if (state.canUndoDelete) "Undo" else null
+        val result =
+            snackbarHostState.showSnackbar(
+                message = msg,
+                actionLabel = actionLabel,
+                duration = if (actionLabel != null) SnackbarDuration.Long else SnackbarDuration.Short,
+            )
+        if (result == SnackbarResult.ActionPerformed && state.canUndoDelete) {
+            viewModel.restoreLastDeletedExpense()
+        } else {
+            viewModel.clearStatusMessage()
+        }
     }
 
     LedgerDialogsAndSheets(state = state, triggers = triggers, viewModel = viewModel)
@@ -145,6 +161,8 @@ private fun LedgerDialogsAndSheets(
             defaultCurrency = state.defaultCurrency,
             onDismiss = { triggers.showAddExpense = false },
             onSaveExpense = viewModel::saveExpense,
+            defaultTaxPercent = state.defaultTaxPercent,
+            defaultTipPercent = state.defaultTipPercent,
         )
     }
     if (triggers.showCreateGroup) {
@@ -200,7 +218,13 @@ private fun LedgerDualPaneLayout(
                 )
             }
             if (state.showSyncBanner) {
-                item { OptionalSyncBanner(onSignIn = onNavigateToSettings, onDismiss = viewModel::dismissSyncBanner) }
+                item {
+                    OptionalSyncBanner(
+                        isFossFlavor = state.isFossFlavor,
+                        onSignIn = onNavigateToSettings,
+                        onDismiss = viewModel::dismissSyncBanner,
+                    )
+                }
             }
             item {
                 LedgerBalanceAndSettlementsCard(
@@ -273,7 +297,13 @@ private fun LedgerSingleColumnLayout(
             )
         }
         if (state.showSyncBanner) {
-            item { OptionalSyncBanner(onSignIn = onNavigateToSettings, onDismiss = viewModel::dismissSyncBanner) }
+            item {
+                OptionalSyncBanner(
+                    isFossFlavor = state.isFossFlavor,
+                    onSignIn = onNavigateToSettings,
+                    onDismiss = viewModel::dismissSyncBanner,
+                )
+            }
         }
         item {
             LedgerBalanceAndSettlementsCard(
@@ -371,6 +401,7 @@ private fun LedgerTopHeaderAndSelector(
 
 @Composable
 private fun OptionalSyncBanner(
+    isFossFlavor: Boolean,
     onSignIn: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -387,14 +418,24 @@ private fun OptionalSyncBanner(
             Icon(Icons.Outlined.AccountCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Spacer(modifier = Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text("Local-first storage active", style = MaterialTheme.typography.titleSmall)
                 Text(
-                    text = "Optional Google / snapshot sync available in Settings.",
+                    text = if (isFossFlavor) "Local-first offline ledger" else "Local-first storage active",
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    text =
+                    if (isFossFlavor) {
+                        "Export portable JSON or CSV backups anytime in Settings."
+                    } else {
+                        "Optional cloud backup & sync available in Settings."
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            TextButton(onClick = onSignIn, modifier = Modifier.heightIn(min = 48.dp)) { Text("Sync") }
+            TextButton(onClick = onSignIn, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(if (isFossFlavor) "Backup" else "Sync")
+            }
             IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
                 Icon(Icons.Outlined.Close, contentDescription = "Dismiss sync banner")
             }
@@ -410,7 +451,7 @@ private fun LedgerBalanceAndSettlementsCard(
 ) {
     val baseCurrency = state.activeGroup?.baseCurrency ?: state.defaultCurrency
     val membersById = state.activeMembers.associateBy { it.id }
-    val displayNet = if (state.isPersonalScope) state.personalMonthSpendMinor else state.selfNetMinor
+    val displayNet = if (state.isPersonalScope) state.personalOnlyMonthSpendMinor else state.selfNetMinor
     val netColor =
         when {
             state.isPersonalScope -> MaterialTheme.colorScheme.onSurface
@@ -427,7 +468,7 @@ private fun LedgerBalanceAndSettlementsCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = if (state.isPersonalScope) "MONTHLY TRACKED SPEND" else "YOUR NET POSITION",
+                    text = if (state.isPersonalScope) "PERSONAL SPEND (MO)" else "YOUR NET POSITION",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -447,7 +488,7 @@ private fun LedgerBalanceAndSettlementsCard(
             Spacer(modifier = Modifier.width(12.dp))
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    text = "GROUP TOTAL",
+                    text = if (state.isPersonalScope) "ALL SPACES (MO)" else "GROUP TOTAL",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -493,9 +534,13 @@ private fun SettlementsSection(
     ) {
         Text(
             text = "SIMPLIFIED SETTLEMENTS (${transfers.size})",
+            modifier = Modifier.weight(1f),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.primary,
         )
+        Spacer(modifier = Modifier.width(8.dp))
         TextButton(onClick = onExportCsv, modifier = Modifier.heightIn(min = 48.dp)) {
             Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(4.dp))

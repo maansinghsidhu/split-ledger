@@ -40,6 +40,13 @@ object LedgerExportEngine {
             encodeDefaults = true
         }
 
+    private val compactJson =
+        Json {
+            prettyPrint = false
+            ignoreUnknownKeys = true
+            encodeDefaults = true
+        }
+
     fun exportExpenseMarkdown(
         expense: ExpenseRecord,
         membersById: Map<Long, LedgerMember>,
@@ -171,6 +178,8 @@ object LedgerExportEngine {
 
     fun encodeBackupJson(payload: LedgerBackupPayload): String = json.encodeToString(payload)
 
+    fun encodeCompactBackupJson(payload: LedgerBackupPayload): String = compactJson.encodeToString(payload)
+
     fun decodeBackupJson(rawJson: String): Result<LedgerBackupPayload> = runCatching {
         require(rawJson.isNotBlank()) { "Backup file is empty." }
         require(rawJson.length <= 5 * 1024 * 1024) { "Backup file exceeds 5 MB safety limit." }
@@ -184,6 +193,7 @@ object LedgerExportEngine {
 
     private fun validateBackupIntegrity(payload: LedgerBackupPayload) {
         val validCurrencies = CurrencyCatalog.currencies.map { it.code }.toSet()
+        require(payload.exportedAtMs >= 0L) { "Backup timestamp is invalid." }
         require(payload.defaultCurrency.uppercase() in validCurrencies) {
             "Backup default currency is invalid."
         }
@@ -197,8 +207,11 @@ object LedgerExportEngine {
             "Backup member must have positive ID and reference an existing group."
         }
         require(memberIds.size == payload.members.size) { "Duplicate member IDs in backup." }
-        validateBackupExpenses(payload.expenses, groupIds, memberIds, validCurrencies)
-        validateBackupSettlements(payload.settlements, groupIds, memberIds, validCurrencies)
+        val membersByGroup = payload.members.groupBy({ it.groupId }, { it.id }).mapValues { it.value.toSet() }
+        validateBackupExpenses(payload.expenses, groupIds, memberIds, membersByGroup, validCurrencies)
+        validateBackupSettlements(payload.settlements, groupIds, memberIds, membersByGroup, validCurrencies)
+        val budgetCategories = payload.budgets.map { it.category }.toSet()
+        require(budgetCategories.size == payload.budgets.size) { "Duplicate budget categories in backup." }
         require(payload.budgets.all { it.monthlyLimitMinor >= 0L && it.currencyCode.uppercase() in validCurrencies }) {
             "Backup budget contains invalid limit or currency."
         }
@@ -211,10 +224,14 @@ object LedgerExportEngine {
         expenses: List<ExpenseRecord>,
         groupIds: Set<Long>,
         memberIds: Set<Long>,
+        membersByGroup: Map<Long, Set<Long>>,
         validCurrencies: Set<String>,
     ) {
+        val expenseIds = expenses.map { it.id }.toSet()
+        require(expenseIds.size == expenses.size) { "Duplicate expense IDs in backup." }
         expenses.forEach { exp ->
             require(exp.id > 0L) { "Backup expense ID must be positive." }
+            require(exp.occurredAtMs >= 0L && exp.createdAtMs >= 0L) { "Backup expense timestamps must be valid." }
             require(exp.currencyCode.uppercase() in validCurrencies) { "Backup expense currency is invalid." }
             require(
                 exp.totalMinor >= 0L &&
@@ -228,10 +245,11 @@ object LedgerExportEngine {
             require(exp.groupId == null || exp.groupId in groupIds) {
                 "Backup expense references a missing group."
             }
-            require(exp.paidByMemberId == null || exp.paidByMemberId in memberIds) {
-                "Backup expense payer references a missing member."
+            val allowedMemberIds = exp.groupId?.let { membersByGroup[it].orEmpty() } ?: memberIds
+            require(exp.paidByMemberId == null || exp.paidByMemberId in allowedMemberIds) {
+                "Backup expense payer references an invalid member."
             }
-            require(exp.shares.all { it.amountMinor >= 0L && it.memberId in memberIds }) {
+            require(exp.shares.all { it.amountMinor >= 0L && it.memberId in allowedMemberIds }) {
                 "Backup expense share must be non-negative and reference a valid member."
             }
             require(
@@ -239,7 +257,7 @@ object LedgerExportEngine {
                     item.quantity >= 1 &&
                         item.unitPriceMinor >= 0L &&
                         item.lineTotalMinor >= 0L &&
-                        item.claimedByMemberIds.all { it in memberIds }
+                        item.claimedByMemberIds.all { it in allowedMemberIds }
                 },
             ) {
                 "Backup receipt line item contains invalid quantity, amount, or member reference."
@@ -251,14 +269,26 @@ object LedgerExportEngine {
         settlements: List<SettlementRecord>,
         groupIds: Set<Long>,
         memberIds: Set<Long>,
+        membersByGroup: Map<Long, Set<Long>>,
         validCurrencies: Set<String>,
     ) {
+        val settlementIds = settlements.map { it.id }.toSet()
+        require(settlementIds.size == settlements.size) { "Duplicate settlement IDs in backup." }
         settlements.forEach { s ->
             require(s.id > 0L) { "Backup settlement ID must be positive." }
+            require(s.settledAtMs >= 0L) { "Backup settlement timestamp must be valid." }
             require(s.currencyCode.uppercase() in validCurrencies) { "Backup settlement currency is invalid." }
             require(s.amountMinor >= 0L) { "Backup settlement amount must be non-negative." }
-            require(s.groupId in groupIds && s.fromMemberId in memberIds && s.toMemberId in memberIds) {
-                "Backup settlement references a missing group or member."
+            require(s.groupId in groupIds) { "Backup settlement references a missing group." }
+            val allowedMembers = membersByGroup[s.groupId].orEmpty()
+            require(
+                s.fromMemberId != s.toMemberId &&
+                    s.fromMemberId in memberIds &&
+                    s.toMemberId in memberIds &&
+                    s.fromMemberId in allowedMembers &&
+                    s.toMemberId in allowedMembers,
+            ) {
+                "Backup settlement references invalid group members."
             }
         }
     }

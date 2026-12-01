@@ -10,8 +10,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,18 +20,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CloudSync
-import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Login
 import androidx.compose.material.icons.outlined.Logout
-import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -41,7 +36,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,22 +43,21 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.appfactory.splitledger.platform.AppTier
 import io.appfactory.splitledger.platform.AuthState
 import io.appfactory.splitledger.ui.components.SwissLedgerSectionHeader
 import io.appfactory.splitledger.ui.components.TierBadgePill
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -74,13 +67,24 @@ fun SettingsScreen(
     viewModel: SettingsViewModel,
     snackbarHostState: SnackbarHostState,
     onOpenProPreviewSheet: () -> Unit,
+    onOpenAuthScreen: () -> Unit = {},
+    onOpenPrivacyPolicy: (() -> Unit)? = null,
+    onOpenTermsOfService: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val appContext = context.applicationContext
     val activity = remember(context) { context.findActivity() }
+    val scope = rememberCoroutineScope()
+
     var showPreviewLoginDialog by rememberSaveable { mutableStateOf(false) }
+    var showCurrencyPicker by rememberSaveable { mutableStateOf(false) }
+    var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
+    var showClearCacheDialog by rememberSaveable { mutableStateOf(false) }
+    var showLicensesDialog by rememberSaveable { mutableStateOf(false) }
+    var showLocalPrivacySheet by rememberSaveable { mutableStateOf(false) }
+    var showLocalTermsSheet by rememberSaveable { mutableStateOf(false) }
 
     val restoreLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -98,11 +102,53 @@ fun SettingsScreen(
             isFoss = state.isFossFlavor,
             onDismiss = { showPreviewLoginDialog = false },
             onConfirm = { name, email ->
-                viewModel.signInPreviewProfile(name, email)
+                viewModel.onAuthAction(SettingsAuthAction.SignInPreview(name, email))
                 showPreviewLoginDialog = false
             },
         )
     }
+    if (showCurrencyPicker) {
+        CurrencyPickerDialog(
+            selectedCode = state.settings.defaultCurrency,
+            title = "Default Ledger Currency",
+            onSelect = { viewModel.onPreferenceAction(SettingsPrefAction.SetDefaultCurrency(it)) },
+            onDismiss = { showCurrencyPicker = false },
+        )
+    }
+    if (showLogoutDialog) {
+        val email = (state.authState as? AuthState.SignedIn)?.user?.email.orEmpty()
+        LogoutConfirmationDialog(
+            userEmail = email,
+            onConfirm = {
+                showLogoutDialog = false
+                viewModel.onAuthAction(SettingsAuthAction.SignOut)
+            },
+            onDismiss = { showLogoutDialog = false },
+        )
+    }
+    if (showClearCacheDialog) {
+        ClearCacheConfirmDialog(
+            onConfirm = {
+                showClearCacheDialog = false
+                viewModel.onPreferenceAction(SettingsPrefAction.ClearTransientCache)
+            },
+            onDismiss = { showClearCacheDialog = false },
+        )
+    }
+    if (showLicensesDialog) {
+        OpenSourceLicensesDialog(onDismiss = { showLicensesDialog = false })
+    }
+    if (showLocalPrivacySheet) {
+        PrivacyPolicySheet(isFossFlavor = state.isFossFlavor, onDismiss = { showLocalPrivacySheet = false })
+    }
+    if (showLocalTermsSheet) {
+        TermsOfServiceSheet(onDismiss = { showLocalTermsSheet = false })
+    }
+    DeleteAccountFlowDialog(
+        dialogState = state.deleteDialogState,
+        activity = activity,
+        onAction = viewModel::onDeleteAccountAction,
+    )
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -111,129 +157,83 @@ fun SettingsScreen(
     ) {
         item {
             SwissLedgerSectionHeader(
-                eyebrow = "Tier, Account & Backups",
-                title = "Settings & Sync",
+                eyebrow = "Account, Plans & Backups",
+                title = "Settings",
                 trailing = { TierBadgePill(tier = state.tier) },
             )
         }
         item {
-            ProPreviewToggleCard(
+            AccountAndSyncCard(
                 state = state,
-                onToggle = viewModel::toggleProPreview,
-                onOpenDetails = onOpenProPreviewSheet,
+                onOpenAuth = {
+                    if (state.isFossFlavor) {
+                        showPreviewLoginDialog = true
+                    } else {
+                        onOpenAuthScreen()
+                    }
+                },
+                onQuickGoogleSignIn = {
+                    viewModel.onAuthAction(SettingsAuthAction.SignInGoogle(activity))
+                },
+                onSyncNow = { viewModel.onAuthAction(SettingsAuthAction.SyncNow) },
+                onRequestLogout = { showLogoutDialog = true },
+                onRequestDeleteAccount = { viewModel.onDeleteAccountAction(DeleteAccountAction.Start) },
             )
         }
         item {
-            OptionalAccountSyncCard(
+            SubscriptionPlanSummaryCard(
                 state = state,
-                onSignIn = { viewModel.signInWithGoogle(activity) },
-                onCustomizeProfile = { showPreviewLoginDialog = true },
-                onSyncNow = viewModel::syncSnapshotNow,
-                onSignOut = viewModel::signOut,
+                onOpenSubscription = onOpenProPreviewSheet,
+                onRestorePurchases = viewModel::refreshPurchases,
             )
         }
         item {
             PreferencesCard(
                 state = state,
-                onSelectCurrency = viewModel::setDefaultCurrency,
-                onToggleDynamicColor = viewModel::setDynamicColor,
+                onPrefAction = viewModel::onPreferenceAction,
+                onOpenCurrencyPicker = { showCurrencyPicker = true },
             )
         }
         item {
-            BackupAndOwnershipCard(
+            DataAndPrivacyCard(
                 onExportJson = { viewModel.exportJsonBackup(appContext) },
                 onRestoreJson = { restoreLauncher.launch(arrayOf("application/json", "text/*")) },
                 onExportCsv = { viewModel.exportAllCsv(appContext) },
+                onClearCache = { showClearCacheDialog = true },
+                onOpenPrivacyPolicy = {
+                    if (onOpenPrivacyPolicy != null) onOpenPrivacyPolicy() else showLocalPrivacySheet = true
+                },
+                onOpenTerms = {
+                    if (onOpenTermsOfService != null) onOpenTermsOfService() else showLocalTermsSheet = true
+                },
             )
         }
-        item { ChannelSummaryFooter(state) }
-    }
-}
-
-@Composable
-private fun ChannelSummaryFooter(state: SettingsUiState) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = MaterialTheme.shapes.small,
-    ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Text("Channel: ${state.distributionChannel}", style = MaterialTheme.typography.labelLarge)
-            Text(
-                text = "Tracked locally: ${state.groupCount} group(s), ${state.expenseCount} expense(s)",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+        item {
+            AboutAndGrowthCard(
+                context = context,
+                state = state,
+                onOpenLicenses = { showLicensesDialog = true },
+                onNotify = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
+            )
+        }
+        item {
+            DeveloperPreviewAccordionCard(
+                state = state,
+                onToggleProPreview = viewModel::toggleProPreview,
+                onActivateDemoProfile = { showPreviewLoginDialog = true },
             )
         }
     }
 }
 
 @Composable
-private fun ProPreviewToggleCard(
+private fun AccountAndSyncCard(
     state: SettingsUiState,
-    onToggle: (Boolean) -> Unit,
-    onOpenDetails: () -> Unit,
-) {
-    val isPro = state.tier == AppTier.PRO
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shape = MaterialTheme.shapes.medium,
-    ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(
-                modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .semantics(mergeDescendants = true) {}
-                    .toggleable(
-                        value = isPro,
-                        role = Role.Switch,
-                        onValueChange = onToggle,
-                    ),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Outlined.AutoAwesome,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.tertiary,
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Column {
-                        Text("Free <-> Pro Preview", style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            text =
-                            if (state.isBillingLive) {
-                                "Active source: ${state.entitlementSource.name}"
-                            } else {
-                                "Pre-console preview (${state.entitlementSource.name})"
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                Switch(checked = isPro, onCheckedChange = null)
-            }
-            OutlinedButton(onClick = onOpenDetails, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text("Compare Free vs Pro Vision Features", maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-        }
-    }
-}
-
-@Composable
-private fun OptionalAccountSyncCard(
-    state: SettingsUiState,
-    onSignIn: () -> Unit,
-    onCustomizeProfile: () -> Unit,
+    onOpenAuth: () -> Unit,
+    onQuickGoogleSignIn: () -> Unit,
     onSyncNow: () -> Unit,
-    onSignOut: () -> Unit,
+    onRequestLogout: () -> Unit,
+    onRequestDeleteAccount: () -> Unit,
 ) {
     val caps = state.authCapabilities
     Surface(
@@ -256,10 +256,43 @@ private fun OptionalAccountSyncCard(
             if (state.isSyncing) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
 
             when (val auth = state.authState) {
-                is AuthState.SignedIn -> SignedInAccountBody(auth, onSyncNow, onSignOut)
+                is AuthState.SignedIn ->
+                    SignedInAccountBody(
+                        auth = auth,
+                        canDeleteAccount = caps.supportsAccountDeletion && !state.isFossFlavor,
+                        onSyncNow = onSyncNow,
+                        onRequestLogout = onRequestLogout,
+                        onRequestDeleteAccount = onRequestDeleteAccount,
+                    )
                 AuthState.SigningIn -> LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 AuthState.SignedOut ->
-                    SignedOutAccountBody(caps.supportsGoogleSignIn, onSignIn, onCustomizeProfile)
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = onOpenAuth,
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                        ) {
+                            Icon(Icons.Outlined.Login, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text =
+                                if (state.isFossFlavor) {
+                                    "Configure Local Profile"
+                                } else {
+                                    "Sign In or Create Account"
+                                },
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        if (!state.isFossFlavor && caps.supportsGoogleSignIn) {
+                            OutlinedButton(
+                                onClick = onQuickGoogleSignIn,
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) {
+                                Text("Google")
+                            }
+                        }
+                    }
             }
         }
     }
@@ -268,8 +301,10 @@ private fun OptionalAccountSyncCard(
 @Composable
 private fun SignedInAccountBody(
     auth: AuthState.SignedIn,
+    canDeleteAccount: Boolean,
     onSyncNow: () -> Unit,
-    onSignOut: () -> Unit,
+    onRequestLogout: () -> Unit,
+    onRequestDeleteAccount: () -> Unit,
 ) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(
@@ -287,7 +322,7 @@ private fun SignedInAccountBody(
         Column(modifier = Modifier.weight(1f)) {
             Text(auth.user.displayName, style = MaterialTheme.typography.titleMedium)
             Text(
-                text = "${auth.user.email} • ${auth.user.providerLabel}",
+                text = "${auth.user.email} · ${auth.user.providerLabel}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -305,124 +340,23 @@ private fun SignedInAccountBody(
         Button(onClick = onSyncNow, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
             Icon(Icons.Outlined.CloudSync, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Sync Snapshot", maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text("Sync Now", maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        OutlinedButton(onClick = onSignOut, modifier = Modifier.heightIn(min = 48.dp)) {
+        OutlinedButton(onClick = onRequestLogout, modifier = Modifier.heightIn(min = 48.dp)) {
             Icon(Icons.Outlined.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(4.dp))
-            Text("Sign Out")
+            Text("Log Out")
         }
     }
-}
-
-@Composable
-private fun SignedOutAccountBody(
-    supportsGoogleSignIn: Boolean,
-    onSignIn: () -> Unit,
-    onCustomizeProfile: () -> Unit,
-) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(onClick = onSignIn, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-            Icon(Icons.Outlined.Login, contentDescription = null, modifier = Modifier.size(18.dp))
+    if (canDeleteAccount) {
+        TextButton(
+            onClick = onRequestDeleteAccount,
+            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        ) {
+            Icon(Icons.Outlined.DeleteForever, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = if (supportsGoogleSignIn) "Sign in with Google" else "Activate Local Profile",
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        OutlinedButton(onClick = onCustomizeProfile, modifier = Modifier.heightIn(min = 48.dp)) {
-            Text("Custom")
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun PreferencesCard(
-    state: SettingsUiState,
-    onSelectCurrency: (String) -> Unit,
-    onToggleDynamicColor: (Boolean) -> Unit,
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shape = MaterialTheme.shapes.medium,
-    ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("PREFERENCES", style = MaterialTheme.typography.labelSmall)
-            Text("Default Ledger Currency", style = MaterialTheme.typography.titleSmall)
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                listOf("USD", "EUR", "GBP", "JPY", "CHF", "CAD", "AUD", "INR").forEach { code ->
-                    FilterChip(
-                        selected = state.settings.defaultCurrency == code,
-                        onClick = { onSelectCurrency(code) },
-                        label = { Text(code) },
-                    )
-                }
-            }
-            Row(
-                modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .semantics(mergeDescendants = true) {}
-                    .toggleable(
-                        value = state.settings.dynamicColor,
-                        role = Role.Switch,
-                        onValueChange = onToggleDynamicColor,
-                    ),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Material You Dynamic Palette", style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        text = "Optional Android 12+ wallpaper tint (default off for Swiss Utility theme)",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                Switch(checked = state.settings.dynamicColor, onCheckedChange = null)
-            }
-        }
-    }
-}
-
-@Composable
-private fun BackupAndOwnershipCard(
-    onExportJson: () -> Unit,
-    onRestoreJson: () -> Unit,
-    onExportCsv: () -> Unit,
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shape = MaterialTheme.shapes.medium,
-    ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("PORTABLE DATA & BACKUPS", style = MaterialTheme.typography.labelSmall)
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onExportJson, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Export JSON", maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
-                OutlinedButton(onClick = onRestoreJson, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Icon(Icons.Outlined.Restore, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Restore")
-                }
-            }
-            OutlinedButton(onClick = onExportCsv, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text("Export All Expenses (.csv)")
-            }
+            Text("Delete Account & Cloud Data")
         }
     }
 }
@@ -438,7 +372,7 @@ private fun CustomPreviewAccountDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (isFoss) "Local FOSS Profile" else "Google OAuth Preview Profile") },
+        title = { Text(if (isFoss) "Local FOSS Profile" else "Offline Demo Profile") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(

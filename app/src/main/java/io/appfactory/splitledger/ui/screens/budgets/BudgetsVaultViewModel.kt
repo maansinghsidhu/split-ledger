@@ -254,29 +254,33 @@ class BudgetsVaultViewModel(
                 var imported = 0
                 for (demo in targets) {
                     val bitmap = withContext(Dispatchers.Default) { SampleReceiptRenderer.renderBitmap(demo) }
-                    val path = ReceiptBitmapUtils.saveReceiptBitmap(appContext, bitmap)
-                    val ocr = ocrEngine.recognizeBitmap(bitmap, demo)
-                    val parsed = ReceiptLineParser.parse(ocr)
-                    repository.saveExpense(
-                        ExpenseRecord(
-                            groupId = null,
-                            title = parsed.merchantNormalized,
-                            merchantRaw = parsed.merchantRaw,
-                            merchantNormalized = parsed.merchantNormalized,
-                            category = parsed.suggestedCategory,
-                            currencyCode = parsed.currencyCode,
-                            subtotalMinor = parsed.subtotalMinor,
-                            taxMinor = parsed.taxMinor,
-                            serviceChargeMinor = parsed.serviceChargeMinor,
-                            tipMinor = parsed.tipMinor,
-                            totalMinor = parsed.totalMinor,
-                            receiptImagePath = path,
-                            ocrEngineName = ocr.engineName,
-                            isTaxDeductible = true,
-                            occurredAtMs = System.currentTimeMillis(),
-                        ),
-                    )
-                    imported++
+                    try {
+                        val path = ReceiptBitmapUtils.saveReceiptBitmap(appContext, bitmap)
+                        val ocr = ocrEngine.recognizeBitmap(bitmap, demo)
+                        val parsed = ReceiptLineParser.parse(ocr)
+                        repository.saveExpense(
+                            ExpenseRecord(
+                                groupId = null,
+                                title = parsed.merchantNormalized,
+                                merchantRaw = parsed.merchantRaw,
+                                merchantNormalized = parsed.merchantNormalized,
+                                category = parsed.suggestedCategory,
+                                currencyCode = parsed.currencyCode,
+                                subtotalMinor = parsed.subtotalMinor,
+                                taxMinor = parsed.taxMinor,
+                                serviceChargeMinor = parsed.serviceChargeMinor,
+                                tipMinor = parsed.tipMinor,
+                                totalMinor = parsed.totalMinor,
+                                receiptImagePath = path,
+                                ocrEngineName = ocr.engineName,
+                                isTaxDeductible = true,
+                                occurredAtMs = System.currentTimeMillis(),
+                            ),
+                        )
+                        imported++
+                    } finally {
+                        bitmap.recycle()
+                    }
                 }
                 statusMessage.value = "Batch scanned $imported travel & tax receipts into Vault"
             } catch (e: CancellationException) {
@@ -299,33 +303,52 @@ class BudgetsVaultViewModel(
             isBatchScanning.value = true
             try {
                 var count = 0
+                var skipped = 0
                 for (uri in uris.take(10)) {
-                    val bitmap = ReceiptBitmapUtils.decodeReceiptOrPdfBitmap(appContext, uri) ?: continue
-                    val path = ReceiptBitmapUtils.saveReceiptBitmap(appContext, bitmap)
-                    val ocr = ocrEngine.recognizeBitmap(bitmap, null)
-                    val parsed = ReceiptLineParser.parse(ocr)
-                    repository.saveExpense(
-                        ExpenseRecord(
-                            groupId = null,
-                            title = parsed.merchantNormalized,
-                            merchantRaw = parsed.merchantRaw,
-                            merchantNormalized = parsed.merchantNormalized,
-                            category = parsed.suggestedCategory,
-                            currencyCode = parsed.currencyCode,
-                            subtotalMinor = parsed.subtotalMinor,
-                            taxMinor = parsed.taxMinor,
-                            serviceChargeMinor = parsed.serviceChargeMinor,
-                            tipMinor = parsed.tipMinor,
-                            totalMinor = parsed.totalMinor.coerceAtLeast(100L),
-                            receiptImagePath = path,
-                            ocrEngineName = ocr.engineName,
-                            isTaxDeductible = true,
-                            occurredAtMs = System.currentTimeMillis(),
-                        ),
-                    )
-                    count++
+                    val bitmap = ReceiptBitmapUtils.decodeReceiptOrPdfBitmap(appContext, uri)
+                    if (bitmap == null) {
+                        skipped++
+                        continue
+                    }
+                    try {
+                        val ocr = ocrEngine.recognizeBitmap(bitmap, null)
+                        val parsed = ReceiptLineParser.parse(ocr)
+                        if (parsed.totalMinor <= 0L) {
+                            skipped++
+                            continue
+                        }
+                        val path = ReceiptBitmapUtils.saveReceiptBitmap(appContext, bitmap)
+                        repository.saveExpense(
+                            ExpenseRecord(
+                                groupId = null,
+                                title = parsed.merchantNormalized,
+                                merchantRaw = parsed.merchantRaw,
+                                merchantNormalized = parsed.merchantNormalized,
+                                category = parsed.suggestedCategory,
+                                currencyCode = parsed.currencyCode,
+                                subtotalMinor = parsed.subtotalMinor,
+                                taxMinor = parsed.taxMinor,
+                                serviceChargeMinor = parsed.serviceChargeMinor,
+                                tipMinor = parsed.tipMinor,
+                                totalMinor = parsed.totalMinor,
+                                receiptImagePath = path,
+                                ocrEngineName = ocr.engineName,
+                                isTaxDeductible = true,
+                                occurredAtMs = System.currentTimeMillis(),
+                            ),
+                        )
+                        count++
+                    } finally {
+                        bitmap.recycle()
+                    }
                 }
-                statusMessage.value = "Batch imported $count receipt(s)"
+                statusMessage.value =
+                    when {
+                        count > 0 && skipped > 0 ->
+                            "Batch imported $count receipt(s) ($skipped unreadable skipped)"
+                        count > 0 -> "Batch imported $count receipt(s)"
+                        else -> "No readable receipt totals found in selected files."
+                    }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {

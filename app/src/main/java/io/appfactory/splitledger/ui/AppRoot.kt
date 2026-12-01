@@ -22,7 +22,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -30,23 +29,32 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import io.appfactory.splitledger.AppContainer
-import io.appfactory.splitledger.platform.AppTier
-import io.appfactory.splitledger.ui.components.ProPreviewBottomSheet
+import io.appfactory.splitledger.ui.screens.auth.AuthScreen
 import io.appfactory.splitledger.ui.screens.budgets.BudgetsVaultScreen
 import io.appfactory.splitledger.ui.screens.budgets.BudgetsVaultViewModel
 import io.appfactory.splitledger.ui.screens.ledger.LedgerScreen
 import io.appfactory.splitledger.ui.screens.ledger.LedgerViewModel
+import io.appfactory.splitledger.ui.screens.settings.PrivacyPolicySheet
+import io.appfactory.splitledger.ui.screens.settings.SettingsAuthAction
 import io.appfactory.splitledger.ui.screens.settings.SettingsScreen
 import io.appfactory.splitledger.ui.screens.settings.SettingsViewModel
+import io.appfactory.splitledger.ui.screens.settings.TermsOfServiceSheet
+import io.appfactory.splitledger.ui.screens.settings.clearStatusMessage
 import io.appfactory.splitledger.ui.screens.split.SplitScanScreen
 import io.appfactory.splitledger.ui.screens.split.SplitScanViewModel
-import kotlinx.coroutines.launch
+import io.appfactory.splitledger.ui.screens.subscription.SubscriptionScreen
+
+const val AUTH_ROUTE = "auth"
+const val SUBSCRIPTION_ROUTE = "subscription"
+
+private val TOP_LEVEL_ROUTES = SplitLedgerDestination.entries.map { it.route }.toSet()
 
 @Composable
 fun AppRoot(
@@ -55,7 +63,11 @@ fun AppRoot(
     initialDestination: SplitLedgerDestination = SplitLedgerDestination.LEDGER,
     launchAddExpenseOnStart: Boolean = false,
     pendingSharedUri: Uri? = null,
+    pendingSharedError: String? = null,
     onConsumedSharedUri: () -> Unit = {},
+    onConsumedSharedError: () -> Unit = {},
+    onConsumedLaunchEvent: () -> Unit = {},
+    onConsumedAddExpense: () -> Unit = {},
     launchEventToken: Int = 0,
     addExpenseEventToken: Int = 0,
     modifier: Modifier = Modifier,
@@ -64,28 +76,18 @@ fun AppRoot(
     val container = remember(appContainer) { appContainer ?: AppContainer(context.applicationContext) }
     val navController = rememberNavController()
     val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
 
-    val currentTier by container.entitlementRepository.tier.collectAsStateWithLifecycle()
-    var showProSheet by rememberSaveable { mutableStateOf(false) }
     val openAddExpenseTrigger =
-        if (addExpenseEventToken > 0) {
-            addExpenseEventToken
-        } else if (launchAddExpenseOnStart) {
-            1
-        } else {
-            0
+        when {
+            addExpenseEventToken > 0 -> addExpenseEventToken
+            launchAddExpenseOnStart -> 1
+            else -> 0
         }
 
-    if (showProSheet) {
-        ProPreviewBottomSheet(
-            currentTier = currentTier,
-            isBillingLive = container.entitlementRepository.isBillingLive,
-            onToggleTier = { nextTier: AppTier ->
-                scope.launch { container.entitlementRepository.setPreviewTier(nextTier) }
-            },
-            onDismiss = { showProSheet = false },
-        )
+    LaunchedEffect(pendingSharedError) {
+        val msg = pendingSharedError ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(msg)
+        onConsumedSharedError()
     }
 
     AppScaffoldContent(
@@ -98,7 +100,8 @@ fun AppRoot(
         openAddExpenseTrigger = openAddExpenseTrigger,
         pendingSharedUri = pendingSharedUri,
         onConsumedSharedUri = onConsumedSharedUri,
-        onOpenProSheet = { showProSheet = true },
+        onConsumedLaunchEvent = onConsumedLaunchEvent,
+        onConsumedAddExpense = onConsumedAddExpense,
         modifier = modifier,
     )
 }
@@ -114,17 +117,26 @@ private fun AppScaffoldContent(
     openAddExpenseTrigger: Int,
     pendingSharedUri: Uri?,
     onConsumedSharedUri: () -> Unit,
-    onOpenProSheet: () -> Unit,
+    onConsumedLaunchEvent: () -> Unit,
+    onConsumedAddExpense: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route ?: SplitLedgerDestination.LEDGER.route
+    val showChromeNavigation = currentRoute in TOP_LEVEL_ROUTES
+
     val navigateTo: (SplitLedgerDestination) -> Unit = { dest ->
         navController.navigate(dest.route) {
             popUpTo(navController.graph.startDestinationId) { saveState = true }
             launchSingleTop = true
             restoreState = true
         }
+    }
+    val openSubscription: () -> Unit = {
+        navController.navigate(SUBSCRIPTION_ROUTE) { launchSingleTop = true }
+    }
+    val openAuth: () -> Unit = {
+        navController.navigate(AUTH_ROUTE) { launchSingleTop = true }
     }
 
     Scaffold(
@@ -133,13 +145,13 @@ private fun AppScaffoldContent(
         contentWindowInsets = WindowInsets.safeDrawing,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
-            if (!isExpandedWidth) {
+            if (!isExpandedWidth && showChromeNavigation) {
                 SplitLedgerBottomBar(currentRoute = currentRoute, onNavigate = navigateTo)
             }
         },
     ) { innerPadding ->
         Row(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            if (isExpandedWidth) {
+            if (isExpandedWidth && showChromeNavigation) {
                 SplitLedgerNavRail(currentRoute = currentRoute, onNavigate = navigateTo)
             }
             Box(modifier = Modifier.weight(1f).fillMaxSize()) {
@@ -153,8 +165,11 @@ private fun AppScaffoldContent(
                     openAddExpenseTrigger = openAddExpenseTrigger,
                     pendingSharedUri = pendingSharedUri,
                     onConsumedSharedUri = onConsumedSharedUri,
+                    onConsumedLaunchEvent = onConsumedLaunchEvent,
+                    onConsumedAddExpense = onConsumedAddExpense,
                     navigateTo = navigateTo,
-                    onOpenProSheet = onOpenProSheet,
+                    onOpenSubscription = openSubscription,
+                    onOpenAuth = openAuth,
                 )
             }
         }
@@ -282,10 +297,26 @@ private fun AppNavHostBody(
     openAddExpenseTrigger: Int,
     pendingSharedUri: Uri?,
     onConsumedSharedUri: () -> Unit,
+    onConsumedLaunchEvent: () -> Unit,
+    onConsumedAddExpense: () -> Unit,
     navigateTo: (SplitLedgerDestination) -> Unit,
-    onOpenProSheet: () -> Unit,
+    onOpenSubscription: () -> Unit,
+    onOpenAuth: () -> Unit,
 ) {
     val vms = rememberSplitLedgerViewModels(container)
+    val settingsState by vms.settingsVm.uiState.collectAsStateWithLifecycle()
+    var showPrivacySheet by rememberSaveable { mutableStateOf(false) }
+    var showTermsSheet by rememberSaveable { mutableStateOf(false) }
+
+    if (showPrivacySheet) {
+        PrivacyPolicySheet(
+            isFossFlavor = settingsState.isFossFlavor,
+            onDismiss = { showPrivacySheet = false },
+        )
+    }
+    if (showTermsSheet) {
+        TermsOfServiceSheet(onDismiss = { showTermsSheet = false })
+    }
 
     NavHost(navController = navController, startDestination = SplitLedgerDestination.LEDGER.route) {
         composable(SplitLedgerDestination.LEDGER.route) {
@@ -293,9 +324,16 @@ private fun AppNavHostBody(
                 viewModel = vms.ledgerVm,
                 isExpandedWidth = isExpandedWidth,
                 openAddExpenseTrigger = openAddExpenseTrigger,
+                onConsumedAddExpense = onConsumedAddExpense,
                 snackbarHostState = snackbarHostState,
                 onNavigateToScanner = { navigateTo(SplitLedgerDestination.SCAN_SPLIT) },
-                onNavigateToSettings = { navigateTo(SplitLedgerDestination.SETTINGS) },
+                onNavigateToSettings = {
+                    if (settingsState.isFossFlavor) {
+                        navigateTo(SplitLedgerDestination.SETTINGS)
+                    } else {
+                        onOpenAuth()
+                    }
+                },
             )
         }
         composable(SplitLedgerDestination.SCAN_SPLIT.route) {
@@ -306,23 +344,33 @@ private fun AppNavHostBody(
                 onConsumedSharedUri = onConsumedSharedUri,
                 snackbarHostState = snackbarHostState,
                 onSavedToLedger = { navigateTo(SplitLedgerDestination.LEDGER) },
-                onOpenProPreviewSheet = onOpenProSheet,
+                onOpenProPreviewSheet = onOpenSubscription,
             )
         }
         composable(SplitLedgerDestination.BUDGETS.route) {
             BudgetsVaultScreen(
                 viewModel = vms.budgetsVm,
                 snackbarHostState = snackbarHostState,
-                onOpenProPreviewSheet = onOpenProSheet,
+                onOpenProPreviewSheet = onOpenSubscription,
             )
         }
         composable(SplitLedgerDestination.SETTINGS.route) {
             SettingsScreen(
                 viewModel = vms.settingsVm,
                 snackbarHostState = snackbarHostState,
-                onOpenProPreviewSheet = onOpenProSheet,
+                onOpenProPreviewSheet = onOpenSubscription,
+                onOpenAuthScreen = onOpenAuth,
+                onOpenPrivacyPolicy = { showPrivacySheet = true },
+                onOpenTermsOfService = { showTermsSheet = true },
             )
         }
+        registerSecondaryRoutes(
+            navController = navController,
+            settingsVm = vms.settingsVm,
+            settingsState = settingsState,
+            onShowPrivacySheet = { showPrivacySheet = true },
+            onShowTermsSheet = { showTermsSheet = true },
+        )
     }
 
     LaunchedEffect(navController, initialDestination, pendingSharedUri, launchEventToken) {
@@ -338,6 +386,62 @@ private fun AppNavHostBody(
                 launchSingleTop = true
                 restoreState = true
             }
+            if (launchEventToken > 0) {
+                onConsumedLaunchEvent()
+            }
         }
+    }
+}
+
+private fun NavGraphBuilder.registerSecondaryRoutes(
+    navController: NavHostController,
+    settingsVm: SettingsViewModel,
+    settingsState: io.appfactory.splitledger.ui.screens.settings.SettingsUiState,
+    onShowPrivacySheet: () -> Unit,
+    onShowTermsSheet: () -> Unit,
+) {
+    composable(AUTH_ROUTE) {
+        AuthScreen(
+            authState = settingsState.authState,
+            capabilities = settingsState.authCapabilities,
+            isFossFlavor = settingsState.isFossFlavor,
+            authBusy = settingsState.authBusy,
+            authErrorMessage = settingsState.authErrorMessage,
+            statusMessage = settingsState.statusMessage,
+            onClearStatus = settingsVm::clearStatusMessage,
+            onClearAuthError = { settingsVm.onAuthAction(SettingsAuthAction.ClearAuthError) },
+            onGoogleSignIn = { activity ->
+                settingsVm.onAuthAction(SettingsAuthAction.SignInGoogle(activity))
+            },
+            onEmailSignIn = { email, password ->
+                settingsVm.onAuthAction(SettingsAuthAction.SignInEmail(email, password))
+            },
+            onCreateAccount = { name, email, password ->
+                settingsVm.onAuthAction(SettingsAuthAction.CreateAccount(name, email, password))
+            },
+            onSendPasswordReset = { email ->
+                settingsVm.onAuthAction(SettingsAuthAction.SendPasswordReset(email))
+            },
+            onActivateLocalProfile = { name, email ->
+                settingsVm.onAuthAction(SettingsAuthAction.SignInPreview(name, email))
+            },
+            onSignOut = { settingsVm.onAuthAction(SettingsAuthAction.SignOut) },
+            onContinueOffline = { navController.popBackStack() },
+        )
+    }
+    composable(SUBSCRIPTION_ROUTE) {
+        SubscriptionScreen(
+            currentTier = settingsState.tier,
+            isBillingLive = settingsState.isBillingLive,
+            isFossFlavor = settingsState.isFossFlavor,
+            statusMessage = settingsState.statusMessage,
+            onClearStatus = settingsVm::clearStatusMessage,
+            onSelectUpgradePlan = settingsVm::selectUpgradePlan,
+            onTogglePreviewPro = settingsVm::toggleProPreview,
+            onRestorePurchases = settingsVm::refreshPurchases,
+            onOpenPrivacyPolicy = onShowPrivacySheet,
+            onOpenTerms = onShowTermsSheet,
+            onBack = { navController.popBackStack() },
+        )
     }
 }
