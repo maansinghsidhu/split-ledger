@@ -165,12 +165,13 @@ class PlayFlavorBehaviorTest {
         composeRule.onNodeWithText("Log Out").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Delete Account & Cloud Data").performScrollTo().assertIsDisplayed()
 
-        composeRule.onNodeWithText("Sync Now").performClick()
+        composeRule.onNodeWithText("Sync Now").performScrollTo().performClick()
         waitForText("Last snapshot:", substring = true)
 
-        composeRule.onNodeWithText("Log Out").performClick()
+        composeRule.onNodeWithText("Log Out").performScrollTo().performClick()
         waitForText("Log out of SplitLedger Sync?")
         composeRule.onNode(hasText("Log Out") and hasAnyAncestor(isDialog())).performClick()
+        composeRule.onNodeWithText("Sign In or Create Account").performScrollTo()
         waitForText("Sign In or Create Account")
         runBlocking { assertTrue(container.ledgerRepository.snapshotFlow.first().groups.isNotEmpty()) }
 
@@ -181,6 +182,7 @@ class PlayFlavorBehaviorTest {
         composeRule.onNodeWithText("Continue").performClick()
         waitForText("Permanently Delete Account")
         composeRule.onNodeWithText("Delete Forever").performClick()
+        composeRule.onNodeWithText("Sign In or Create Account").performScrollTo()
         waitForText("Sign In or Create Account")
         runBlocking { assertTrue(container.ledgerRepository.snapshotFlow.first().groups.isNotEmpty()) }
     }

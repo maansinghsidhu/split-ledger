@@ -101,7 +101,7 @@ class AppRootUiTest {
 
         waitForText("FREE TIER")
         composeRule.onNodeWithText("Settings").performClick()
-        waitForText("Account, Plans & Backups")
+        waitForText("ACCOUNT, PLANS & BACKUPS")
 
         scrollVerticalListTo(hasText("Developer / Preview Tools"))
         composeRule.onNodeWithText("Developer / Preview Tools").performClick()
@@ -135,6 +135,8 @@ class AppRootUiTest {
         waitForText("Items $34.00", substring = true)
         composeRule.onNodeWithText("Items $34.00", substring = true).performScrollTo().assertIsDisplayed()
 
+        composeRule.onNodeWithText("Split Unclaimed").performScrollTo().performClick()
+        composeRule.waitForIdle()
         composeRule.onNodeWithText("Save to", substring = true).performScrollTo().performClick()
         waitForText("Weekend Crew (USD)")
         scrollVerticalListTo(hasText("Ramen House", substring = true))
@@ -155,8 +157,8 @@ class AppRootUiTest {
         waitForText("Monthly Budgets & Vault")
         composeRule.onNodeWithText("Monthly Budgets & Vault").assertIsDisplayed()
         waitForText("Dining & Coffee", substring = true)
-        scrollVerticalListTo(hasText("OFFLINE MULTI-CURRENCY CONVERTER"))
-        composeRule.onNodeWithText("OFFLINE MULTI-CURRENCY CONVERTER").assertIsDisplayed()
+        scrollVerticalListTo(hasText("OFFLINE MULTI-CURRENCY CONVERTER", substring = true))
+        composeRule.onNodeWithText("OFFLINE MULTI-CURRENCY CONVERTER", substring = true).assertIsDisplayed()
     }
 
     private fun scrollVerticalListTo(matcher: SemanticsMatcher) {
