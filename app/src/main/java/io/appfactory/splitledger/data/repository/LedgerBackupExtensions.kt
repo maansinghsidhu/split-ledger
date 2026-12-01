@@ -8,11 +8,13 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 suspend fun LedgerRepository.buildBackupJson(): String {
-    return LedgerExportEngine.encodeBackupJson(buildBackupPayload())
+    val payload = buildBackupPayload()
+    return LedgerExportEngine.encodeBackupJson(payload)
 }
 
 suspend fun LedgerRepository.buildCompactBackupJson(): String {
-    return LedgerExportEngine.encodeCompactBackupJson(buildBackupPayload())
+    val payload = buildBackupPayload()
+    return LedgerExportEngine.encodeCompactBackupJson(payload)
 }
 
 private suspend fun LedgerRepository.buildBackupPayload(): LedgerBackupPayload {

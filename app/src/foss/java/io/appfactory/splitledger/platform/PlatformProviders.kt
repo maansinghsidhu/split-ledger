@@ -4,11 +4,13 @@ import android.content.Context
 
 object PlatformProviders {
     fun createAccountAuthRepository(context: Context): AccountAuthRepository {
-        return FossLocalAccountRepository(context.applicationContext)
+        val appContext = context.applicationContext
+        return FossLocalAccountRepository(appContext)
     }
 
     fun createCloudSyncRepository(context: Context): CloudLedgerSyncRepository {
-        return FossCloudLedgerSyncRepository(context.applicationContext)
+        val appContext = context.applicationContext
+        return FossCloudLedgerSyncRepository(appContext)
     }
 
     fun createReceiptOcrEngine(): ReceiptOcrEngine = FossReceiptOcrEngine()

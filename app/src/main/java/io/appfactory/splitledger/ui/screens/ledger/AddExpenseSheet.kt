@@ -604,11 +604,12 @@ private fun applySplitModeDefaults(
                     }
             }
         }
-        SplitMode.UNEQUAL ->
+        SplitMode.UNEQUAL -> {
             members.forEach { member ->
                 customInputs[member.id] =
                     MoneyFormatter.formatEditableAmount(computedShares[member.id] ?: 0L, form.currencyCode)
             }
+        }
         else -> members.forEach { member -> customInputs[member.id] = "1" }
     }
 }

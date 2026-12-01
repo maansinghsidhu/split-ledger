@@ -285,7 +285,8 @@ class PlayCredentialAccountRepository(
         displayName: String,
         email: String,
     ): AuthResult {
-        return signInPreviewInternal(displayName, email, AuthProviderKind.LOCAL_PREVIEW)
+        val kind = AuthProviderKind.LOCAL_PREVIEW
+        return signInPreviewInternal(displayName, email, kind)
     }
 
     private suspend fun signInPreviewInternal(
@@ -476,7 +477,8 @@ class PlayCredentialAccountRepository(
     }
 
     private fun isAuthTimestampStale(timestampMs: Long): Boolean {
-        return timestampMs <= 0L || (System.currentTimeMillis() - timestampMs) > RECENT_LOGIN_WINDOW_MS
+        val elapsedMs = System.currentTimeMillis() - timestampMs
+        return timestampMs <= 0L || elapsedMs > RECENT_LOGIN_WINDOW_MS
     }
 
     private suspend fun restoreAuthState() {
@@ -576,11 +578,12 @@ class PlayCredentialAccountRepository(
         providerLabel: String,
         providerKind: AuthProviderKind,
     ): AuthUser {
+        val initials = PlayAuthValidator.buildInitials(displayName, "SL")
         return AuthUser(
             id = id,
             displayName = displayName,
             email = email,
-            initials = PlayAuthValidator.buildInitials(displayName, "SL"),
+            initials = initials,
             isPreviewMode = isPreview,
             providerLabel = providerLabel,
             providerKind = providerKind,

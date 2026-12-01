@@ -281,7 +281,8 @@ suspend fun LedgerRepository.loadSampleTripDemo() {
 }
 
 suspend fun LedgerRepository.restoreFromBackupJson(rawJson: String): Result<Int> {
-    return BackupRestoreRunner.restore(context, dao, preferences, rawJson)
+    val appContext = context
+    return BackupRestoreRunner.restore(appContext, dao, preferences, rawJson)
 }
 
 private object BackupRestoreRunner {

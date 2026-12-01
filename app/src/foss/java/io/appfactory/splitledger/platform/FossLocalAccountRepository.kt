@@ -60,7 +60,8 @@ class FossLocalAccountRepository(
     }
 
     override suspend fun signInWithGoogle(activity: Activity?): AuthResult {
-        return signInPreview(displayName = "Local FOSS Profile", email = "offline@device.local")
+        val label = "Local FOSS Profile"
+        return signInPreview(displayName = label, email = "offline@device.local")
     }
 
     override suspend fun signInWithEmail(
@@ -118,11 +119,13 @@ class FossLocalAccountRepository(
     }
 
     override suspend fun reauthenticateWithGoogle(activity: Activity?): AuthResult {
-        return AuthResult.Error("Cloud accounts are disabled in the FOSS edition.")
+        val reason = "Cloud accounts are disabled in the FOSS edition."
+        return AuthResult.Error(reason)
     }
 
     override suspend fun reauthenticateWithPassword(password: String): AuthResult {
-        return AuthResult.Error("Cloud accounts are disabled in the FOSS edition.")
+        val reason = "Cloud accounts are disabled in the FOSS edition."
+        return AuthResult.Error(reason)
     }
 
     override suspend fun deleteAccount(

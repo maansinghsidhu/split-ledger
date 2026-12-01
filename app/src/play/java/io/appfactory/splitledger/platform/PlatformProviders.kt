@@ -4,11 +4,13 @@ import android.content.Context
 
 object PlatformProviders {
     fun createAccountAuthRepository(context: Context): AccountAuthRepository {
-        return PlayCredentialAccountRepository(context.applicationContext)
+        val appContext = context.applicationContext
+        return PlayCredentialAccountRepository(appContext)
     }
 
     fun createCloudSyncRepository(context: Context): CloudLedgerSyncRepository {
-        return PlayCloudLedgerSyncRepository(context.applicationContext)
+        val appContext = context.applicationContext
+        return PlayCloudLedgerSyncRepository(appContext)
     }
 
     fun createReceiptOcrEngine(): ReceiptOcrEngine = PlayReceiptOcrEngine()
