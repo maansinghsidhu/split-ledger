@@ -232,10 +232,10 @@ class SettingsViewModel(
                     val summary = repository.clearTransientCaches()
                     val mb = String.format(Locale.US, "%.2f", summary.freedBytes / (1024f * 1024f))
                     setStatus(
-                        if (summary.removedFiles == 0) {
+                        if (summary.deletedFiles == 0) {
                             "Temporary cache is already clean."
                         } else {
-                            "Cleared ${summary.removedFiles} cached file(s) ($mb MB freed)."
+                            "Cleared ${summary.deletedFiles} cached file(s) ($mb MB freed)."
                         },
                     )
                 }
