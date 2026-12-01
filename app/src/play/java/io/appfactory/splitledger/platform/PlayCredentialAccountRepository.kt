@@ -284,7 +284,9 @@ class PlayCredentialAccountRepository(
     override suspend fun signInPreview(
         displayName: String,
         email: String,
-    ): AuthResult = signInPreviewInternal(displayName, email, AuthProviderKind.LOCAL_PREVIEW)
+    ): AuthResult {
+        return signInPreviewInternal(displayName, email, AuthProviderKind.LOCAL_PREVIEW)
+    }
 
     private suspend fun signInPreviewInternal(
         displayName: String,
@@ -336,11 +338,11 @@ class PlayCredentialAccountRepository(
 
     override suspend fun reauthenticateWithGoogle(activity: Activity?): AuthResult {
         val current = (_authState.value as? AuthState.SignedIn)?.user
-            ?: return AuthResult.Error("No active account session.")
+        if (current == null) return AuthResult.Error("No active account session.")
         val webClientId = resolveWebClientId()
-        return if (isRobolectricHost || !hasFirebaseApp || current.isPreviewMode || webClientId.isBlank() ||
-            activity == null
-        ) {
+        val canPreviewReauth =
+            isRobolectricHost || !hasFirebaseApp || current.isPreviewMode || webClientId.isBlank() || activity == null
+        return if (canPreviewReauth) {
             lastAuthTimestampMs = System.currentTimeMillis()
             previewForceRecentLogin = false
             persistAuthTimestamp(lastAuthTimestampMs)
@@ -473,8 +475,9 @@ class PlayCredentialAccountRepository(
         }
     }
 
-    private fun isAuthTimestampStale(timestampMs: Long): Boolean = timestampMs <= 0L ||
-        (System.currentTimeMillis() - timestampMs) > RECENT_LOGIN_WINDOW_MS
+    private fun isAuthTimestampStale(timestampMs: Long): Boolean {
+        return timestampMs <= 0L || (System.currentTimeMillis() - timestampMs) > RECENT_LOGIN_WINDOW_MS
+    }
 
     private suspend fun restoreAuthState() {
         val prefs =
@@ -572,15 +575,17 @@ class PlayCredentialAccountRepository(
         isPreview: Boolean,
         providerLabel: String,
         providerKind: AuthProviderKind,
-    ): AuthUser = AuthUser(
-        id = id,
-        displayName = displayName,
-        email = email,
-        initials = PlayAuthValidator.buildInitials(displayName, "SL"),
-        isPreviewMode = isPreview,
-        providerLabel = providerLabel,
-        providerKind = providerKind,
-    )
+    ): AuthUser {
+        return AuthUser(
+            id = id,
+            displayName = displayName,
+            email = email,
+            initials = PlayAuthValidator.buildInitials(displayName, "SL"),
+            isPreviewMode = isPreview,
+            providerLabel = providerLabel,
+            providerKind = providerKind,
+        )
+    }
 
     private companion object {
         const val RECENT_LOGIN_WINDOW_MS = 4 * 60 * 1000L

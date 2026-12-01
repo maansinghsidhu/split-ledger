@@ -14,7 +14,6 @@ import io.appfactory.splitledger.data.local.SplitLedgerDao
 import io.appfactory.splitledger.data.preferences.UserPreferencesRepository
 import io.appfactory.splitledger.data.preferences.UserSettings
 import io.appfactory.splitledger.domain.currency.CurrencyCatalog
-import io.appfactory.splitledger.domain.export.LedgerBackupPayload
 import io.appfactory.splitledger.domain.export.LedgerExportEngine
 import io.appfactory.splitledger.domain.math.LargestRemainderAllocator
 import io.appfactory.splitledger.domain.model.CategoryBudget
@@ -29,15 +28,12 @@ import io.appfactory.splitledger.domain.model.SettlementRecord
 import io.appfactory.splitledger.domain.model.SplitMode
 import io.appfactory.splitledger.platform.ReceiptBitmapUtils
 import io.appfactory.splitledger.platform.SplitLedgerWidgetUpdater
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
-import java.io.File
 import java.util.Calendar
 
 data class LedgerSnapshot(
@@ -284,8 +280,9 @@ suspend fun LedgerRepository.loadSampleTripDemo() {
     seedSampleTripInternal()
 }
 
-suspend fun LedgerRepository.restoreFromBackupJson(rawJson: String): Result<Int> =
-    BackupRestoreRunner.restore(context, dao, preferences, rawJson)
+suspend fun LedgerRepository.restoreFromBackupJson(rawJson: String): Result<Int> {
+    return BackupRestoreRunner.restore(context, dao, preferences, rawJson)
+}
 
 private object BackupRestoreRunner {
     suspend fun restore(

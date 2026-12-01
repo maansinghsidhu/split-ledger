@@ -59,8 +59,9 @@ class FossLocalAccountRepository(
         scope.launch { runCatching { restoreState() } }
     }
 
-    override suspend fun signInWithGoogle(activity: Activity?): AuthResult =
-        signInPreview(displayName = "Local FOSS Profile", email = "offline@device.local")
+    override suspend fun signInWithGoogle(activity: Activity?): AuthResult {
+        return signInPreview(displayName = "Local FOSS Profile", email = "offline@device.local")
+    }
 
     override suspend fun signInWithEmail(
         email: String,
@@ -116,11 +117,13 @@ class FossLocalAccountRepository(
         _authState.value = AuthState.SignedOut
     }
 
-    override suspend fun reauthenticateWithGoogle(activity: Activity?): AuthResult =
-        AuthResult.Error("Cloud accounts are disabled in the FOSS edition.")
+    override suspend fun reauthenticateWithGoogle(activity: Activity?): AuthResult {
+        return AuthResult.Error("Cloud accounts are disabled in the FOSS edition.")
+    }
 
-    override suspend fun reauthenticateWithPassword(password: String): AuthResult =
-        AuthResult.Error("Cloud accounts are disabled in the FOSS edition.")
+    override suspend fun reauthenticateWithPassword(password: String): AuthResult {
+        return AuthResult.Error("Cloud accounts are disabled in the FOSS edition.")
+    }
 
     override suspend fun deleteAccount(
         deleteCloudBackup: suspend (uid: String) -> Result<Unit>,

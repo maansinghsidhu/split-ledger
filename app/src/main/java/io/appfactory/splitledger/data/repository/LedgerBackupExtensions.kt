@@ -7,11 +7,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.File
 
-suspend fun LedgerRepository.buildBackupJson(): String =
-    LedgerExportEngine.encodeBackupJson(buildBackupPayload())
+suspend fun LedgerRepository.buildBackupJson(): String {
+    return LedgerExportEngine.encodeBackupJson(buildBackupPayload())
+}
 
-suspend fun LedgerRepository.buildCompactBackupJson(): String =
-    LedgerExportEngine.encodeCompactBackupJson(buildBackupPayload())
+suspend fun LedgerRepository.buildCompactBackupJson(): String {
+    return LedgerExportEngine.encodeCompactBackupJson(buildBackupPayload())
+}
 
 private suspend fun LedgerRepository.buildBackupPayload(): LedgerBackupPayload {
     val snap = snapshotFlow.first()

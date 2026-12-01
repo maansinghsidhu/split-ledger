@@ -555,13 +555,7 @@ private fun ParticipantSplitSection(
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     form.splitMode = mode
                     form.validationError = null
-                    applySplitModeDefaults(
-                        form = form,
-                        members = members,
-                        selectedParticipants = selectedParticipants,
-                        customInputs = customInputs,
-                        computedShares = computedShares,
-                    )
+                    applySplitModeDefaults(form, members, selectedParticipants, customInputs, computedShares)
                 },
                 label = { Text(mode.label) },
             )
@@ -702,9 +696,9 @@ private fun SheetAttachmentAndSaveSection(
                 modifier = Modifier.size(18.dp),
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = if (form.attachedReceiptPath != null) "Receipt Attached" else "Attach Receipt / PDF (Free)",
-            )
+            val attachLabel =
+                if (form.attachedReceiptPath != null) "Receipt Attached" else "Attach Receipt / PDF (Free)"
+            Text(attachLabel)
         }
         if (form.attachedReceiptPath != null) {
             OutlinedButton(

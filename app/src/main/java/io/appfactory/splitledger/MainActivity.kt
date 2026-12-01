@@ -67,19 +67,15 @@ class MainActivity : ComponentActivity() {
                 }
 
             LaunchedEffect(darkTheme) {
+                val barStyle =
+                    if (darkTheme) {
+                        SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+                    }
                 enableEdgeToEdge(
-                    statusBarStyle =
-                        if (darkTheme) {
-                            SystemBarStyle.dark(AndroidColor.TRANSPARENT)
-                        } else {
-                            SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
-                        },
-                    navigationBarStyle =
-                        if (darkTheme) {
-                            SystemBarStyle.dark(AndroidColor.TRANSPARENT)
-                        } else {
-                            SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
-                        },
+                    statusBarStyle = barStyle,
+                    navigationBarStyle = barStyle,
                 )
             }
 

@@ -352,19 +352,22 @@ private fun ReceiptOverlayBoundingBox(
     }
 }
 
-private fun computePriceClearanceDp(bounds: OverlaySlotBounds): androidx.compose.ui.unit.Dp = when {
-    bounds.spansPriceColumn && bounds.widthDp > 120.dp ->
-        (bounds.widthDp * 0.30f).coerceIn(58.dp, 92.dp)
-    bounds.spansPriceColumn -> 48.dp
-    else -> 6.dp
+private fun computePriceClearanceDp(bounds: OverlaySlotBounds): androidx.compose.ui.unit.Dp {
+    return when {
+        bounds.spansPriceColumn && bounds.widthDp > 120.dp ->
+            (bounds.widthDp * 0.30f).coerceIn(58.dp, 92.dp)
+        bounds.spansPriceColumn -> 48.dp
+        else -> 6.dp
+    }
 }
 
-private fun badgeAlignmentFor(bounds: OverlaySlotBounds): Alignment =
-    if (bounds.spansPriceColumn && bounds.widthDp <= 120.dp) {
+private fun badgeAlignmentFor(bounds: OverlaySlotBounds): Alignment {
+    return if (bounds.spansPriceColumn && bounds.widthDp <= 120.dp) {
         Alignment.CenterStart
     } else {
         Alignment.CenterEnd
     }
+}
 
 @Composable
 private fun resolveBoxFillColor(
