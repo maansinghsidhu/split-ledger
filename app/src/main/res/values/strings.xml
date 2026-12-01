@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SplitLedger</string>
+    <string name="widget_description">Trip &amp; monthly balance summary with 1-tap Scan Receipt shortcut</string>
+    <string name="shortcut_scan_short">Scan Receipt</string>
+    <string name="shortcut_scan_long">Scan &amp; Split Receipt</string>
+    <string name="shortcut_add_short">Add Expense</string>
+    <string name="shortcut_add_long">Log New Expense</string>
+    <string name="shortcut_settle_short">Settle Up</string>
+    <string name="shortcut_settle_long">View Balances &amp; Settle</string>
+</resources>

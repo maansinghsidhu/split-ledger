@@ -1,0 +1,6 @@
+v1.0.0 — Initial release of SplitLedger:
+• Offline group & personal expense ledger with minimum-transfer debt simplification
+• Equal, unequal, percentage, shares & itemized splits with Largest Remainder rounding
+• Proportional tax, service charge & tip allocation + monthly category budget bars
+• On-device receipt OCR, Tap-to-Claim visual overlay & 32-currency offline table
+• Share Sheet target (images/PDF), Glance widget, App Shortcuts & PNG/MD/CSV/PDF/JSON exports

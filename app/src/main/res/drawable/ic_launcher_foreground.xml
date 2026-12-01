@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Receipt sheet -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,22 L78,22 L78,86 L72,81 L66,86 L60,81 L54,86 L48,81 L42,86 L36,81 L30,86 Z" />
+    <path
+        android:fillColor="#0052FF"
+        android:pathData="M30,22h48v8h-48z" />
+    <!-- Ledger rows -->
+    <path
+        android:fillColor="#121417"
+        android:pathData="M37,39h22v4h-22zM64,39h7v4h-7zM37,49h18v4h-18zM64,49h7v4h-7zM37,59h20v4h-20z" />
+    <!-- Split / Claim emerald badge -->
+    <path
+        android:fillColor="#0E7C5B"
+        android:pathData="M60,57 L73,57 L73,70 L60,70 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M63,63.5 L65.5,66 L70.5,60.5 L71.8,61.8 L65.5,68.6 L61.7,64.8 Z" />
+</vector>

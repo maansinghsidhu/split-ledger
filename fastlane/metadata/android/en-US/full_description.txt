@@ -1,0 +1,32 @@
+Snap any receipt, tap dishes to claim, and settle group bills in seconds — 100% offline.
+SplitLedger is the fast, private, zero-ad offline receipt scanner and bill splitter built as an open-source Splitwise alternative offline.
+Whether splitting dinner with friends or logging travel expenses, enjoy an itemized receipt splitter and bill splitter with no ads, offline reliability, and zero mandatory accounts.
+
+FREE FEATURES (UNLIMITED — ZERO DAILY CAPS)
+• Unlimited Offline Group & Personal Expenses: Log trips, roommate tabs, dinners, and personal spending with zero daily limits, zero paywalls, and zero ads.
+• Smart Debt Simplification: Automatically reduces multi-person group balances into the minimum number of exact settlement transfers with 1-tap Settle confirmation.
+• Every Split Mode Built In: Split equally, by exact unequal amounts, by percentages, or by fractional shares.
+• Exact Proportional Tax, Service & Tip Math: Distributes tax, service fees, and tips proportionally across every diner using Largest Remainder (Hamilton) penny rounding so shares always sum to the exact grand total.
+• Receipt Photo Attachments & Sample Bench: Attach receipt photos manually or test splitting workflows immediately with 4 realistic built-in sample receipts.
+• Monthly Category Budget Bars: Track spending across Dining, Groceries, Transit, Travel, Home, and Tax Deductible categories with 80% and 100% threshold indicators.
+• Instant Exports & Backups: Generate crisp PNG split summary cards, Markdown tables, CSV spreadsheets, and full local JSON backups.
+
+PRO VISION FEATURES (100% ON-DEVICE — PREVIEWABLE ANYTIME)
+• 1-Tap On-Device Itemized Receipt OCR: Extracts merchant, date, currency, line items, quantities, prices, tax, service charge, and tip automatically on the 4 built-in Demo Receipts and on real photos in the Google Play build (bundled ML Kit Text Recognition v2); the FOSS build uses 100% open-source local row segmentation with zero proprietary blobs.
+• Interactive "Tap-to-Claim" Visual Receipt Overlay: Select a diner chip and tap directly on highlighted item boxes on the receipt photo to claim or multi-split dishes with live proportional tax and tip updates.
+• On-Device Merchant Normalization & Tax Tagging: Automatically cleans messy POS strings (e.g., store codes) and flags potentially tax-deductible receipts.
+• Batch Multi-Receipt Travel & Tax Scanner: Queue multiple trip or business receipts in one pass and reconcile totals in your home currency.
+• 32-Currency Offline Exchange Table: Built-in offline conversion rates for 32 major currencies with locally editable custom overrides.
+• Printable Tax & Travel PDF/CSV Bundle: Export consolidated multi-page PDF reports and CSV bundles for reimbursement or bookkeeping.
+• Instant Free <-> Pro Preview Toggle: Test every Pro Vision tool locally right from Settings (billing disabled; zero subscription traps).
+
+NATIVE ANDROID SUPERPOWERS
+• Android Share Sheet Target: Share any receipt photo, chat screenshot, or PDF receipt straight into SplitLedger's splitter.
+• Resizable Jetpack Glance Home Screen Widget: View your active group net balance, unsettled count, and monthly budget pace with 1-tap Scan Receipt and + Expense shortcuts.
+• App Shortcuts: Long-press the launcher icon to jump directly to Scan Receipt, Add Expense, or Settle Up.
+
+PRIVACY & OPEN SOURCE GUARANTEE
+• Zero ads, zero tracking SDKs, zero analytics, zero mandatory sign-up wall.
+• FOSS Build: Zero INTERNET permission in the Android manifest — 100% offline by enforcement.
+• Play Flavor: Optional Google Sign-In (Credential Manager) and Firebase snapshot sync live strictly in Settings — never required to use any feature.
+• Open source under the Apache License 2.0.

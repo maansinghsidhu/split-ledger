@@ -1,0 +1,538 @@
+package io.appfactory.splitledger.ui.screens.budgets
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.FolderCopy
+import androidx.compose.material.icons.outlined.PictureAsPdf
+import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.outlined.TableChart
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.splitledger.domain.currency.CurrencyCatalog
+import io.appfactory.splitledger.domain.math.MoneyFormatter
+import io.appfactory.splitledger.domain.model.BudgetProgress
+import io.appfactory.splitledger.domain.model.CurrencySpec
+import io.appfactory.splitledger.platform.AppTier
+import io.appfactory.splitledger.ui.components.SwissLedgerSectionHeader
+import io.appfactory.splitledger.ui.components.TabularAmountText
+import io.appfactory.splitledger.ui.components.TierBadgePill
+import java.util.Locale
+
+@Composable
+fun BudgetsVaultScreen(
+    viewModel: BudgetsVaultViewModel,
+    snackbarHostState: SnackbarHostState,
+    onOpenProPreviewSheet: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val appContext = LocalContext.current.applicationContext
+    var editingBudgetCategoryName by rememberSaveable { mutableStateOf<String?>(null) }
+    var editingRateCode by rememberSaveable { mutableStateOf<String?>(null) }
+    val editingBudget =
+        editingBudgetCategoryName?.let { catName -> state.budgetBars.firstOrNull { it.category.name == catName } }
+    val editingRateCurrency =
+        editingRateCode?.let { code -> state.currencies.firstOrNull { it.code == code } }
+
+    val batchPicker =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+            if (uris.isNotEmpty()) viewModel.runBatchUriImport(appContext, uris)
+        }
+
+    LaunchedEffect(state.statusMessage) {
+        val msg = state.statusMessage ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(msg)
+        viewModel.clearStatusMessage()
+    }
+
+    BudgetsDialogs(
+        editingBudget = editingBudget,
+        editingRateCurrency = editingRateCurrency,
+        customRates = state.customRates,
+        onDismissBudget = { editingBudgetCategoryName = null },
+        onSaveBudget = { item, limit ->
+            viewModel.updateBudgetLimit(item.category, limit)
+            editingBudgetCategoryName = null
+        },
+        onDismissRate = { editingRateCode = null },
+        onSaveRate = { code, rate ->
+            viewModel.setCustomRate(code, rate)
+            editingRateCode = null
+        },
+        onResetRate = { code ->
+            viewModel.resetCustomRate(code)
+            editingRateCode = null
+        },
+    )
+
+    BudgetsVaultList(
+        state = state,
+        onEditBudget = { editingBudgetCategoryName = it.category.name },
+        onEditRate = { editingRateCode = it.code },
+        onPickBatchFiles = { batchPicker.launch(arrayOf("image/*", "application/pdf")) },
+        onRunBatchDemo = { viewModel.runBatchDemoScan(appContext) },
+        onExportPdf = { viewModel.exportTaxBundlePdf(appContext) },
+        onExportCsv = { viewModel.exportTaxBundleCsv(appContext) },
+        onEnablePro = viewModel::enableProPreview,
+        onOpenProSheet = onOpenProPreviewSheet,
+        onUpdateConverter = viewModel::updateConverter,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun BudgetsVaultList(
+    state: BudgetsVaultUiState,
+    onEditBudget: (BudgetProgress) -> Unit,
+    onEditRate: (CurrencySpec) -> Unit,
+    onPickBatchFiles: () -> Unit,
+    onRunBatchDemo: () -> Unit,
+    onExportPdf: () -> Unit,
+    onExportCsv: () -> Unit,
+    onEnablePro: () -> Unit,
+    onOpenProSheet: () -> Unit,
+    onUpdateConverter: (String, String, String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item {
+            SwissLedgerSectionHeader(
+                eyebrow = "Budgets, Tax & Multi-Currency",
+                title = "Monthly Budgets & Vault",
+                trailing = { TierBadgePill(tier = state.tier) },
+            )
+        }
+        item {
+            Text(
+                text = "MONTHLY CATEGORY BUDGETS (TAP ANY BAR TO EDIT LIMIT)",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        items(state.budgetBars, key = { it.category.name }) { bar ->
+            BudgetBarCard(bar = bar, onClick = { onEditBudget(bar) })
+        }
+        item {
+            TaxTravelBatchCard(
+                state = state,
+                onPickBatchFiles = onPickBatchFiles,
+                onRunBatchDemo = onRunBatchDemo,
+                onExportPdf = onExportPdf,
+                onExportCsv = onExportCsv,
+                onEnablePro = onEnablePro,
+                onOpenProSheet = onOpenProSheet,
+            )
+        }
+        item {
+            OfflineCurrencyConverterCard(state = state, onUpdateConverter = onUpdateConverter)
+        }
+        item {
+            Text(
+                text = "OFFLINE 32-CURRENCY RATE TABLE (TAP TO OVERRIDE LOCALLY)",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        items(state.currencies, key = { it.code }) { spec ->
+            CurrencyRateListRow(
+                spec = spec,
+                effectiveRate = CurrencyCatalog.effectiveRatePerUsd(spec.code, state.customRates),
+                isOverridden = spec.code in state.customRates,
+                onClick = { onEditRate(spec) },
+            )
+        }
+        item { Spacer(modifier = Modifier.height(16.dp)) }
+    }
+}
+
+@Composable
+private fun BudgetsDialogs(
+    editingBudget: BudgetProgress?,
+    editingRateCurrency: CurrencySpec?,
+    customRates: Map<String, Double>,
+    onDismissBudget: () -> Unit,
+    onSaveBudget: (BudgetProgress, String) -> Unit,
+    onDismissRate: () -> Unit,
+    onSaveRate: (String, String) -> Unit,
+    onResetRate: (String) -> Unit,
+) {
+    editingBudget?.let { item ->
+        EditBudgetLimitDialog(
+            item = item,
+            onDismiss = onDismissBudget,
+            onSave = { limit -> onSaveBudget(item, limit) },
+        )
+    }
+    editingRateCurrency?.let { spec ->
+        EditCurrencyRateDialog(
+            spec = spec,
+            currentRate = CurrencyCatalog.effectiveRatePerUsd(spec.code, customRates),
+            hasCustomOverride = spec.code in customRates,
+            onDismiss = onDismissRate,
+            onSave = { newRate -> onSaveRate(spec.code, newRate) },
+            onReset = { onResetRate(spec.code) },
+        )
+    }
+}
+
+@Composable
+private fun CurrencyRateListRow(
+    spec: CurrencySpec,
+    effectiveRate: Double,
+    isOverridden: Boolean,
+    onClick: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onClick),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = MaterialTheme.shapes.small,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text("${spec.code} • ${spec.name}", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    text = if (isOverridden) "${spec.region} • Custom rate" else spec.region,
+                    style = MaterialTheme.typography.bodySmall,
+                    color =
+                    if (isOverridden) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            TabularAmountText(
+                text = String.format(Locale.US, "%.4f / USD", effectiveRate),
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
+    }
+}
+
+@Composable
+private fun BudgetBarCard(
+    bar: BudgetProgress,
+    onClick: () -> Unit,
+) {
+    val barColor =
+        when {
+            bar.utilizationRatio >= 1f -> MaterialTheme.colorScheme.error
+            bar.utilizationRatio >= 0.8f -> MaterialTheme.colorScheme.tertiary
+            else -> MaterialTheme.colorScheme.secondary
+        }
+    val statusGlyph =
+        when {
+            bar.utilizationRatio >= 1f -> "OVER"
+            bar.utilizationRatio >= 0.8f -> "WARN"
+            else -> "OK"
+        }
+    val progressClamped = bar.utilizationRatio.coerceIn(0f, 1f)
+    val percentInt = (bar.utilizationRatio * 100f).toInt().coerceAtLeast(0)
+
+    Surface(
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .semantics(mergeDescendants = true) {
+                progressBarRangeInfo = ProgressBarRangeInfo(progressClamped, 0f..1f)
+                stateDescription = "$statusGlyph, $percentInt percent used"
+            }
+            .clickable(onClick = onClick),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = MaterialTheme.shapes.medium,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "${bar.category.displayName} [$statusGlyph]",
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                TabularAmountText(
+                    text =
+                    "${MoneyFormatter.formatMinor(bar.spentMinor, bar.currencyCode)} / " +
+                        MoneyFormatter.formatMinor(bar.limitMinor, bar.currencyCode),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = barColor,
+                )
+            }
+            LinearProgressIndicator(
+                progress = { progressClamped },
+                modifier = Modifier.fillMaxWidth().height(8.dp),
+                color = barColor,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            )
+        }
+    }
+}
+
+@Composable
+private fun TaxTravelBatchCard(
+    state: BudgetsVaultUiState,
+    onPickBatchFiles: () -> Unit,
+    onRunBatchDemo: () -> Unit,
+    onExportPdf: () -> Unit,
+    onExportCsv: () -> Unit,
+    onEnablePro: () -> Unit,
+    onOpenProSheet: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = MaterialTheme.shapes.medium,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("PRO BATCH TRAVEL & TAX FOLDER", style = MaterialTheme.typography.labelSmall)
+                    Text(
+                        text = "${state.taxDeductibleExpenses.size} tax-deductible receipts",
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                }
+                TabularAmountText(
+                    text = MoneyFormatter.formatMinor(state.taxTotalMinor, state.baseCurrency),
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.titleLarge,
+                )
+            }
+            if (state.isBatchScanning) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            if (state.tier == AppTier.PRO) {
+                TaxTravelProActions(onPickBatchFiles, onRunBatchDemo, onExportPdf, onExportCsv)
+            } else {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = onEnablePro, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                        Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Unlock Batch & PDF")
+                    }
+                    OutlinedButton(onClick = onOpenProSheet, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text("Compare")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TaxTravelProActions(
+    onPickBatchFiles: () -> Unit,
+    onRunBatchDemo: () -> Unit,
+    onExportPdf: () -> Unit,
+    onExportCsv: () -> Unit,
+) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(onClick = onPickBatchFiles, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+            Icon(Icons.Outlined.FolderCopy, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(6.dp))
+            Text("Batch Import")
+        }
+        OutlinedButton(onClick = onRunBatchDemo, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+            Text("Batch Demo")
+        }
+    }
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = onExportPdf, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+            Icon(Icons.Outlined.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(6.dp))
+            Text("Tax PDF")
+        }
+        OutlinedButton(onClick = onExportCsv, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+            Icon(Icons.Outlined.TableChart, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(6.dp))
+            Text("Tax CSV")
+        }
+    }
+}
+
+@Composable
+private fun OfflineCurrencyConverterCard(
+    state: BudgetsVaultUiState,
+    onUpdateConverter: (String, String, String) -> Unit,
+) {
+    val haptics = LocalHapticFeedback.current
+    val quickCodes = remember { listOf("USD", "EUR", "GBP", "JPY", "CHF", "CAD", "AUD", "INR") }
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = MaterialTheme.shapes.medium,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("OFFLINE MULTI-CURRENCY CONVERTER", style = MaterialTheme.typography.labelSmall)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OutlinedTextField(
+                    value = state.converterAmountInput,
+                    onValueChange = { onUpdateConverter(it, state.converterFrom, state.converterTo) },
+                    label = { Text(state.converterFrom) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(
+                    onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onUpdateConverter(state.converterAmountInput, state.converterTo, state.converterFrom)
+                    },
+                    modifier = Modifier.size(48.dp),
+                ) {
+                    Icon(Icons.Outlined.SwapHoriz, contentDescription = "Swap currencies")
+                }
+                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                    OutlinedButton(
+                        onClick = {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            val next = quickCodes[(quickCodes.indexOf(state.converterTo) + 1) % quickCodes.size]
+                            onUpdateConverter(state.converterAmountInput, state.converterFrom, next)
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) {
+                        Text("To ${state.converterTo}")
+                    }
+                    Spacer(modifier = Modifier.height(4.dp))
+                    TabularAmountText(
+                        text = state.converterOutputFormatted,
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EditBudgetLimitDialog(
+    item: BudgetProgress,
+    onDismiss: () -> Unit,
+    onSave: (String) -> Unit,
+) {
+    var limitInput by rememberSaveable(item.category.name) {
+        mutableStateOf(MoneyFormatter.formatEditableAmount(item.limitMinor, item.currencyCode))
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("${item.category.displayName} Budget") },
+        text = {
+            OutlinedTextField(
+                value = limitInput,
+                onValueChange = { limitInput = it.replace("-", "") },
+                label = { Text("Monthly Limit (${item.currencyCode})") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                singleLine = true,
+            )
+        },
+        confirmButton = { Button(onClick = { onSave(limitInput) }) { Text("Save") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+@Composable
+private fun EditCurrencyRateDialog(
+    spec: CurrencySpec,
+    currentRate: Double,
+    hasCustomOverride: Boolean,
+    onDismiss: () -> Unit,
+    onSave: (String) -> Unit,
+    onReset: () -> Unit,
+) {
+    var rateText by rememberSaveable(spec.code) { mutableStateOf(currentRate.toString()) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("${spec.code} Offline Exchange Rate") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Units of ${spec.code} per 1 USD (used offline for trips & budgets):")
+                OutlinedTextField(
+                    value = rateText,
+                    onValueChange = { rateText = it.replace("-", "") },
+                    label = { Text("${spec.code} per 1 USD") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    singleLine = true,
+                )
+            }
+        },
+        confirmButton = { Button(onClick = { onSave(rateText) }) { Text("Save Rate") } },
+        dismissButton = {
+            Row {
+                if (hasCustomOverride) TextButton(onClick = onReset) { Text("Reset") }
+                TextButton(onClick = onDismiss) { Text("Cancel") }
+            }
+        },
+    )
+}

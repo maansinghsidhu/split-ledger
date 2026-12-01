@@ -1,0 +1,258 @@
+package io.appfactory.splitledger.platform
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Matrix
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.graphics.pdf.PdfRenderer
+import android.net.Uri
+import androidx.exifinterface.media.ExifInterface
+import io.appfactory.splitledger.domain.model.OcrRecognitionResult
+import io.appfactory.splitledger.domain.ocr.DemoReceiptBench
+import io.appfactory.splitledger.domain.ocr.DemoReceiptId
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.FileOutputStream
+
+/**
+ * Dual-flavor receipt OCR abstraction:
+ * - `foss`: 100% open-source local row/column segmentation + structured parser (zero Google blobs).
+ * - `play`: Bundled Google ML Kit Text Recognition v2 + structured parser.
+ */
+interface ReceiptOcrEngine {
+    val engineDisplayName: String
+
+    suspend fun recognizeBitmap(
+        bitmap: Bitmap,
+        demoHint: DemoReceiptId? = null,
+    ): OcrRecognitionResult
+}
+
+object ReceiptBitmapUtils {
+    suspend fun decodeReceiptOrPdfBitmap(
+        context: Context,
+        uri: Uri,
+        maxDimension: Int = 1600,
+    ): Bitmap? = withContext(Dispatchers.IO) {
+        runCatching {
+            val mime = context.contentResolver.getType(uri)?.lowercase().orEmpty()
+            val isPdf = mime.contains("pdf") || uri.toString().lowercase().endsWith(".pdf")
+            if (isPdf) {
+                renderPdfFirstPage(context, uri, maxDimension)
+            } else {
+                decodeReceiptBitmap(context, uri, maxDimension)
+            }
+        }.getOrNull()
+    }
+
+    suspend fun saveReceiptBitmap(
+        context: Context,
+        bitmap: Bitmap,
+    ): String? = withContext(Dispatchers.IO) {
+        runCatching {
+            val dir = File(context.filesDir, "receipts").apply { mkdirs() }
+            val file = File(dir, "receipt-${System.currentTimeMillis()}.jpg")
+            FileOutputStream(file).use { out ->
+                bitmap.compress(Bitmap.CompressFormat.JPEG, 88, out)
+            }
+            file.absolutePath
+        }.getOrNull()
+    }
+
+    suspend fun loadSavedReceiptBitmap(
+        path: String?,
+        maxDimension: Int = 1600,
+    ): Bitmap? = withContext(Dispatchers.IO) {
+        if (path.isNullOrBlank()) return@withContext null
+        runCatching {
+            val f = File(path)
+            if (!f.exists()) return@runCatching null
+            val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(f.absolutePath, boundsOpts)
+            if (boundsOpts.outWidth <= 0 || boundsOpts.outHeight <= 0) return@runCatching null
+            val decodeOpts =
+                BitmapFactory.Options().apply {
+                    inSampleSize = calculateInSampleSize(boundsOpts.outWidth, boundsOpts.outHeight, maxDimension)
+                    inPreferredConfig = Bitmap.Config.ARGB_8888
+                }
+            BitmapFactory.decodeFile(f.absolutePath, decodeOpts)
+        }.getOrNull()
+    }
+
+    private fun renderPdfFirstPage(
+        context: Context,
+        uri: Uri,
+        maxDimension: Int,
+    ): Bitmap? = runCatching {
+        val fd = context.contentResolver.openFileDescriptor(uri, "r") ?: return@runCatching null
+        fd.use { pfd ->
+            PdfRenderer(pfd).use { renderer ->
+                if (renderer.pageCount <= 0) return@runCatching null
+                renderer.openPage(0).use { page ->
+                    val scale =
+                        minOf(
+                            maxDimension.toFloat() / page.width.coerceAtLeast(1),
+                            maxDimension.toFloat() / page.height.coerceAtLeast(1),
+                            2.5f,
+                        )
+                    val targetW = (page.width * scale).toInt().coerceIn(320, maxDimension)
+                    val targetH = (page.height * scale).toInt().coerceIn(320, maxDimension)
+                    val bitmap = Bitmap.createBitmap(targetW, targetH, Bitmap.Config.ARGB_8888)
+                    val canvas = Canvas(bitmap)
+                    canvas.drawColor(Color.WHITE)
+                    page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                    bitmap
+                }
+            }
+        }
+    }.getOrNull()
+
+    suspend fun decodeReceiptBitmap(
+        context: Context,
+        uri: Uri,
+        maxDimension: Int = 1600,
+    ): Bitmap? = withContext(Dispatchers.IO) {
+        runCatching {
+            val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, boundsOpts) }
+            if (boundsOpts.outWidth <= 0 || boundsOpts.outHeight <= 0) {
+                null
+            } else {
+                val sampleSize = calculateInSampleSize(boundsOpts.outWidth, boundsOpts.outHeight, maxDimension)
+                val decodeOpts =
+                    BitmapFactory.Options().apply {
+                        inSampleSize = sampleSize
+                        inPreferredConfig = Bitmap.Config.ARGB_8888
+                    }
+                val rawBitmap =
+                    context.contentResolver.openInputStream(uri)?.use {
+                        BitmapFactory.decodeStream(it, null, decodeOpts)
+                    }
+                rawBitmap?.let { rotateIfNeeded(it, readExifRotation(context, uri)) }
+            }
+        }.getOrNull()
+    }
+
+    private fun calculateInSampleSize(
+        width: Int,
+        height: Int,
+        maxDimension: Int,
+    ): Int {
+        var sampleSize = 1
+        while (width / sampleSize > maxDimension || height / sampleSize > maxDimension) {
+            sampleSize *= 2
+        }
+        return sampleSize
+    }
+
+    private fun readExifRotation(
+        context: Context,
+        uri: Uri,
+    ): Float = context.contentResolver.openInputStream(uri)?.use { exifStream ->
+        val exif = ExifInterface(exifStream)
+        when (exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+            ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+            ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+            else -> 0f
+        }
+    } ?: 0f
+
+    private fun rotateIfNeeded(
+        bitmap: Bitmap,
+        rotationDegrees: Float,
+    ): Bitmap = if (rotationDegrees == 0f) {
+        bitmap
+    } else {
+        val matrix = Matrix().apply { postRotate(rotationDegrees) }
+        Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true).also {
+            if (it != bitmap) bitmap.recycle()
+        }
+    }
+}
+
+/**
+ * Renders crisp high-DPI thermal receipt images for the Demo/Sample Receipt Bench so
+ * Tap-to-Claim visual receipt overlays and OCR engines run on genuine bitmap receipts.
+ */
+object SampleReceiptRenderer {
+    fun renderBitmap(demoId: DemoReceiptId): Bitmap {
+        val template = DemoReceiptBench.findTemplate(demoId)
+        val width = 920
+        val rowCount = template.headerLines.size + template.itemRows.size + template.footerRows.size + 4
+        val height = (rowCount * 62).coerceAtLeast(920)
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+
+        canvas.drawColor(Color.rgb(250, 249, 245))
+
+        val borderPaint =
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.rgb(220, 216, 205)
+                strokeWidth = 3f
+                style = Paint.Style.STROKE
+            }
+        canvas.drawRect(24f, 24f, width - 24f, height - 24f, borderPaint)
+
+        val headerPaint =
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.rgb(18, 20, 23)
+                typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                textSize = 32f
+            }
+        val bodyPaint =
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.rgb(24, 28, 34)
+                typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+                textSize = 27f
+            }
+        val pricePaint =
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.rgb(18, 20, 23)
+                typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                textSize = 27f
+                textAlign = Paint.Align.RIGHT
+            }
+        val dividerPaint =
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.rgb(180, 176, 165)
+                strokeWidth = 2f
+            }
+
+        val stepY = height * 0.82f / (rowCount - 2).coerceAtLeast(1)
+        var y = height * 0.08f + 30f
+
+        template.headerLines.forEachIndexed { index, line ->
+            val paint = if (index == 0) headerPaint else bodyPaint
+            canvas.drawText(line, 64f, y, paint)
+            y += stepY
+        }
+
+        canvas.drawLine(56f, y - stepY * 0.35f, width - 56f, y - stepY * 0.35f, dividerPaint)
+        y += stepY * 0.45f
+
+        for ((label, price) in template.itemRows) {
+            canvas.drawText(label, 64f, y, bodyPaint)
+            canvas.drawText(price, width - 64f, y, pricePaint)
+            y += stepY
+        }
+
+        canvas.drawLine(56f, y - stepY * 0.35f, width - 56f, y - stepY * 0.35f, dividerPaint)
+        y += stepY * 0.45f
+
+        template.footerRows.forEachIndexed { index, (label, price) ->
+            val isGrand = index == template.footerRows.lastIndex
+            val labelPaint = if (isGrand) headerPaint else bodyPaint
+            canvas.drawText(label, 64f, y, labelPaint)
+            canvas.drawText(price, width - 64f, y, pricePaint)
+            y += stepY
+        }
+
+        return bitmap
+    }
+}
