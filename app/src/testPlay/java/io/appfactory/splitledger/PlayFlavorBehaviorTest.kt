@@ -3,16 +3,20 @@ package io.appfactory.splitledger
 import android.content.Context
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.remember
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import io.appfactory.splitledger.domain.ocr.DemoReceiptId
@@ -171,19 +175,21 @@ class PlayFlavorBehaviorTest {
         composeRule.onNodeWithText("Log Out").performScrollTo().performClick()
         waitForText("Log out of SplitLedger Sync?")
         composeRule.onNode(hasText("Log Out") and hasAnyAncestor(isDialog())).performClick()
-        composeRule.onNodeWithText("Sign In or Create Account").performScrollTo()
+        scrollListToTop()
         waitForText("Sign In or Create Account")
+        composeRule.onNodeWithText("Sign In or Create Account").performScrollTo().assertIsDisplayed()
         runBlocking { assertTrue(container.ledgerRepository.snapshotFlow.first().groups.isNotEmpty()) }
 
         runBlocking { container.accountAuthRepository.signInPreview("Alex Rivera", "alex.rivera@gmail.com") }
-        waitForText("Delete Account & Cloud Data")
+        waitForText("Alex Rivera")
         composeRule.onNodeWithText("Delete Account & Cloud Data").performScrollTo().performClick()
         waitForText("Delete Account & Cloud Backup?")
         composeRule.onNodeWithText("Continue").performClick()
         waitForText("Permanently Delete Account")
         composeRule.onNodeWithText("Delete Forever").performClick()
-        composeRule.onNodeWithText("Sign In or Create Account").performScrollTo()
+        scrollListToTop()
         waitForText("Sign In or Create Account")
+        composeRule.onNodeWithText("Sign In or Create Account").performScrollTo().assertIsDisplayed()
         runBlocking { assertTrue(container.ledgerRepository.snapshotFlow.first().groups.isNotEmpty()) }
     }
 
@@ -324,6 +330,11 @@ class PlayFlavorBehaviorTest {
         val previewFile = File(context.filesDir, "snapshots/play-preview-snapshot.json")
         assertTrue(previewFile.exists())
         assertEquals(payload, previewFile.readText())
+    }
+
+    private fun scrollListToTop() {
+        val scrollableMatcher = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+        composeRule.onAllNodes(scrollableMatcher).onFirst().performScrollToIndex(0)
     }
 
     private fun waitForText(
