@@ -305,7 +305,7 @@ class BudgetsVaultViewModel(
                 var count = 0
                 var skipped = 0
                 for (uri in uris.take(10)) {
-                    if (tryImportReceiptUri(appContext, uri)) {
+                    if (BatchReceiptImporter.tryImport(appContext, uri, ocrEngine, repository)) {
                         count++
                     } else {
                         skipped++
@@ -325,44 +325,6 @@ class BudgetsVaultViewModel(
             } finally {
                 isBatchScanning.value = false
             }
-        }
-    }
-
-    private suspend fun tryImportReceiptUri(
-        appContext: Context,
-        uri: Uri,
-    ): Boolean {
-        val bitmap = ReceiptBitmapUtils.decodeReceiptOrPdfBitmap(appContext, uri) ?: return false
-        return try {
-            val ocr = ocrEngine.recognizeBitmap(bitmap, null)
-            val parsed = ReceiptLineParser.parse(ocr)
-            if (parsed.totalMinor <= 0L) {
-                false
-            } else {
-                val path = ReceiptBitmapUtils.saveReceiptBitmap(appContext, bitmap)
-                repository.saveExpense(
-                    ExpenseRecord(
-                        groupId = null,
-                        title = parsed.merchantNormalized,
-                        merchantRaw = parsed.merchantRaw,
-                        merchantNormalized = parsed.merchantNormalized,
-                        category = parsed.suggestedCategory,
-                        currencyCode = parsed.currencyCode,
-                        subtotalMinor = parsed.subtotalMinor,
-                        taxMinor = parsed.taxMinor,
-                        serviceChargeMinor = parsed.serviceChargeMinor,
-                        tipMinor = parsed.tipMinor,
-                        totalMinor = parsed.totalMinor,
-                        receiptImagePath = path,
-                        ocrEngineName = ocr.engineName,
-                        isTaxDeductible = true,
-                        occurredAtMs = System.currentTimeMillis(),
-                    ),
-                )
-                true
-            }
-        } finally {
-            bitmap.recycle()
         }
     }
 
@@ -444,5 +406,47 @@ class BudgetsVaultViewModel(
         private const val KEY_CONV_AMOUNT = "budgets_conv_amount"
         private const val KEY_CONV_FROM = "budgets_conv_from"
         private const val KEY_CONV_TO = "budgets_conv_to"
+    }
+}
+
+private object BatchReceiptImporter {
+    suspend fun tryImport(
+        appContext: Context,
+        uri: Uri,
+        ocrEngine: ReceiptOcrEngine,
+        repository: LedgerRepository,
+    ): Boolean {
+        val bitmap = ReceiptBitmapUtils.decodeReceiptOrPdfBitmap(appContext, uri) ?: return false
+        return try {
+            val ocr = ocrEngine.recognizeBitmap(bitmap, null)
+            val parsed = ReceiptLineParser.parse(ocr)
+            if (parsed.totalMinor <= 0L) {
+                false
+            } else {
+                val path = ReceiptBitmapUtils.saveReceiptBitmap(appContext, bitmap)
+                repository.saveExpense(
+                    ExpenseRecord(
+                        groupId = null,
+                        title = parsed.merchantNormalized,
+                        merchantRaw = parsed.merchantRaw,
+                        merchantNormalized = parsed.merchantNormalized,
+                        category = parsed.suggestedCategory,
+                        currencyCode = parsed.currencyCode,
+                        subtotalMinor = parsed.subtotalMinor,
+                        taxMinor = parsed.taxMinor,
+                        serviceChargeMinor = parsed.serviceChargeMinor,
+                        tipMinor = parsed.tipMinor,
+                        totalMinor = parsed.totalMinor,
+                        receiptImagePath = path,
+                        ocrEngineName = ocr.engineName,
+                        isTaxDeductible = true,
+                        occurredAtMs = System.currentTimeMillis(),
+                    ),
+                )
+                true
+            }
+        } finally {
+            bitmap.recycle()
+        }
     }
 }

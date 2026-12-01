@@ -352,18 +352,15 @@ private fun PlaySignInContent(
         )
     }
 
-    if (authBusy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-
-    GoogleContinueButton(
-        enabled = !authBusy && capabilities.supportsGoogleSignIn,
-        onClick = {
+    PlayGoogleSectionHeader(
+        authBusy = authBusy,
+        googleEnabled = !authBusy && capabilities.supportsGoogleSignIn,
+        onGoogleClick = {
             localError = null
             onClearAuthError()
             onGoogleSignIn(activity)
         },
     )
-
-    OrUseEmailDivider()
 
     PlayEmailPasswordForm(
         createMode = createMode,
@@ -373,8 +370,8 @@ private fun PlaySignInContent(
         passwordVisible = passwordVisible,
         authBusy = authBusy,
         visibleError = localError ?: authErrorMessage,
-        onSelectMode = { nextCreate ->
-            createMode = nextCreate
+        onSelectMode = {
+            createMode = it
             localError = null
             onClearAuthError()
         },
@@ -416,6 +413,17 @@ private fun PlaySignInContent(
     ) {
         Text("Continue Offline (No Account Needed)")
     }
+}
+
+@Composable
+private fun PlayGoogleSectionHeader(
+    authBusy: Boolean,
+    googleEnabled: Boolean,
+    onGoogleClick: () -> Unit,
+) {
+    if (authBusy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+    GoogleContinueButton(enabled = googleEnabled, onClick = onGoogleClick)
+    OrUseEmailDivider()
 }
 
 @Composable

@@ -556,8 +556,7 @@ private fun ParticipantSplitSection(
                     form.splitMode = mode
                     form.validationError = null
                     applySplitModeDefaults(
-                        mode = mode,
-                        currencyCode = form.currencyCode,
+                        form = form,
                         members = members,
                         selectedParticipants = selectedParticipants,
                         customInputs = customInputs,
@@ -589,14 +588,13 @@ private fun ParticipantSplitSection(
 }
 
 private fun applySplitModeDefaults(
-    mode: SplitMode,
-    currencyCode: String,
+    form: SheetFormState,
     members: List<LedgerMember>,
     selectedParticipants: Map<Long, Boolean>,
     customInputs: MutableMap<Long, String>,
     computedShares: Map<Long, Long>,
 ) {
-    when (mode) {
+    when (form.splitMode) {
         SplitMode.PERCENTAGE -> {
             val activeIds = members.filter { selectedParticipants[it.id] == true }.map { it.id }
             val count = activeIds.size.coerceAtLeast(1)
@@ -615,7 +613,7 @@ private fun applySplitModeDefaults(
         SplitMode.UNEQUAL ->
             members.forEach { member ->
                 customInputs[member.id] =
-                    MoneyFormatter.formatEditableAmount(computedShares[member.id] ?: 0L, currencyCode)
+                    MoneyFormatter.formatEditableAmount(computedShares[member.id] ?: 0L, form.currencyCode)
             }
         else -> members.forEach { member -> customInputs[member.id] = "1" }
     }
