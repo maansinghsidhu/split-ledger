@@ -17,7 +17,7 @@ appId: io.appfactory.splitledger
     timeout: 20000
 - assertVisible: "Yokocho Ramen House"
 - scrollUntilVisible:
-    element: "YOUR NET POSITION"
+    element: "Tokyo Autumn Trip (USD)"
     direction: UP
     timeout: 20000
 - assertVisible: "Tokyo Autumn Trip (USD)"
