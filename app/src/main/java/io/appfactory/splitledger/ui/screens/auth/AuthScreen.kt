@@ -333,12 +333,52 @@ private fun PlaySignInContent(
 ) {
     val context = LocalContext.current
     val activity = remember(context) { context.findActivity() }
+    var localError by rememberSaveable { mutableStateOf<String?>(null) }
+
+    PlayGoogleSectionHeader(
+        authBusy = authBusy,
+        googleEnabled = !authBusy && capabilities.supportsGoogleSignIn,
+        onGoogleClick = {
+            localError = null
+            onClearAuthError()
+            onGoogleSignIn(activity)
+        },
+    )
+
+    PlayEmailFormContainer(
+        authBusy = authBusy,
+        visibleError = localError ?: authErrorMessage,
+        onSetLocalError = { localError = it },
+        onClearAuthError = onClearAuthError,
+        onEmailSignIn = onEmailSignIn,
+        onCreateAccount = onCreateAccount,
+        onSendPasswordReset = onSendPasswordReset,
+    )
+
+    OutlinedButton(
+        onClick = onContinueOffline,
+        colors = ButtonDefaults.outlinedButtonColors(),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+    ) {
+        Text("Continue Offline (No Account Needed)")
+    }
+}
+
+@Composable
+private fun PlayEmailFormContainer(
+    authBusy: Boolean,
+    visibleError: String?,
+    onSetLocalError: (String?) -> Unit,
+    onClearAuthError: () -> Unit,
+    onEmailSignIn: (String, String) -> Unit,
+    onCreateAccount: (String, String, String) -> Unit,
+    onSendPasswordReset: (String) -> Unit,
+) {
     var createMode by rememberSaveable { mutableStateOf(false) }
     var displayName by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
-    var localError by rememberSaveable { mutableStateOf<String?>(null) }
     var showForgotDialog by rememberSaveable { mutableStateOf(false) }
 
     if (showForgotDialog) {
@@ -352,16 +392,6 @@ private fun PlaySignInContent(
         )
     }
 
-    PlayGoogleSectionHeader(
-        authBusy = authBusy,
-        googleEnabled = !authBusy && capabilities.supportsGoogleSignIn,
-        onGoogleClick = {
-            localError = null
-            onClearAuthError()
-            onGoogleSignIn(activity)
-        },
-    )
-
     PlayEmailPasswordForm(
         createMode = createMode,
         displayName = displayName,
@@ -369,24 +399,24 @@ private fun PlaySignInContent(
         password = password,
         passwordVisible = passwordVisible,
         authBusy = authBusy,
-        visibleError = localError ?: authErrorMessage,
+        visibleError = visibleError,
         onSelectMode = {
             createMode = it
-            localError = null
+            onSetLocalError(null)
             onClearAuthError()
         },
         onDisplayNameChange = {
             displayName = it
-            localError = null
+            onSetLocalError(null)
         },
         onEmailChange = {
             email = it
-            localError = null
+            onSetLocalError(null)
             onClearAuthError()
         },
         onPasswordChange = {
             password = it
-            localError = null
+            onSetLocalError(null)
             onClearAuthError()
         },
         onTogglePasswordVisible = { passwordVisible = !passwordVisible },
@@ -395,7 +425,7 @@ private fun PlaySignInContent(
             onClearAuthError()
             val trimmedEmail = email.trim()
             val err = validateEmailForm(createMode, displayName, trimmedEmail, password)
-            localError = err
+            onSetLocalError(err)
             if (err == null) {
                 if (createMode) {
                     onCreateAccount(displayName.trim(), trimmedEmail, password)
@@ -405,14 +435,6 @@ private fun PlaySignInContent(
             }
         },
     )
-
-    OutlinedButton(
-        onClick = onContinueOffline,
-        colors = ButtonDefaults.outlinedButtonColors(),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-    ) {
-        Text("Continue Offline (No Account Needed)")
-    }
 }
 
 @Composable
