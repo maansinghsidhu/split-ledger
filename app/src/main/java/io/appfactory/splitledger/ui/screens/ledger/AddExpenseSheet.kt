@@ -555,29 +555,14 @@ private fun ParticipantSplitSection(
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     form.splitMode = mode
                     form.validationError = null
-                    when (mode) {
-                        SplitMode.PERCENTAGE -> {
-                            val activeIds = members.filter { selectedParticipants[it.id] == true }.map { it.id }
-                            val count = activeIds.size.coerceAtLeast(1)
-                            val base = 100 / count
-                            val rem = 100 % count
-                            members.forEach { m ->
-                                val idx = activeIds.indexOf(m.id)
-                                customInputs[m.id] =
-                                    when {
-                                        idx < 0 -> "0"
-                                        idx < rem -> (base + 1).toString()
-                                        else -> base.toString()
-                                    }
-                            }
-                        }
-                        SplitMode.UNEQUAL ->
-                            members.forEach { m ->
-                                customInputs[m.id] =
-                                    MoneyFormatter.formatEditableAmount(computedShares[m.id] ?: 0L, form.currencyCode)
-                            }
-                        else -> members.forEach { m -> customInputs[m.id] = "1" }
-                    }
+                    applySplitModeDefaults(
+                        mode = mode,
+                        currencyCode = form.currencyCode,
+                        members = members,
+                        selectedParticipants = selectedParticipants,
+                        customInputs = customInputs,
+                        computedShares = computedShares,
+                    )
                 },
                 label = { Text(mode.label) },
             )
@@ -600,6 +585,39 @@ private fun ParticipantSplitSection(
                 form.validationError = null
             },
         )
+    }
+}
+
+private fun applySplitModeDefaults(
+    mode: SplitMode,
+    currencyCode: String,
+    members: List<LedgerMember>,
+    selectedParticipants: Map<Long, Boolean>,
+    customInputs: MutableMap<Long, String>,
+    computedShares: Map<Long, Long>,
+) {
+    when (mode) {
+        SplitMode.PERCENTAGE -> {
+            val activeIds = members.filter { selectedParticipants[it.id] == true }.map { it.id }
+            val count = activeIds.size.coerceAtLeast(1)
+            val base = 100 / count
+            val rem = 100 % count
+            members.forEach { member ->
+                val idx = activeIds.indexOf(member.id)
+                customInputs[member.id] =
+                    when {
+                        idx < 0 -> "0"
+                        idx < rem -> (base + 1).toString()
+                        else -> base.toString()
+                    }
+            }
+        }
+        SplitMode.UNEQUAL ->
+            members.forEach { member ->
+                customInputs[member.id] =
+                    MoneyFormatter.formatEditableAmount(computedShares[member.id] ?: 0L, currencyCode)
+            }
+        else -> members.forEach { member -> customInputs[member.id] = "1" }
     }
 }
 

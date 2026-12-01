@@ -187,11 +187,34 @@ object LedgerExportEngine {
         require(parsed.schemaVersion in 1..2) {
             "Unsupported SplitLedger backup version: ${parsed.schemaVersion}"
         }
-        validateBackupIntegrity(parsed)
+        BackupIntegrityValidator.validate(parsed)
         parsed
     }
 
-    private fun validateBackupIntegrity(payload: LedgerBackupPayload) {
+    private fun escapeCsv(value: String): String {
+        val cleaned = value.replace("\r", " ").replace("\n", " ")
+        val neutralized =
+            if (cleaned.firstOrNull() in setOf('=', '+', '-', '@', '\t')) {
+                "'$cleaned"
+            } else {
+                cleaned
+            }
+        val needsQuotes = neutralized.contains(',') || neutralized.contains('"')
+        return if (needsQuotes) {
+            "\"${neutralized.replace("\"", "\"\"")}\""
+        } else {
+            neutralized
+        }
+    }
+
+    private fun formatDate(epochMs: Long): String {
+        val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        return formatter.format(Date(epochMs))
+    }
+}
+
+private object BackupIntegrityValidator {
+    fun validate(payload: LedgerBackupPayload) {
         val validCurrencies = CurrencyCatalog.currencies.map { it.code }.toSet()
         require(payload.exportedAtMs >= 0L) { "Backup timestamp is invalid." }
         require(payload.defaultCurrency.uppercase() in validCurrencies) {
@@ -208,8 +231,8 @@ object LedgerExportEngine {
         }
         require(memberIds.size == payload.members.size) { "Duplicate member IDs in backup." }
         val membersByGroup = payload.members.groupBy({ it.groupId }, { it.id }).mapValues { it.value.toSet() }
-        validateBackupExpenses(payload.expenses, groupIds, memberIds, membersByGroup, validCurrencies)
-        validateBackupSettlements(payload.settlements, groupIds, memberIds, membersByGroup, validCurrencies)
+        validateExpenses(payload.expenses, groupIds, memberIds, membersByGroup, validCurrencies)
+        validateSettlements(payload.settlements, groupIds, memberIds, membersByGroup, validCurrencies)
         val budgetCategories = payload.budgets.map { it.category }.toSet()
         require(budgetCategories.size == payload.budgets.size) { "Duplicate budget categories in backup." }
         require(payload.budgets.all { it.monthlyLimitMinor >= 0L && it.currencyCode.uppercase() in validCurrencies }) {
@@ -220,7 +243,7 @@ object LedgerExportEngine {
         }
     }
 
-    private fun validateBackupExpenses(
+    private fun validateExpenses(
         expenses: List<ExpenseRecord>,
         groupIds: Set<Long>,
         memberIds: Set<Long>,
@@ -230,42 +253,55 @@ object LedgerExportEngine {
         val expenseIds = expenses.map { it.id }.toSet()
         require(expenseIds.size == expenses.size) { "Duplicate expense IDs in backup." }
         expenses.forEach { exp ->
-            require(exp.id > 0L) { "Backup expense ID must be positive." }
-            require(exp.occurredAtMs >= 0L && exp.createdAtMs >= 0L) { "Backup expense timestamps must be valid." }
-            require(exp.currencyCode.uppercase() in validCurrencies) { "Backup expense currency is invalid." }
-            require(
-                exp.totalMinor >= 0L &&
-                    exp.subtotalMinor >= 0L &&
-                    exp.taxMinor >= 0L &&
-                    exp.serviceChargeMinor >= 0L &&
-                    exp.tipMinor >= 0L,
-            ) {
-                "Backup expense amounts must be non-negative."
-            }
-            require(exp.groupId == null || exp.groupId in groupIds) {
-                "Backup expense references a missing group."
-            }
+            validateSingleExpenseCore(exp, groupIds, validCurrencies)
             val allowedMemberIds = exp.groupId?.let { membersByGroup[it].orEmpty() } ?: memberIds
-            require(exp.paidByMemberId == null || exp.paidByMemberId in allowedMemberIds) {
-                "Backup expense payer references an invalid member."
-            }
-            require(exp.shares.all { it.amountMinor >= 0L && it.memberId in allowedMemberIds }) {
-                "Backup expense share must be non-negative and reference a valid member."
-            }
-            require(
-                exp.lineItems.all { item ->
-                    item.quantity >= 1 &&
-                        item.unitPriceMinor >= 0L &&
-                        item.lineTotalMinor >= 0L &&
-                        item.claimedByMemberIds.all { it in allowedMemberIds }
-                },
-            ) {
-                "Backup receipt line item contains invalid quantity, amount, or member reference."
-            }
+            validateSingleExpenseSplits(exp, allowedMemberIds)
         }
     }
 
-    private fun validateBackupSettlements(
+    private fun validateSingleExpenseCore(
+        exp: ExpenseRecord,
+        groupIds: Set<Long>,
+        validCurrencies: Set<String>,
+    ) {
+        require(exp.id > 0L) { "Backup expense ID must be positive." }
+        require(exp.occurredAtMs >= 0L && exp.createdAtMs >= 0L) { "Backup expense timestamps must be valid." }
+        require(exp.currencyCode.uppercase() in validCurrencies) { "Backup expense currency is invalid." }
+        val nonNegative =
+            exp.totalMinor >= 0L &&
+                exp.subtotalMinor >= 0L &&
+                exp.taxMinor >= 0L &&
+                exp.serviceChargeMinor >= 0L &&
+                exp.tipMinor >= 0L
+        require(nonNegative) { "Backup expense amounts must be non-negative." }
+        require(exp.groupId == null || exp.groupId in groupIds) {
+            "Backup expense references a missing group."
+        }
+    }
+
+    private fun validateSingleExpenseSplits(
+        exp: ExpenseRecord,
+        allowedMemberIds: Set<Long>,
+    ) {
+        require(exp.paidByMemberId == null || exp.paidByMemberId in allowedMemberIds) {
+            "Backup expense payer references an invalid member."
+        }
+        require(exp.shares.all { it.amountMinor >= 0L && it.memberId in allowedMemberIds }) {
+            "Backup expense share must be non-negative and reference a valid member."
+        }
+        val itemsValid =
+            exp.lineItems.all { item ->
+                item.quantity >= 1 &&
+                    item.unitPriceMinor >= 0L &&
+                    item.lineTotalMinor >= 0L &&
+                    item.claimedByMemberIds.all { it in allowedMemberIds }
+            }
+        require(itemsValid) {
+            "Backup receipt line item contains invalid quantity, amount, or member reference."
+        }
+    }
+
+    private fun validateSettlements(
         settlements: List<SettlementRecord>,
         groupIds: Set<Long>,
         memberIds: Set<Long>,
@@ -291,26 +327,5 @@ object LedgerExportEngine {
                 "Backup settlement references invalid group members."
             }
         }
-    }
-
-    private fun escapeCsv(value: String): String {
-        val cleaned = value.replace("\r", " ").replace("\n", " ")
-        val neutralized =
-            if (cleaned.firstOrNull() in setOf('=', '+', '-', '@', '\t')) {
-                "'$cleaned"
-            } else {
-                cleaned
-            }
-        val needsQuotes = neutralized.contains(',') || neutralized.contains('"')
-        return if (needsQuotes) {
-            "\"${neutralized.replace("\"", "\"\"")}\""
-        } else {
-            neutralized
-        }
-    }
-
-    private fun formatDate(epochMs: Long): String {
-        val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        return formatter.format(Date(epochMs))
     }
 }

@@ -352,20 +352,6 @@ private fun PlaySignInContent(
         )
     }
 
-    val submitEmailAuth = {
-        onClearAuthError()
-        val trimmedEmail = email.trim()
-        val validationError = validateEmailForm(createMode, displayName, trimmedEmail, password)
-        localError = validationError
-        if (validationError == null) {
-            if (createMode) {
-                onCreateAccount(displayName.trim(), trimmedEmail, password)
-            } else {
-                onEmailSignIn(trimmedEmail, password)
-            }
-        }
-    }
-
     if (authBusy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
 
     GoogleContinueButton(
@@ -377,15 +363,7 @@ private fun PlaySignInContent(
         },
     )
 
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        HorizontalDivider(modifier = Modifier.weight(1f))
-        Text(
-            text = "  OR USE EMAIL  ",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        HorizontalDivider(modifier = Modifier.weight(1f))
-    }
+    OrUseEmailDivider()
 
     PlayEmailPasswordForm(
         createMode = createMode,
@@ -416,7 +394,19 @@ private fun PlaySignInContent(
         },
         onTogglePasswordVisible = { passwordVisible = !passwordVisible },
         onForgotPassword = { showForgotDialog = true },
-        onSubmit = submitEmailAuth,
+        onSubmit = {
+            onClearAuthError()
+            val trimmedEmail = email.trim()
+            val err = validateEmailForm(createMode, displayName, trimmedEmail, password)
+            localError = err
+            if (err == null) {
+                if (createMode) {
+                    onCreateAccount(displayName.trim(), trimmedEmail, password)
+                } else {
+                    onEmailSignIn(trimmedEmail, password)
+                }
+            }
+        },
     )
 
     OutlinedButton(
@@ -425,6 +415,19 @@ private fun PlaySignInContent(
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
     ) {
         Text("Continue Offline (No Account Needed)")
+    }
+}
+
+@Composable
+private fun OrUseEmailDivider() {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        HorizontalDivider(modifier = Modifier.weight(1f))
+        Text(
+            text = "  OR USE EMAIL  ",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        HorizontalDivider(modifier = Modifier.weight(1f))
     }
 }
 

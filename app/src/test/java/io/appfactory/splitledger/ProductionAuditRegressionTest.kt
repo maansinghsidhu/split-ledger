@@ -16,6 +16,7 @@ import io.appfactory.splitledger.domain.model.OcrTextLine
 import io.appfactory.splitledger.domain.model.SplitMode
 import io.appfactory.splitledger.domain.ocr.ReceiptLineParser
 import io.appfactory.splitledger.ui.screens.ledger.LedgerViewModel
+import io.appfactory.splitledger.ui.screens.ledger.restoreLastDeletedExpense
 import io.appfactory.splitledger.ui.screens.split.SplitScanViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

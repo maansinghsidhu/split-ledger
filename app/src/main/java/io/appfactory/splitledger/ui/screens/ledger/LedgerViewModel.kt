@@ -65,14 +65,14 @@ data class LedgerUiState(
 enum class LedgerExportKind { PNG_CARD, MARKDOWN, GROUP_CSV }
 
 class LedgerViewModel(
-    private val repository: LedgerRepository,
+    internal val repository: LedgerRepository,
     private val entitlementRepository: EntitlementRepository,
     private val accountAuthRepository: AccountAuthRepository,
     private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
     private val searchQuery: StateFlow<String> = savedStateHandle.getStateFlow(KEY_SEARCH_QUERY, "")
     private val personalScope: StateFlow<Boolean> = savedStateHandle.getStateFlow(KEY_PERSONAL_SCOPE, false)
-    private val deletedExpenseUndoCandidate = MutableStateFlow<ExpenseRecord?>(null)
+    internal val deletedExpenseUndoCandidate = MutableStateFlow<ExpenseRecord?>(null)
     internal val statusMessage = MutableStateFlow<String?>(null)
 
     val uiState: StateFlow<LedgerUiState> =
@@ -213,25 +213,6 @@ class LedgerViewModel(
         }
     }
 
-    fun restoreLastDeletedExpense() {
-        val candidate = deletedExpenseUndoCandidate.value ?: return
-        deletedExpenseUndoCandidate.value = null
-        viewModelScope.launch {
-            try {
-                repository.saveExpense(candidate.copy(id = 0L))
-                statusMessage.value = "Restored \"${candidate.title}\""
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                statusMessage.value = "Could not restore deleted expense."
-            }
-        }
-    }
-
-    internal fun clearUndoCandidate() {
-        deletedExpenseUndoCandidate.value = null
-    }
-
     fun settleTransfer(transfer: SuggestedTransfer) {
         val groupId = uiState.value.activeGroup?.id ?: return
         viewModelScope.launch {
@@ -310,7 +291,22 @@ class LedgerViewModel(
 
 fun LedgerViewModel.clearStatusMessage() {
     statusMessage.value = null
-    clearUndoCandidate()
+    deletedExpenseUndoCandidate.value = null
+}
+
+fun LedgerViewModel.restoreLastDeletedExpense() {
+    val candidate = deletedExpenseUndoCandidate.value ?: return
+    deletedExpenseUndoCandidate.value = null
+    viewModelScope.launch {
+        try {
+            repository.saveExpense(candidate.copy(id = 0L))
+            statusMessage.value = "Restored \"${candidate.title}\""
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            statusMessage.value = "Could not restore deleted expense."
+        }
+    }
 }
 
 private object LedgerStateAssembler {

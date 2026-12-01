@@ -305,41 +305,10 @@ class BudgetsVaultViewModel(
                 var count = 0
                 var skipped = 0
                 for (uri in uris.take(10)) {
-                    val bitmap = ReceiptBitmapUtils.decodeReceiptOrPdfBitmap(appContext, uri)
-                    if (bitmap == null) {
-                        skipped++
-                        continue
-                    }
-                    try {
-                        val ocr = ocrEngine.recognizeBitmap(bitmap, null)
-                        val parsed = ReceiptLineParser.parse(ocr)
-                        if (parsed.totalMinor <= 0L) {
-                            skipped++
-                            continue
-                        }
-                        val path = ReceiptBitmapUtils.saveReceiptBitmap(appContext, bitmap)
-                        repository.saveExpense(
-                            ExpenseRecord(
-                                groupId = null,
-                                title = parsed.merchantNormalized,
-                                merchantRaw = parsed.merchantRaw,
-                                merchantNormalized = parsed.merchantNormalized,
-                                category = parsed.suggestedCategory,
-                                currencyCode = parsed.currencyCode,
-                                subtotalMinor = parsed.subtotalMinor,
-                                taxMinor = parsed.taxMinor,
-                                serviceChargeMinor = parsed.serviceChargeMinor,
-                                tipMinor = parsed.tipMinor,
-                                totalMinor = parsed.totalMinor,
-                                receiptImagePath = path,
-                                ocrEngineName = ocr.engineName,
-                                isTaxDeductible = true,
-                                occurredAtMs = System.currentTimeMillis(),
-                            ),
-                        )
+                    if (tryImportReceiptUri(appContext, uri)) {
                         count++
-                    } finally {
-                        bitmap.recycle()
+                    } else {
+                        skipped++
                     }
                 }
                 statusMessage.value =
@@ -356,6 +325,44 @@ class BudgetsVaultViewModel(
             } finally {
                 isBatchScanning.value = false
             }
+        }
+    }
+
+    private suspend fun tryImportReceiptUri(
+        appContext: Context,
+        uri: Uri,
+    ): Boolean {
+        val bitmap = ReceiptBitmapUtils.decodeReceiptOrPdfBitmap(appContext, uri) ?: return false
+        return try {
+            val ocr = ocrEngine.recognizeBitmap(bitmap, null)
+            val parsed = ReceiptLineParser.parse(ocr)
+            if (parsed.totalMinor <= 0L) {
+                false
+            } else {
+                val path = ReceiptBitmapUtils.saveReceiptBitmap(appContext, bitmap)
+                repository.saveExpense(
+                    ExpenseRecord(
+                        groupId = null,
+                        title = parsed.merchantNormalized,
+                        merchantRaw = parsed.merchantRaw,
+                        merchantNormalized = parsed.merchantNormalized,
+                        category = parsed.suggestedCategory,
+                        currencyCode = parsed.currencyCode,
+                        subtotalMinor = parsed.subtotalMinor,
+                        taxMinor = parsed.taxMinor,
+                        serviceChargeMinor = parsed.serviceChargeMinor,
+                        tipMinor = parsed.tipMinor,
+                        totalMinor = parsed.totalMinor,
+                        receiptImagePath = path,
+                        ocrEngineName = ocr.engineName,
+                        isTaxDeductible = true,
+                        occurredAtMs = System.currentTimeMillis(),
+                    ),
+                )
+                true
+            }
+        } finally {
+            bitmap.recycle()
         }
     }
 

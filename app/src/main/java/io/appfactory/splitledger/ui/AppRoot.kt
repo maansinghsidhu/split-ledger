@@ -373,6 +373,23 @@ private fun AppNavHostBody(
         )
     }
 
+    AppLaunchNavigationEffect(
+        navController = navController,
+        initialDestination = initialDestination,
+        pendingSharedUri = pendingSharedUri,
+        launchEventToken = launchEventToken,
+        onConsumedLaunchEvent = onConsumedLaunchEvent,
+    )
+}
+
+@Composable
+private fun AppLaunchNavigationEffect(
+    navController: NavHostController,
+    initialDestination: SplitLedgerDestination,
+    pendingSharedUri: Uri?,
+    launchEventToken: Int,
+    onConsumedLaunchEvent: () -> Unit,
+) {
     LaunchedEffect(navController, initialDestination, pendingSharedUri, launchEventToken) {
         val shouldNavigate =
             pendingSharedUri != null ||

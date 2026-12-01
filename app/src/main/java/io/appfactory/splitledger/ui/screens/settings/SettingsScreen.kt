@@ -97,59 +97,71 @@ fun SettingsScreen(
         viewModel.clearStatusMessage()
     }
 
-    if (showPreviewLoginDialog) {
-        CustomPreviewAccountDialog(
-            isFoss = state.isFossFlavor,
-            onDismiss = { showPreviewLoginDialog = false },
-            onConfirm = { name, email ->
-                viewModel.onAuthAction(SettingsAuthAction.SignInPreview(name, email))
-                showPreviewLoginDialog = false
-            },
-        )
-    }
-    if (showCurrencyPicker) {
-        CurrencyPickerDialog(
-            selectedCode = state.settings.defaultCurrency,
-            title = "Default Ledger Currency",
-            onSelect = { viewModel.onPreferenceAction(SettingsPrefAction.SetDefaultCurrency(it)) },
-            onDismiss = { showCurrencyPicker = false },
-        )
-    }
-    if (showLogoutDialog) {
-        val email = (state.authState as? AuthState.SignedIn)?.user?.email.orEmpty()
-        LogoutConfirmationDialog(
-            userEmail = email,
-            onConfirm = {
-                showLogoutDialog = false
-                viewModel.onAuthAction(SettingsAuthAction.SignOut)
-            },
-            onDismiss = { showLogoutDialog = false },
-        )
-    }
-    if (showClearCacheDialog) {
-        ClearCacheConfirmDialog(
-            onConfirm = {
-                showClearCacheDialog = false
-                viewModel.onPreferenceAction(SettingsPrefAction.ClearTransientCache)
-            },
-            onDismiss = { showClearCacheDialog = false },
-        )
-    }
-    if (showLicensesDialog) {
-        OpenSourceLicensesDialog(onDismiss = { showLicensesDialog = false })
-    }
-    if (showLocalPrivacySheet) {
-        PrivacyPolicySheet(isFossFlavor = state.isFossFlavor, onDismiss = { showLocalPrivacySheet = false })
-    }
-    if (showLocalTermsSheet) {
-        TermsOfServiceSheet(onDismiss = { showLocalTermsSheet = false })
-    }
-    DeleteAccountFlowDialog(
-        dialogState = state.deleteDialogState,
+    SettingsDialogsHost(
+        state = state,
         activity = activity,
-        onAction = viewModel::onDeleteAccountAction,
+        viewModel = viewModel,
+        showPreviewLoginDialog = showPreviewLoginDialog,
+        onDismissPreviewLogin = { showPreviewLoginDialog = false },
+        showCurrencyPicker = showCurrencyPicker,
+        onDismissCurrencyPicker = { showCurrencyPicker = false },
+        showLogoutDialog = showLogoutDialog,
+        onDismissLogoutDialog = { showLogoutDialog = false },
+        showClearCacheDialog = showClearCacheDialog,
+        onDismissClearCacheDialog = { showClearCacheDialog = false },
+        showLicensesDialog = showLicensesDialog,
+        onDismissLicensesDialog = { showLicensesDialog = false },
+        showLocalPrivacySheet = showLocalPrivacySheet,
+        onDismissLocalPrivacySheet = { showLocalPrivacySheet = false },
+        showLocalTermsSheet = showLocalTermsSheet,
+        onDismissLocalTermsSheet = { showLocalTermsSheet = false },
     )
 
+    SettingsMainLazyList(
+        modifier = modifier,
+        context = context,
+        appContext = appContext,
+        activity = activity,
+        state = state,
+        viewModel = viewModel,
+        onOpenProPreviewSheet = onOpenProPreviewSheet,
+        onOpenAuthScreen = onOpenAuthScreen,
+        onOpenPrivacyPolicy = {
+            if (onOpenPrivacyPolicy != null) onOpenPrivacyPolicy() else showLocalPrivacySheet = true
+        },
+        onOpenTermsOfService = {
+            if (onOpenTermsOfService != null) onOpenTermsOfService() else showLocalTermsSheet = true
+        },
+        onOpenPreviewLogin = { showPreviewLoginDialog = true },
+        onOpenCurrencyPicker = { showCurrencyPicker = true },
+        onOpenLogout = { showLogoutDialog = true },
+        onRestoreBackup = { restoreLauncher.launch(arrayOf("application/json", "text/*")) },
+        onOpenClearCache = { showClearCacheDialog = true },
+        onOpenLicenses = { showLicensesDialog = true },
+        onNotify = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
+    )
+}
+
+@Composable
+private fun SettingsMainLazyList(
+    modifier: Modifier,
+    context: Context,
+    appContext: Context,
+    activity: Activity?,
+    state: SettingsUiState,
+    viewModel: SettingsViewModel,
+    onOpenProPreviewSheet: () -> Unit,
+    onOpenAuthScreen: () -> Unit,
+    onOpenPrivacyPolicy: () -> Unit,
+    onOpenTermsOfService: () -> Unit,
+    onOpenPreviewLogin: () -> Unit,
+    onOpenCurrencyPicker: () -> Unit,
+    onOpenLogout: () -> Unit,
+    onRestoreBackup: () -> Unit,
+    onOpenClearCache: () -> Unit,
+    onOpenLicenses: () -> Unit,
+    onNotify: (String) -> Unit,
+) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
@@ -165,18 +177,10 @@ fun SettingsScreen(
         item {
             AccountAndSyncCard(
                 state = state,
-                onOpenAuth = {
-                    if (state.isFossFlavor) {
-                        showPreviewLoginDialog = true
-                    } else {
-                        onOpenAuthScreen()
-                    }
-                },
-                onQuickGoogleSignIn = {
-                    viewModel.onAuthAction(SettingsAuthAction.SignInGoogle(activity))
-                },
+                onOpenAuth = { if (state.isFossFlavor) onOpenPreviewLogin() else onOpenAuthScreen() },
+                onQuickGoogleSignIn = { viewModel.onAuthAction(SettingsAuthAction.SignInGoogle(activity)) },
                 onSyncNow = { viewModel.onAuthAction(SettingsAuthAction.SyncNow) },
-                onRequestLogout = { showLogoutDialog = true },
+                onRequestLogout = onOpenLogout,
                 onRequestDeleteAccount = { viewModel.onDeleteAccountAction(DeleteAccountAction.Start) },
             )
         }
@@ -191,39 +195,105 @@ fun SettingsScreen(
             PreferencesCard(
                 state = state,
                 onPrefAction = viewModel::onPreferenceAction,
-                onOpenCurrencyPicker = { showCurrencyPicker = true },
+                onOpenCurrencyPicker = onOpenCurrencyPicker,
             )
         }
         item {
             DataAndPrivacyCard(
                 onExportJson = { viewModel.exportJsonBackup(appContext) },
-                onRestoreJson = { restoreLauncher.launch(arrayOf("application/json", "text/*")) },
+                onRestoreJson = onRestoreBackup,
                 onExportCsv = { viewModel.exportAllCsv(appContext) },
-                onClearCache = { showClearCacheDialog = true },
-                onOpenPrivacyPolicy = {
-                    if (onOpenPrivacyPolicy != null) onOpenPrivacyPolicy() else showLocalPrivacySheet = true
-                },
-                onOpenTerms = {
-                    if (onOpenTermsOfService != null) onOpenTermsOfService() else showLocalTermsSheet = true
-                },
+                onClearCache = onOpenClearCache,
+                onOpenPrivacyPolicy = onOpenPrivacyPolicy,
+                onOpenTerms = onOpenTermsOfService,
             )
         }
         item {
             AboutAndGrowthCard(
                 context = context,
                 state = state,
-                onOpenLicenses = { showLicensesDialog = true },
-                onNotify = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
+                onOpenLicenses = onOpenLicenses,
+                onNotify = onNotify,
             )
         }
         item {
             DeveloperPreviewAccordionCard(
                 state = state,
                 onToggleProPreview = viewModel::toggleProPreview,
-                onActivateDemoProfile = { showPreviewLoginDialog = true },
+                onActivateDemoProfile = onOpenPreviewLogin,
             )
         }
     }
+}
+
+@Composable
+private fun SettingsDialogsHost(
+    state: SettingsUiState,
+    activity: Activity?,
+    viewModel: SettingsViewModel,
+    showPreviewLoginDialog: Boolean,
+    onDismissPreviewLogin: () -> Unit,
+    showCurrencyPicker: Boolean,
+    onDismissCurrencyPicker: () -> Unit,
+    showLogoutDialog: Boolean,
+    onDismissLogoutDialog: () -> Unit,
+    showClearCacheDialog: Boolean,
+    onDismissClearCacheDialog: () -> Unit,
+    showLicensesDialog: Boolean,
+    onDismissLicensesDialog: () -> Unit,
+    showLocalPrivacySheet: Boolean,
+    onDismissLocalPrivacySheet: () -> Unit,
+    showLocalTermsSheet: Boolean,
+    onDismissLocalTermsSheet: () -> Unit,
+) {
+    if (showPreviewLoginDialog) {
+        CustomPreviewAccountDialog(
+            isFoss = state.isFossFlavor,
+            onDismiss = onDismissPreviewLogin,
+            onConfirm = { name, email ->
+                viewModel.onAuthAction(SettingsAuthAction.SignInPreview(name, email))
+                onDismissPreviewLogin()
+            },
+        )
+    }
+    if (showCurrencyPicker) {
+        CurrencyPickerDialog(
+            selectedCode = state.settings.defaultCurrency,
+            title = "Default Ledger Currency",
+            onSelect = { viewModel.onPreferenceAction(SettingsPrefAction.SetDefaultCurrency(it)) },
+            onDismiss = onDismissCurrencyPicker,
+        )
+    }
+    if (showLogoutDialog) {
+        val email = (state.authState as? AuthState.SignedIn)?.user?.email.orEmpty()
+        LogoutConfirmationDialog(
+            userEmail = email,
+            onConfirm = {
+                onDismissLogoutDialog()
+                viewModel.onAuthAction(SettingsAuthAction.SignOut)
+            },
+            onDismiss = onDismissLogoutDialog,
+        )
+    }
+    if (showClearCacheDialog) {
+        ClearCacheConfirmDialog(
+            onConfirm = {
+                onDismissClearCacheDialog()
+                viewModel.onPreferenceAction(SettingsPrefAction.ClearTransientCache)
+            },
+            onDismiss = onDismissClearCacheDialog,
+        )
+    }
+    if (showLicensesDialog) OpenSourceLicensesDialog(onDismiss = onDismissLicensesDialog)
+    if (showLocalPrivacySheet) {
+        PrivacyPolicySheet(isFossFlavor = state.isFossFlavor, onDismiss = onDismissLocalPrivacySheet)
+    }
+    if (showLocalTermsSheet) TermsOfServiceSheet(onDismiss = onDismissLocalTermsSheet)
+    DeleteAccountFlowDialog(
+        dialogState = state.deleteDialogState,
+        activity = activity,
+        onAction = viewModel::onDeleteAccountAction,
+    )
 }
 
 @Composable

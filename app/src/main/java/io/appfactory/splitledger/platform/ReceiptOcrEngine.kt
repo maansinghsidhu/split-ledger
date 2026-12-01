@@ -173,7 +173,9 @@ object ReceiptBitmapUtils {
                         inPreferredConfig = Bitmap.Config.ARGB_8888
                     }
                 val rawBitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, decodeOpts)
-                rawBitmap?.let { rotateIfNeeded(it, readExifRotation(context, uri)) }
+                rawBitmap?.let {
+                    ReceiptBitmapDecoder.rotateIfNeeded(it, ReceiptBitmapDecoder.readExifRotation(context, uri))
+                }
             }
         }.getOrNull()
     }
@@ -181,6 +183,20 @@ object ReceiptBitmapUtils {
     private fun readBoundedBytes(
         context: Context,
         uri: Uri,
+    ): ByteArray? = ReceiptBitmapDecoder.readBoundedBytes(context, uri, MAX_URI_BYTES)
+
+    private fun calculateInSampleSize(
+        width: Int,
+        height: Int,
+        maxDimension: Int,
+    ): Int = ReceiptBitmapDecoder.calculateInSampleSize(width, height, maxDimension)
+}
+
+private object ReceiptBitmapDecoder {
+    fun readBoundedBytes(
+        context: Context,
+        uri: Uri,
+        maxBytes: Int,
     ): ByteArray? = context.contentResolver.openInputStream(uri)?.use { stream ->
         val buffer = ByteArray(8 * 1024)
         val out = ByteArrayOutputStream()
@@ -189,13 +205,13 @@ object ReceiptBitmapUtils {
             val read = stream.read(buffer)
             if (read == -1) break
             total += read
-            if (total > MAX_URI_BYTES) return@use null
+            if (total > maxBytes) return@use null
             out.write(buffer, 0, read)
         }
         out.toByteArray()
     }
 
-    private fun calculateInSampleSize(
+    fun calculateInSampleSize(
         width: Int,
         height: Int,
         maxDimension: Int,
@@ -207,7 +223,7 @@ object ReceiptBitmapUtils {
         return sampleSize
     }
 
-    private fun readExifRotation(
+    fun readExifRotation(
         context: Context,
         uri: Uri,
     ): Float = context.contentResolver.openInputStream(uri)?.use { exifStream ->
@@ -220,7 +236,7 @@ object ReceiptBitmapUtils {
         }
     } ?: 0f
 
-    private fun rotateIfNeeded(
+    fun rotateIfNeeded(
         bitmap: Bitmap,
         rotationDegrees: Float,
     ): Bitmap = if (rotationDegrees == 0f) {
