@@ -414,7 +414,7 @@ private fun ExpenseAmountsAndMerchantSection(
                 form.tipText = MoneyFormatter.formatEditableAmount(calcTip, form.currencyCode)
                 form.validationError = null
             },
-            label = { Text("Apply Defaults (${defaultTaxPercent}% tax · ${defaultTipPercent}% tip)") },
+            label = { Text("Apply Defaults ($defaultTaxPercent% tax · $defaultTipPercent% tip)") },
         )
     }
     Surface(
