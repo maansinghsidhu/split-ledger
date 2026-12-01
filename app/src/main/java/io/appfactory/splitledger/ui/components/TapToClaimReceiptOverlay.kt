@@ -8,6 +8,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -52,10 +53,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.appfactory.splitledger.domain.math.MoneyFormatter
 import io.appfactory.splitledger.domain.model.LedgerMember
 import io.appfactory.splitledger.domain.model.ReceiptLineItem
 import io.appfactory.splitledger.ui.theme.MemberClaimPalette
+import io.appfactory.splitledger.ui.theme.SplitAmberDark
+import io.appfactory.splitledger.ui.theme.SplitAmberTextLight
 import kotlin.math.roundToInt
 
 /**
@@ -211,6 +215,7 @@ private data class OverlaySlotBounds(
     val widthDp: androidx.compose.ui.unit.Dp,
     val touchHeightDp: androidx.compose.ui.unit.Dp,
     val visualHeightDp: androidx.compose.ui.unit.Dp,
+    val spansPriceColumn: Boolean,
 )
 
 private data class OverlaySlotRequest(
@@ -227,8 +232,14 @@ private fun computeOverlaySlotBounds(req: OverlaySlotRequest): OverlaySlotBounds
     val safeTop = req.box.topNorm.coerceIn(0f, 1f)
     val safeRight = req.box.rightNorm.coerceIn(safeLeft, 1f)
     val safeBottom = req.box.bottomNorm.coerceIn(safeTop, 1f)
-    val leftPx = (safeLeft * req.containerW).roundToInt()
-    val widthDp = ((safeRight - safeLeft) * req.containerW / req.density).dp.coerceAtLeast(80.dp)
+    val containerWInt = req.containerW.roundToInt().coerceAtLeast(1)
+    val minBoxPx = (48f * req.density).roundToInt().coerceAtMost(containerWInt)
+    val rawLeftPx = (safeLeft * req.containerW).roundToInt()
+    val maxLeftPx = (containerWInt - minBoxPx).coerceAtLeast(0)
+    val leftPx = rawLeftPx.coerceIn(0, maxLeftPx)
+    val maxAvailWidthDp = ((containerWInt - leftPx) / req.density).dp.coerceAtLeast(48.dp)
+    val rawWidthDp = ((safeRight - safeLeft) * req.containerW / req.density).dp.coerceAtLeast(48.dp)
+    val widthDp = minOf(rawWidthDp, maxAvailWidthDp)
     val visualHeightDp = ((safeBottom - safeTop) * req.containerH / req.density).dp.coerceAtLeast(28.dp)
 
     val visualTopPx = (safeTop * req.containerH).roundToInt()
@@ -250,7 +261,14 @@ private fun computeOverlaySlotBounds(req: OverlaySlotRequest): OverlaySlotBounds
         ((visualTopPx + visualBottomPx - touchHeightPx) / 2)
             .coerceIn(midAbovePx, (midBelowPx - touchHeightPx).coerceAtLeast(midAbovePx))
     val touchHeightDp = (touchHeightPx / req.density).dp
-    return OverlaySlotBounds(leftPx, touchTopPx, widthDp, touchHeightDp, visualHeightDp)
+    return OverlaySlotBounds(
+        leftPx = leftPx,
+        touchTopPx = touchTopPx,
+        widthDp = widthDp,
+        touchHeightDp = touchHeightDp,
+        visualHeightDp = visualHeightDp,
+        spansPriceColumn = safeRight > 0.65f,
+    )
 }
 
 @Composable
@@ -317,12 +335,8 @@ private fun ReceiptOverlayBoundingBox(
             },
         contentAlignment = Alignment.Center,
     ) {
-        val priceClearanceDp =
-            if (bounds.widthDp > 150.dp) {
-                (bounds.widthDp * 0.25f).coerceIn(56.dp, 88.dp)
-            } else {
-                6.dp
-            }
+        val priceClearanceDp = computePriceClearanceDp(bounds)
+        val badgeAlignment = badgeAlignmentFor(bounds)
         Box(
             modifier =
             Modifier
@@ -331,11 +345,26 @@ private fun ReceiptOverlayBoundingBox(
                 .background(fill, RoundedCornerShape(4.dp))
                 .border(borderWidth, strokeColor, RoundedCornerShape(4.dp))
                 .padding(start = 6.dp, end = priceClearanceDp, top = 2.dp, bottom = 2.dp),
-            contentAlignment = Alignment.CenterEnd,
+            contentAlignment = badgeAlignment,
         ) {
             ClaimBoxBadgeChips(item, memberColorMap, membersById)
         }
     }
+}
+
+private fun computePriceClearanceDp(bounds: OverlaySlotBounds): androidx.compose.ui.unit.Dp {
+    val width = bounds.widthDp
+    return when {
+        bounds.spansPriceColumn && width > 120.dp ->
+            (width * 0.30f).coerceIn(58.dp, 92.dp)
+        bounds.spansPriceColumn -> 48.dp
+        else -> 6.dp
+    }
+}
+
+private fun badgeAlignmentFor(bounds: OverlaySlotBounds): Alignment {
+    val narrowPriceColumn = bounds.spansPriceColumn && bounds.widthDp <= 120.dp
+    return if (narrowPriceColumn) Alignment.CenterStart else Alignment.CenterEnd
 }
 
 @Composable
@@ -365,8 +394,10 @@ private fun ClaimBoxBadgeChips(
     membersById: Map<Long, LedgerMember>,
 ) {
     if (item.claimedByMemberIds.isNotEmpty()) {
-        Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            item.claimedByMemberIds.take(3).forEach { claimantId ->
+        val visibleIds = item.claimedByMemberIds.take(3)
+        val extraCount = item.claimedByMemberIds.size - visibleIds.size
+        Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
+            visibleIds.forEach { claimantId ->
                 val tagColor = memberColorMap[claimantId] ?: MaterialTheme.colorScheme.primary
                 val initials = membersById[claimantId]?.name?.take(1)?.uppercase() ?: "?"
                 Surface(color = tagColor, shape = CircleShape) {
@@ -374,7 +405,18 @@ private fun ClaimBoxBadgeChips(
                         text = initials,
                         modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
                         color = Color.White,
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 12.sp),
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+            if (extraCount > 0) {
+                Surface(color = MaterialTheme.colorScheme.surfaceContainerHighest, shape = CircleShape) {
+                    Text(
+                        text = "+$extraCount",
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 12.sp),
                         fontWeight = FontWeight.Bold,
                     )
                 }
@@ -385,7 +427,7 @@ private fun ClaimBoxBadgeChips(
             Text(
                 text = "TAP",
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 12.sp),
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onTertiaryContainer,
             )
@@ -476,10 +518,12 @@ private fun ClaimantNamePills(
     membersById: Map<Long, LedgerMember>,
 ) {
     if (claimedIds.isEmpty()) {
+        val unclaimedColor = if (isSystemInDarkTheme()) SplitAmberDark else SplitAmberTextLight
         Text(
             text = "Unclaimed — tap to assign",
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.tertiary,
+            fontWeight = FontWeight.Medium,
+            color = unclaimedColor,
         )
     } else {
         FlowRow(

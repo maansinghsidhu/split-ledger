@@ -15,6 +15,7 @@ val SplitEmeraldContainerLight = Color(0xFFD1FAE5)
 val SplitEmeraldContainerDark = Color(0xFF064E3B)
 
 val SplitAmberLight = Color(0xFFB45309)
+val SplitAmberTextLight = Color(0xFF92400E)
 val SplitAmberDark = Color(0xFFFBBF24)
 val SplitAmberContainerLight = Color(0xFFFEF3C7)
 val SplitAmberContainerDark = Color(0xFF5C3400)

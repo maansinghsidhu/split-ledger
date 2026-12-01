@@ -16,9 +16,17 @@ import java.io.IOException
 
 private val Context.userSettingsDataStore by preferencesDataStore(name = "splitledger_settings")
 
+enum class AppThemeMode(val label: String) {
+    SYSTEM("System"),
+    LIGHT("Light"),
+    DARK("Dark"),
+}
+
 data class UserSettings(
     val defaultCurrency: String = "USD",
     val dynamicColor: Boolean = false,
+    val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
+    val hapticsEnabled: Boolean = true,
     val defaultTipPercent: Int = 18,
     val defaultTaxPercent: Int = 8,
     val activeGroupId: Long = 1L,
@@ -32,6 +40,8 @@ class UserPreferencesRepository(
     private object Keys {
         val defaultCurrency = stringPreferencesKey("default_currency")
         val dynamicColor = booleanPreferencesKey("dynamic_color")
+        val themeMode = stringPreferencesKey("theme_mode")
+        val hapticsEnabled = booleanPreferencesKey("haptics_enabled")
         val defaultTipPercent = intPreferencesKey("default_tip_percent")
         val defaultTaxPercent = intPreferencesKey("default_tax_percent")
         val activeGroupId = longPreferencesKey("active_group_id")
@@ -43,9 +53,14 @@ class UserPreferencesRepository(
         context.userSettingsDataStore.data
             .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
             .map { prefs ->
+                val mode =
+                    runCatching { AppThemeMode.valueOf(prefs[Keys.themeMode] ?: AppThemeMode.SYSTEM.name) }
+                        .getOrDefault(AppThemeMode.SYSTEM)
                 UserSettings(
                     defaultCurrency = prefs[Keys.defaultCurrency] ?: "USD",
                     dynamicColor = prefs[Keys.dynamicColor] ?: false,
+                    themeMode = mode,
+                    hapticsEnabled = prefs[Keys.hapticsEnabled] ?: true,
                     defaultTipPercent = prefs[Keys.defaultTipPercent] ?: 18,
                     defaultTaxPercent = prefs[Keys.defaultTaxPercent] ?: 8,
                     activeGroupId = prefs[Keys.activeGroupId] ?: 1L,
@@ -62,6 +77,14 @@ class UserPreferencesRepository(
 
     suspend fun setDynamicColor(enabled: Boolean) {
         context.userSettingsDataStore.edit { it[Keys.dynamicColor] = enabled }
+    }
+
+    suspend fun setThemeMode(mode: AppThemeMode) {
+        context.userSettingsDataStore.edit { it[Keys.themeMode] = mode.name }
+    }
+
+    suspend fun setHapticsEnabled(enabled: Boolean) {
+        context.userSettingsDataStore.edit { it[Keys.hapticsEnabled] = enabled }
     }
 
     suspend fun setDefaultTipPercent(percent: Int) {

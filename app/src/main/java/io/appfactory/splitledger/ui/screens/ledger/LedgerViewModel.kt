@@ -23,6 +23,7 @@ import io.appfactory.splitledger.domain.model.SuggestedTransfer
 import io.appfactory.splitledger.platform.AccountAuthRepository
 import io.appfactory.splitledger.platform.AppTier
 import io.appfactory.splitledger.platform.AuthState
+import io.appfactory.splitledger.platform.DistributionInfo
 import io.appfactory.splitledger.platform.EntitlementRepository
 import io.appfactory.splitledger.platform.ShareFileHelper
 import io.appfactory.splitledger.platform.SplitCardRenderer
@@ -38,6 +39,7 @@ import kotlinx.coroutines.withContext
 
 data class LedgerUiState(
     val isLoading: Boolean = true,
+    val isFossFlavor: Boolean = DistributionInfo.IS_FOSS,
     val groups: List<LedgerGroup> = emptyList(),
     val activeGroup: LedgerGroup? = null,
     val isPersonalScope: Boolean = false,
@@ -48,24 +50,29 @@ data class LedgerUiState(
     val summary: GroupLedgerSummary? = null,
     val selfNetMinor: Long = 0L,
     val personalMonthSpendMinor: Long = 0L,
+    val personalOnlyMonthSpendMinor: Long = 0L,
     val defaultCurrency: String = "USD",
+    val defaultTaxPercent: Int = 0,
+    val defaultTipPercent: Int = 0,
     val searchQuery: String = "",
     val tier: AppTier = AppTier.FREE,
     val authState: AuthState = AuthState.SignedOut,
     val showSyncBanner: Boolean = true,
+    val canUndoDelete: Boolean = false,
     val statusMessage: String? = null,
 )
 
 enum class LedgerExportKind { PNG_CARD, MARKDOWN, GROUP_CSV }
 
 class LedgerViewModel(
-    private val repository: LedgerRepository,
+    internal val repository: LedgerRepository,
     private val entitlementRepository: EntitlementRepository,
     private val accountAuthRepository: AccountAuthRepository,
     private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
     private val searchQuery: StateFlow<String> = savedStateHandle.getStateFlow(KEY_SEARCH_QUERY, "")
     private val personalScope: StateFlow<Boolean> = savedStateHandle.getStateFlow(KEY_PERSONAL_SCOPE, false)
+    internal val deletedExpenseUndoCandidate = MutableStateFlow<ExpenseRecord?>(null)
     internal val statusMessage = MutableStateFlow<String?>(null)
 
     val uiState: StateFlow<LedgerUiState> =
@@ -78,7 +85,10 @@ class LedgerViewModel(
         ) { snap, tier, auth, query, isPersonal ->
             LedgerStateAssembler.buildUiState(snap, tier, auth, query, isPersonal)
         }.combine(statusMessage) { state, msg ->
-            state.copy(statusMessage = msg)
+            state.copy(
+                statusMessage = msg,
+                canUndoDelete = deletedExpenseUndoCandidate.value != null,
+            )
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
@@ -187,8 +197,14 @@ class LedgerViewModel(
     fun deleteExpense(expenseId: Long) {
         viewModelScope.launch {
             try {
-                repository.deleteExpense(expenseId)
-                statusMessage.value = "Removed expense entry"
+                val removed = repository.deleteExpense(expenseId)
+                deletedExpenseUndoCandidate.value = removed
+                statusMessage.value =
+                    if (removed != null) {
+                        "Removed \"${removed.title}\""
+                    } else {
+                        "Removed expense entry"
+                    }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -275,6 +291,22 @@ class LedgerViewModel(
 
 fun LedgerViewModel.clearStatusMessage() {
     statusMessage.value = null
+    deletedExpenseUndoCandidate.value = null
+}
+
+fun LedgerViewModel.restoreLastDeletedExpense() {
+    val candidate = deletedExpenseUndoCandidate.value ?: return
+    deletedExpenseUndoCandidate.value = null
+    viewModelScope.launch {
+        try {
+            repository.saveExpense(candidate.copy(id = 0L))
+            statusMessage.value = "Restored \"${candidate.title}\""
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            statusMessage.value = "Could not restore deleted expense."
+        }
+    }
 }
 
 private object LedgerStateAssembler {
@@ -318,6 +350,7 @@ private object LedgerStateAssembler {
 
         return LedgerUiState(
             isLoading = false,
+            isFossFlavor = DistributionInfo.IS_FOSS,
             groups = snap.groups,
             activeGroup = activeGroup,
             isPersonalScope = isPersonal,
@@ -327,8 +360,11 @@ private object LedgerStateAssembler {
             settlements = groupSettlements,
             summary = summary,
             selfNetMinor = selfNet,
-            personalMonthSpendMinor = computePersonalMonthSpend(snap),
+            personalMonthSpendMinor = computeMonthSpend(snap, personalOnly = false),
+            personalOnlyMonthSpendMinor = computeMonthSpend(snap, personalOnly = true),
             defaultCurrency = snap.settings.defaultCurrency,
+            defaultTaxPercent = snap.settings.defaultTaxPercent,
+            defaultTipPercent = snap.settings.defaultTipPercent,
             searchQuery = query,
             tier = tier,
             authState = auth,
@@ -350,10 +386,15 @@ private object LedgerStateAssembler {
         }
     }
 
-    private fun computePersonalMonthSpend(snap: LedgerSnapshot): Long {
+    private fun computeMonthSpend(
+        snap: LedgerSnapshot,
+        personalOnly: Boolean,
+    ): Long {
         val monthStart = LedgerRepository.monthStartMillis()
         return snap.expenses
-            .filter { it.occurredAtMs >= monthStart }
+            .filter { exp ->
+                exp.occurredAtMs >= monthStart && (!personalOnly || exp.groupId == null)
+            }
             .sumOf { exp ->
                 CurrencyCatalog.convertMinor(
                     exp.totalMinor,

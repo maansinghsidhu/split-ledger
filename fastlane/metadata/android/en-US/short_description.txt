@@ -1,1 +1,1 @@
-Offline receipt scanner & bill splitter — no ads, no accounts, open source.
+Offline receipt splitter & bill manager — OCR, tax/tip math, & zero ads.

@@ -1,0 +1,51 @@
+appId: io.appfactory.splitledger
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Ledger"
+- assertVisible: "YOUR NET POSITION"
+- assertVisible: "FREE TIER"
+- scrollUntilVisible:
+    element: "Load Sample Tokyo Trip Ledger"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Your offline receipt tape is clean."
+- tapOn: "Load Sample Tokyo Trip Ledger"
+- scrollUntilVisible:
+    element: "Yokocho Ramen House"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Yokocho Ramen House"
+- scrollUntilVisible:
+    element: "Tokyo Autumn Trip (USD)"
+    direction: UP
+    timeout: 20000
+- assertVisible: "Tokyo Autumn Trip (USD)"
+- assertVisible: "YOUR NET POSITION"
+- tapOn: "Scan"
+- assertVisible: "Scan & Tap-to-Claim"
+- scrollUntilVisible:
+    element: "Dish / Item"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Dish / Item"
+- inputText: "Matcha"
+- tapOn: "USD"
+- inputText: "5.00"
+- hideKeyboard
+- tapOn: "Add line item"
+- scrollUntilVisible:
+    element: "Equal"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Equal"
+- scrollUntilVisible:
+    element: "$5.00"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "$5.00"
+- scrollUntilVisible:
+    element: "Matcha"
+    direction: UP
+    timeout: 20000
+- assertVisible: "Matcha"

@@ -19,7 +19,7 @@ class FossCloudLedgerSyncRepository(
     ): Result<SyncSnapshotResult> = withContext(Dispatchers.IO) {
         runCatching {
             val dir = File(context.filesDir, "snapshots").apply { mkdirs() }
-            val outFile = File(dir, "splitledger-latest-snapshot.json")
+            val outFile = File(dir, SNAPSHOT_FILE_NAME)
             outFile.writeText(backupJson)
             val now = System.currentTimeMillis()
             SyncSnapshotResult(
@@ -28,5 +28,17 @@ class FossCloudLedgerSyncRepository(
                 destinationLabel = outFile.name,
             )
         }
+    }
+
+    override suspend fun deleteCloudBackup(uid: String): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            val outFile = File(File(context.filesDir, "snapshots"), SNAPSHOT_FILE_NAME)
+            if (outFile.exists()) outFile.delete()
+            Unit
+        }
+    }
+
+    private companion object {
+        const val SNAPSHOT_FILE_NAME = "splitledger-latest-snapshot.json"
     }
 }

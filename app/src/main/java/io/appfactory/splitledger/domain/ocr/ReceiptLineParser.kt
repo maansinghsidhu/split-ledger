@@ -32,9 +32,15 @@ private class ParseAccumulator(
  */
 object ReceiptLineParser {
     private val trailingAmountRegex =
-        Regex("""^(.*?)[\s:]+([\$€£¥₹]|CHF|USD|EUR|GBP|CAD|AUD|JPY)?\s*(-?\d{1,5}(?:[.,]\d{2})?)\s*[A-Z]?$""")
+        Regex(
+            """^(.*?)[\s:]+([\$€£¥₹]|CHF|USD|EUR|GBP|CAD|AUD|JPY)?\s*""" +
+                """(-?(?:\d{1,3}(?:,\d{3})+|\d{1,6})(?:[.,]\d{2})?)\s*[A-Z]?$""",
+        )
     private val standaloneAmountRegex =
-        Regex("""^\s*([\$€£¥₹]|CHF|USD|EUR|GBP|CAD|AUD|JPY)?\s*(-?\d{1,5}(?:[.,]\d{2})?)\s*[A-Z]?\s*$""")
+        Regex(
+            """^\s*([\$€£¥₹]|CHF|USD|EUR|GBP|CAD|AUD|JPY)?\s*""" +
+                """(-?(?:\d{1,3}(?:,\d{3})+|\d{1,6})(?:[.,]\d{2})?)\s*[A-Z]?\s*$""",
+        )
 
     fun parse(ocrResult: OcrRecognitionResult): ParsedReceipt {
         val sortedLines =
@@ -148,6 +154,11 @@ object ReceiptLineParser {
 private object ReceiptRowHelpers {
     private val qtyPrefixRegex = Regex("""^(\d{1,2})\s*[xX×@]\s+(.+)$""")
     private val qtySuffixRegex = Regex("""^(.+?)\s+[xX×](\d{1,2})$""")
+    private val thousandsGroupedRegex = Regex("""^-?\d{1,3}(?:,\d{3})+$""")
+    private val euDecimalCommaRegex = Regex("""^-?\d+,\d{1,2}$""")
+    private val currencyCodeRegex = Regex("""\b(CHF|EUR|GBP|JPY|INR|CAD|AUD|MXN)\b""")
+    private val taxKeywordRegex = Regex("""\b(tax|sales tax|hst|gst|vat|mwst)\b""")
+    private val serviceKeywordRegex = Regex("""\b(service\s+(?:charge|fee)|surcharge|admin\s+fee)\b""")
     private val dateRegex =
         Regex(
             """(\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|""" +
@@ -162,21 +173,13 @@ private object ReceiptRowHelpers {
             "amount tendered", "customer copy", "merchant copy", "powered by", "www.",
             "http", "tel:", "phone:",
         )
-    private val currencyTokens =
+    private val symbolCurrencyTokens =
         listOf(
-            "CHF" to "CHF",
-            "EUR" to "EUR",
             "€" to "EUR",
-            "GBP" to "GBP",
             "£" to "GBP",
-            "JPY" to "JPY",
             "¥" to "JPY",
             "円" to "JPY",
-            "INR" to "INR",
             "₹" to "INR",
-            "CAD" to "CAD",
-            "AUD" to "AUD",
-            "MXN" to "MXN",
         )
 
     fun clusterIntoRows(
@@ -284,18 +287,22 @@ private object ReceiptRowHelpers {
         lines: List<String>,
     ): String {
         val text = "$rawText ${lines.joinToString(" ")}".uppercase()
-        return currencyTokens.firstOrNull { (token, _) -> token in text }?.second ?: "USD"
+        val codeMatch = currencyCodeRegex.find(text)?.groupValues?.get(1)
+        return codeMatch
+            ?: symbolCurrencyTokens.firstOrNull { (symbol, _) -> symbol in text }?.second
+            ?: "USD"
     }
 
     fun parseAmountToken(
         token: String,
         minorUnits: Int,
     ): Long? {
+        val trimmed = token.trim()
         val normalized =
-            if (token.contains(',') && !token.contains('.')) {
-                token.replace(',', '.')
-            } else {
-                token.replace(",", "")
+            when {
+                thousandsGroupedRegex.matches(trimmed) -> trimmed.replace(",", "")
+                euDecimalCommaRegex.matches(trimmed) -> trimmed.replace(',', '.')
+                else -> trimmed.replace(",", "")
             }
         return normalized.toDoubleOrNull()?.let { parsed ->
             var factor = 1.0
@@ -326,17 +333,9 @@ private object ReceiptRowHelpers {
         lower.startsWith("items total") ||
         lower.startsWith("merchandise")
 
-    fun isTaxLabel(lower: String): Boolean = lower == "tax" ||
-        lower.contains("sales tax") ||
-        lower.contains("hst") ||
-        lower.contains("gst") ||
-        lower.contains("vat") ||
-        lower.contains("mwst") ||
-        lower.startsWith("tax ")
+    fun isTaxLabel(lower: String): Boolean = taxKeywordRegex.containsMatchIn(lower)
 
-    fun isServiceChargeLabel(lower: String): Boolean = lower.contains("service") ||
-        lower.contains("surcharge") ||
-        lower.contains("admin fee")
+    fun isServiceChargeLabel(lower: String): Boolean = serviceKeywordRegex.containsMatchIn(lower)
 
     fun isTipLabel(lower: String): Boolean = lower == "tip" ||
         lower.startsWith("tip ") ||

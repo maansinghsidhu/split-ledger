@@ -6,6 +6,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -70,6 +71,8 @@ import io.appfactory.splitledger.ui.components.SwissRuleDivider
 import io.appfactory.splitledger.ui.components.TabularAmountText
 import io.appfactory.splitledger.ui.components.TapToClaimVisualReceiptOverlay
 import io.appfactory.splitledger.ui.components.TierBadgePill
+import io.appfactory.splitledger.ui.theme.SplitAmberDark
+import io.appfactory.splitledger.ui.theme.SplitAmberTextLight
 
 @Composable
 fun SplitScanScreen(
@@ -157,7 +160,6 @@ private fun SplitDualPaneBody(
                     onPickFile = onPickFile,
                     onLoadDemo = onLoadDemo,
                     onRunOcr = viewModel::runOcrOnCurrentReceipt,
-                    onEnablePro = viewModel::enableProPreview,
                     onOpenProSheet = onOpenProPreviewSheet,
                 )
             }
@@ -193,7 +195,6 @@ private fun SplitSinglePaneBody(
                 onPickFile = onPickFile,
                 onLoadDemo = onLoadDemo,
                 onRunOcr = viewModel::runOcrOnCurrentReceipt,
-                onEnablePro = viewModel::enableProPreview,
                 onOpenProSheet = onOpenProPreviewSheet,
             )
         }
@@ -211,7 +212,6 @@ private fun ScannerCaptureSection(
     onPickFile: () -> Unit,
     onLoadDemo: (DemoReceiptId) -> Unit,
     onRunOcr: () -> Unit,
-    onEnablePro: () -> Unit,
     onOpenProSheet: () -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
@@ -260,15 +260,14 @@ private fun ScannerCaptureSection(
                 Text("1-Tap Extract Line Items (OCR)")
             }
         } else if (state.tier == AppTier.FREE) {
-            ProVisionUpsellCard(onEnablePro = onEnablePro, onLearnMore = onOpenProSheet)
+            ProVisionUpsellCard(onOpenProSheet = onOpenProSheet)
         }
     }
 }
 
 @Composable
 private fun ProVisionUpsellCard(
-    onEnablePro: () -> Unit,
-    onLearnMore: () -> Unit,
+    onOpenProSheet: () -> Unit,
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -276,21 +275,26 @@ private fun ProVisionUpsellCard(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary),
         shape = MaterialTheme.shapes.small,
     ) {
-        Row(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
-            Spacer(modifier = Modifier.width(10.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text("Pro Vision: 1-Tap Receipt OCR & Tap-to-Claim", style = MaterialTheme.typography.titleSmall)
-                Text(
-                    text = "Manual itemized & proportional tax/tip splitting is 100% free. Preview Pro OCR anytime.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+        Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
+                Spacer(modifier = Modifier.width(10.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Pro Vision: 1-Tap Receipt OCR & Tap-to-Claim", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        text =
+                        "Manual itemized & proportional tax/tip splitting is 100% free. Compare Pro plans " +
+                            "or enable local Pro preview anytime.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
-            Spacer(modifier = Modifier.width(8.dp))
-            Column {
-                TextButton(onClick = onEnablePro, modifier = Modifier.heightIn(min = 48.dp)) { Text("Try Pro") }
-                TextButton(onClick = onLearnMore, modifier = Modifier.heightIn(min = 48.dp)) { Text("Details") }
+            OutlinedButton(
+                onClick = onOpenProSheet,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) {
+                Text("Explore Pro Vision Plans")
             }
         }
     }
@@ -352,6 +356,14 @@ private fun SplitBreakdownAndActionsSection(
                 modifier = Modifier.heightIn(min = 48.dp),
             ) {
                 Icon(Icons.Outlined.Share, contentDescription = "Share Markdown split")
+            }
+        }
+        if (state.lineItems.isNotEmpty() || state.receiptBitmap != null || state.merchantTitle.isNotBlank()) {
+            TextButton(
+                onClick = viewModel::clearDraft,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+            ) {
+                Text("Clear Scan Draft")
             }
         }
     }
@@ -532,7 +544,9 @@ private fun TipAndSplitModeChipsRow(
 ) {
     val haptics = LocalHapticFeedback.current
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        listOf(15, 18, 20, 22).forEach { pct ->
+        val tipOptions =
+            (listOf(state.defaultTipPercent).filter { it > 0 } + listOf(15, 18, 20, 22)).distinct().sorted()
+        tipOptions.forEach { pct ->
             FilterChip(
                 selected = state.tipPercentPreset == pct,
                 onClick = {
@@ -625,11 +639,12 @@ private fun ProportionalSplitSummaryCard(
         }
         if (breakdown.unassignedItemsSubtotalMinor > 0L) {
             val unclaimedFmt = MoneyFormatter.formatMinor(breakdown.unassignedItemsSubtotalMinor, state.currencyCode)
+            val warnColor = if (isSystemInDarkTheme()) SplitAmberDark else SplitAmberTextLight
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = "Unclaimed items remaining: $unclaimedFmt",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.tertiary,
+                color = warnColor,
             )
         }
         Spacer(modifier = Modifier.height(8.dp))

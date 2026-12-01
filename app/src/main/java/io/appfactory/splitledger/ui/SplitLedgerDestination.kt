@@ -18,7 +18,7 @@ enum class SplitLedgerDestination(
     val selectedIcon: ImageVector,
 ) {
     LEDGER("ledger", "Ledger", Icons.Outlined.ReceiptLong, Icons.Filled.ReceiptLong),
-    SCAN_SPLIT("scan_split", "Scan & Split", Icons.Outlined.DocumentScanner, Icons.Filled.DocumentScanner),
+    SCAN_SPLIT("scan_split", "Scan", Icons.Outlined.DocumentScanner, Icons.Filled.DocumentScanner),
     BUDGETS("budgets", "Budgets", Icons.Outlined.AccountBalanceWallet, Icons.Filled.AccountBalanceWallet),
     SETTINGS("settings", "Settings", Icons.Outlined.Tune, Icons.Filled.Tune),
 }

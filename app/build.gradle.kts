@@ -11,15 +11,6 @@ plugins {
     alias(libs.plugins.spotless)
 }
 
-if (file("src/play/google-services.json").exists()) {
-    apply(plugin = "com.google.gms.google-services")
-    tasks.configureEach {
-        if (name.contains("Foss", ignoreCase = true) && name.contains("GoogleServices", ignoreCase = true)) {
-            enabled = false
-        }
-    }
-}
-
 android {
     namespace = "io.appfactory.splitledger"
     compileSdk = 35
@@ -33,8 +24,6 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("boolean", "BILLING_ENABLED", "false")
-        val googleWebClientId = (project.findProperty("GOOGLE_WEB_CLIENT_ID") as String?) ?: ""
-        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
     }
 
     // Reproducible F-Droid builds: omit encrypted Google dependency block
@@ -50,16 +39,16 @@ android {
         }
         create("play") {
             dimension = "distribution"
-            buildConfigField(
-                "String",
-                "FIREBASE_TENANT_ID",
-                "\"${project.findProperty("FIREBASE_TENANT_ID") ?: ""}\"",
-            )
-            buildConfigField(
-                "String",
-                "FIRESTORE_DATABASE_ID",
-                "\"${project.findProperty("FIRESTORE_DATABASE_ID") ?: "split-ledger"}\"",
-            )
+            val googleWebClientId = (project.findProperty("GOOGLE_WEB_CLIENT_ID") as String?)?.trim() ?: ""
+            val tenantId =
+                (project.findProperty("FIREBASE_TENANT_ID") as String?)?.trim()?.takeIf { it.isNotEmpty() }
+                    ?: "split-ledger-ewli6"
+            val databaseId =
+                (project.findProperty("FIRESTORE_DATABASE_ID") as String?)?.trim()?.takeIf { it.isNotEmpty() }
+                    ?: "split-ledger"
+            buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
+            buildConfigField("String", "FIREBASE_TENANT_ID", "\"$tenantId\"")
+            buildConfigField("String", "FIRESTORE_DATABASE_ID", "\"$databaseId\"")
         }
     }
 
@@ -173,7 +162,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
 
-    // Strict flavor isolation: Play adds Credential Manager + Google ID + Firebase + ML Kit OCR; FOSS stays 100% open-source
+    // Strict flavor isolation: Play adds Credential Manager + Google ID + Firebase + ML Kit OCR;
+    // FOSS stays 100% open-source.
     "playImplementation"(libs.androidx.credentials)
     "playImplementation"(libs.androidx.credentials.play.services.auth)
     "playImplementation"(libs.googleid)
@@ -194,3 +184,33 @@ dependencies {
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)
 }
+
+val requestedTasks = gradle.startParameter.taskNames
+val wantsPlayPlugins =
+    requestedTasks.isEmpty() ||
+        requestedTasks.any {
+            it.contains("Play", ignoreCase = true) ||
+                it.equals("check", ignoreCase = true) ||
+                it.equals("build", ignoreCase = true)
+        }
+
+if (file("src/play/google-services.json").exists() && wantsPlayPlugins) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
+// Prevent parallel KSP + Room schema export race between foss and play flavors
+tasks.matching { it.name.startsWith("kspPlay") }.configureEach {
+    mustRunAfter(tasks.matching { it.name.startsWith("kspFoss") })
+}
+
+// Ensure FOSS tasks never accidentally trigger Google Services tasks
+tasks
+    .matching {
+        it.name.contains("Foss", ignoreCase = true) &&
+            (
+                it.name.contains("GoogleServices", ignoreCase = true) ||
+                    it.name.contains("Crashlytics", ignoreCase = true)
+            )
+    }.configureEach {
+        enabled = false
+    }

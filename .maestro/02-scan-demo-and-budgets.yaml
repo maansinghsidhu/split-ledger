@@ -1,0 +1,42 @@
+appId: io.appfactory.splitledger
+---
+- launchApp:
+    clearState: true
+- tapOn: "Settings"
+- assertVisible: "Settings"
+- scrollUntilVisible:
+    element: "Developer / Preview Tools"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Developer / Preview Tools"
+- scrollUntilVisible:
+    element: "Preview Mode (Free <-> Pro)"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Preview Mode (Free <-> Pro)"
+- tapOn: "Scan"
+- assertVisible: "PRO VISION"
+- tapOn: "Bistro Ramen & Izakaya"
+- scrollUntilVisible:
+    element: "TAP-TO-CLAIM RECEIPT OVERLAY"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Line List (6)"
+- tapOn: "Line List (6)"
+- assertVisible: "2x Tonkotsu Ramen"
+- tapOn: "Budgets"
+- assertVisible: "Monthly Budgets & Vault"
+- scrollUntilVisible:
+    element: "OFFLINE MULTI-CURRENCY CONVERTER (32 CURRENCIES)"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "OFFLINE MULTI-CURRENCY CONVERTER (32 CURRENCIES)"
+- scrollUntilVisible:
+    element: "Swap currencies"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "From EUR"
+- assertVisible: "To USD"
+- tapOn: "Swap currencies"
+- assertVisible: "From USD"
+- assertVisible: "To EUR"

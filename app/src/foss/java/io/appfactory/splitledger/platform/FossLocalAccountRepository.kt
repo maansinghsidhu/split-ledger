@@ -26,6 +26,7 @@ private val Context.fossAccountDataStore by preferencesDataStore(name = "foss_ac
  * 100% open-source, zero-GMS local account & snapshot state for F-Droid / FOSS builds.
  * Never touches Google Play Services, Credential Manager, or Firebase.
  */
+@Suppress("TooManyFunctions")
 class FossLocalAccountRepository(
     private val context: Context,
     scope: CoroutineScope =
@@ -45,17 +46,38 @@ class FossLocalAccountRepository(
     override val capabilities: AccountAuthCapabilities =
         AccountAuthCapabilities(
             supportsGoogleSignIn = false,
+            supportsEmailPasswordAuth = false,
+            supportsCloudSync = false,
+            supportsAccountDeletion = false,
             isLiveGoogleFirebaseConfigured = false,
-            modeTitle = "FOSS Offline Identity",
-            modeDescription = "Zero Play Services & zero network permission. " +
-                "Activate an optional local profile to label exports and track local snapshot backups.",
+            modeTitle = "Offline FOSS Mode",
+            modeDescription = "Zero network permissions and zero cloud dependencies. " +
+                "Create an optional local profile to label exports and track on-device snapshots.",
         )
 
     init {
         scope.launch { runCatching { restoreState() } }
     }
 
-    override suspend fun signInWithGoogle(activity: Activity?): AuthResult = signInPreview(displayName = "Local FOSS Profile", email = "offline@device.local")
+    override suspend fun signInWithGoogle(activity: Activity?): AuthResult {
+        val label = "Local FOSS Profile"
+        return signInPreview(displayName = label, email = "offline@device.local")
+    }
+
+    override suspend fun signInWithEmail(
+        email: String,
+        password: String,
+    ): AuthResult = AuthResult.Error("Cloud sign-in is disabled in the 100% offline FOSS edition.")
+
+    override suspend fun createAccountWithEmail(
+        displayName: String,
+        email: String,
+        password: String,
+    ): AuthResult = AuthResult.Error("Cloud accounts are disabled in the 100% offline FOSS edition.")
+
+    override suspend fun sendPasswordResetEmail(email: String): Result<String> = Result.failure(
+        IllegalStateException("Cloud accounts are disabled in the 100% offline FOSS edition."),
+    )
 
     override suspend fun signInPreview(
         displayName: String,
@@ -92,10 +114,26 @@ class FossLocalAccountRepository(
     }
 
     override suspend fun signOut() {
-        context.fossAccountDataStore.edit { prefs ->
-            prefs[Keys.signedIn] = false
-        }
+        context.fossAccountDataStore.edit { it.clear() }
         _authState.value = AuthState.SignedOut
+    }
+
+    override suspend fun reauthenticateWithGoogle(activity: Activity?): AuthResult {
+        val reason = "Cloud accounts are disabled in the FOSS edition."
+        return AuthResult.Error(reason)
+    }
+
+    override suspend fun reauthenticateWithPassword(password: String): AuthResult {
+        val reason = "Cloud accounts are disabled in the FOSS edition."
+        return AuthResult.Error(reason)
+    }
+
+    override suspend fun deleteAccount(
+        deleteCloudBackup: suspend (uid: String) -> Result<Unit>,
+    ): DeleteAccountResult {
+        deleteCloudBackup("foss-local")
+        signOut()
+        return DeleteAccountResult.Success
     }
 
     private suspend fun restoreState() {
@@ -132,6 +170,7 @@ class FossLocalAccountRepository(
             initials = initials,
             isPreviewMode = false,
             providerLabel = "Offline FOSS Profile (Zero GMS)",
+            providerKind = AuthProviderKind.FOSS_LOCAL,
         )
     }
 }

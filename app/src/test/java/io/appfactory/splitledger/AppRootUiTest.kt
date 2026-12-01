@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.printToString
@@ -100,13 +101,19 @@ class AppRootUiTest {
 
         waitForText("FREE TIER")
         composeRule.onNodeWithText("Settings").performClick()
-        waitForText("Free <-> Pro Preview")
+        waitForText("ACCOUNT, PLANS & BACKUPS")
 
-        composeRule.onAllNodes(isToggleable()).onFirst().performClick()
+        scrollVerticalListTo(hasText("Developer / Preview Tools"))
+        composeRule.onNodeWithText("Developer / Preview Tools").performClick()
+        waitForText("Preview Mode (Free <-> Pro)")
+
+        scrollVerticalListTo(hasText("Preview Mode (Free <-> Pro)"))
+        composeRule.onNode(hasText("Preview Mode (Free <-> Pro)") and isToggleable()).performClick()
+        composeRule.onAllNodes(verticalScrollableMatcher).onFirst().performScrollToIndex(0)
         waitForText("PRO VISION")
         composeRule.onNodeWithText("PRO VISION").assertIsDisplayed()
 
-        composeRule.onNodeWithText("Scan & Split").performClick()
+        composeRule.onNodeWithText("Scan").performClick()
         waitForText("Bistro Ramen & Izakaya")
         composeRule.onNodeWithText("Bistro Ramen & Izakaya").performScrollTo().performClick()
 
@@ -128,6 +135,8 @@ class AppRootUiTest {
         waitForText("Items $34.00", substring = true)
         composeRule.onNodeWithText("Items $34.00", substring = true).performScrollTo().assertIsDisplayed()
 
+        composeRule.onNodeWithText("Split Unclaimed").performScrollTo().performClick()
+        composeRule.waitForIdle()
         composeRule.onNodeWithText("Save to", substring = true).performScrollTo().performClick()
         waitForText("Weekend Crew (USD)")
         scrollVerticalListTo(hasText("Ramen House", substring = true))
@@ -148,8 +157,8 @@ class AppRootUiTest {
         waitForText("Monthly Budgets & Vault")
         composeRule.onNodeWithText("Monthly Budgets & Vault").assertIsDisplayed()
         waitForText("Dining & Coffee", substring = true)
-        scrollVerticalListTo(hasText("OFFLINE MULTI-CURRENCY CONVERTER"))
-        composeRule.onNodeWithText("OFFLINE MULTI-CURRENCY CONVERTER").assertIsDisplayed()
+        scrollVerticalListTo(hasText("OFFLINE MULTI-CURRENCY CONVERTER", substring = true))
+        composeRule.onNodeWithText("OFFLINE MULTI-CURRENCY CONVERTER", substring = true).assertIsDisplayed()
     }
 
     private fun scrollVerticalListTo(matcher: SemanticsMatcher) {
