@@ -54,11 +54,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import io.appfactory.splitledger.R
 import io.appfactory.splitledger.domain.currency.CurrencyCatalog
 import io.appfactory.splitledger.domain.math.LargestRemainderAllocator
 import io.appfactory.splitledger.domain.math.MoneyFormatter
@@ -257,7 +259,7 @@ fun AddExpenseBottomSheet(
                             bitmap.recycle()
                         }
                     } else {
-                        form.validationError = "Could not load receipt file (check 25 MB limit)."
+                        form.validationError = appContext.getString(R.string.add_expense_err_load_file)
                     }
                 }
             }
@@ -283,7 +285,7 @@ fun AddExpenseBottomSheet(
                 .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Log Expense", style = MaterialTheme.typography.headlineMedium)
+            Text(stringResource(R.string.add_expense_title), style = MaterialTheme.typography.headlineMedium)
             ExpenseAmountsAndMerchantSection(
                 form = form,
                 grandTotalMinor = totals.grandTotalMinor,
@@ -380,8 +382,8 @@ private fun ExpenseAmountsAndMerchantSection(
                 form.isTaxDeductible = classified.isTaxDeductible
             }
         },
-        label = { Text("Title or Merchant") },
-        placeholder = { Text("e.g. Trader Joe's, Dinner at Ramen House") },
+        label = { Text(stringResource(R.string.add_expense_merchant_label)) },
+        placeholder = { Text(stringResource(R.string.add_expense_merchant_placeholder)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
@@ -392,7 +394,7 @@ private fun ExpenseAmountsAndMerchantSection(
                 form.subtotalText = it
                 form.validationError = null
             },
-            label = { Text("Subtotal (${form.currencyCode})") },
+            label = { Text(stringResource(R.string.add_expense_subtotal_label, form.currencyCode)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
             modifier = Modifier.weight(1.4f),
@@ -414,7 +416,9 @@ private fun ExpenseAmountsAndMerchantSection(
                 form.tipText = MoneyFormatter.formatEditableAmount(calcTip, form.currencyCode)
                 form.validationError = null
             },
-            label = { Text("Apply Defaults ($defaultTaxPercent% tax · $defaultTipPercent% tip)") },
+            label = {
+                Text(stringResource(R.string.add_expense_apply_defaults, defaultTaxPercent, defaultTipPercent))
+            },
         )
     }
     Surface(
@@ -427,7 +431,11 @@ private fun ExpenseAmountsAndMerchantSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Total (Exact)", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+            Text(
+                stringResource(R.string.add_expense_total_exact),
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.weight(1f),
+            )
             Spacer(modifier = Modifier.width(8.dp))
             TabularAmountText(
                 text = MoneyFormatter.formatMinor(grandTotalMinor, form.currencyCode),
@@ -447,7 +455,7 @@ private fun TaxServiceTipRow(form: SheetFormState) {
                 form.taxText = it
                 form.validationError = null
             },
-            label = { Text("Tax") },
+            label = { Text(stringResource(R.string.add_expense_tax_label)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
             modifier = Modifier.weight(1f),
@@ -458,7 +466,7 @@ private fun TaxServiceTipRow(form: SheetFormState) {
                 form.serviceText = it
                 form.validationError = null
             },
-            label = { Text("Service") },
+            label = { Text(stringResource(R.string.add_expense_service_label)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
             modifier = Modifier.weight(1f),
@@ -469,7 +477,7 @@ private fun TaxServiceTipRow(form: SheetFormState) {
                 form.tipText = it
                 form.validationError = null
             },
-            label = { Text("Tip") },
+            label = { Text(stringResource(R.string.add_expense_tip_label)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
             modifier = Modifier.weight(1f),
@@ -483,13 +491,13 @@ private fun ExpenseCategoryAndScopeSection(
     form: SheetFormState,
     activeGroup: LedgerGroup?,
 ) {
-    Text("Category", style = MaterialTheme.typography.labelLarge)
+    Text(stringResource(R.string.add_expense_category_label), style = MaterialTheme.typography.labelLarge)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         ExpenseCategory.entries.forEach { cat ->
             FilterChip(
                 selected = form.category == cat,
                 onClick = { form.category = cat },
-                label = { Text(cat.displayName) },
+                label = { Text(stringResource(cat.displayNameRes)) },
             )
         }
     }
@@ -498,12 +506,12 @@ private fun ExpenseCategoryAndScopeSection(
             FilterChip(
                 selected = !form.isPersonalEntry,
                 onClick = { form.isPersonalEntry = false },
-                label = { Text("Group: ${activeGroup.name}") },
+                label = { Text(stringResource(R.string.add_expense_scope_group, activeGroup.name)) },
             )
             FilterChip(
                 selected = form.isPersonalEntry,
                 onClick = { form.isPersonalEntry = true },
-                label = { Text("Personal Only") },
+                label = { Text(stringResource(R.string.add_expense_scope_personal)) },
             )
         }
     }
@@ -521,7 +529,7 @@ private fun ExpenseCategoryAndScopeSection(
     ) {
         Checkbox(checked = form.isTaxDeductible, onCheckedChange = null)
         Spacer(modifier = Modifier.width(8.dp))
-        Text("Mark as Tax-Deductible / Reimbursable", style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.add_expense_tax_deductible), style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -536,7 +544,7 @@ private fun ParticipantSplitSection(
 ) {
     val haptics = LocalHapticFeedback.current
     SwissRuleDivider()
-    Text("Paid By", style = MaterialTheme.typography.labelLarge)
+    Text(stringResource(R.string.add_expense_paid_by), style = MaterialTheme.typography.labelLarge)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         members.forEach { member ->
             FilterChip(
@@ -546,7 +554,7 @@ private fun ParticipantSplitSection(
             )
         }
     }
-    Text("Split Method (Proportional Tax & Tip)", style = MaterialTheme.typography.labelLarge)
+    Text(stringResource(R.string.add_expense_split_method), style = MaterialTheme.typography.labelLarge)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf(SplitMode.EQUAL, SplitMode.UNEQUAL, SplitMode.PERCENTAGE, SplitMode.SHARES).forEach { mode ->
             FilterChip(
@@ -557,7 +565,7 @@ private fun ParticipantSplitSection(
                     form.validationError = null
                     applySplitModeDefaults(form, members, selectedParticipants, customInputs, computedShares)
                 },
-                label = { Text(mode.label) },
+                label = { Text(stringResource(mode.labelRes)) },
             )
         }
     }
@@ -661,8 +669,8 @@ private fun ParticipantShareRow(
                     label = {
                         Text(
                             when (splitMode) {
-                                SplitMode.PERCENTAGE -> "%"
-                                SplitMode.SHARES -> "Wt"
+                                SplitMode.PERCENTAGE -> stringResource(R.string.add_expense_percent_symbol)
+                                SplitMode.SHARES -> stringResource(R.string.add_expense_weight_label)
                                 else -> currencyCode
                             },
                         )
@@ -688,6 +696,7 @@ private fun SheetAttachmentAndSaveSection(
     onSaveExpense: (ExpenseRecord) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(onClick = onPickPhoto, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
@@ -698,7 +707,13 @@ private fun SheetAttachmentAndSaveSection(
             )
             Spacer(modifier = Modifier.width(8.dp))
             val attachLabel =
-                if (form.attachedReceiptPath != null) "Receipt Attached" else "Attach Receipt / PDF (Free)"
+                stringResource(
+                    if (form.attachedReceiptPath != null) {
+                        R.string.add_expense_receipt_attached
+                    } else {
+                        R.string.add_expense_attach_receipt
+                    },
+                )
             Text(attachLabel)
         }
         if (form.attachedReceiptPath != null) {
@@ -706,7 +721,7 @@ private fun SheetAttachmentAndSaveSection(
                 onClick = { form.attachedReceiptPath = null },
                 modifier = Modifier.heightIn(min = 48.dp),
             ) {
-                Text("Remove")
+                Text(stringResource(R.string.action_remove))
             }
         }
     }
@@ -719,9 +734,9 @@ private fun SheetAttachmentAndSaveSection(
     }
     Button(
         onClick = {
-            val error = validateExpenseForm(form, totals, customInputs)
-            if (error != null) {
-                form.validationError = error
+            val errorRes = validateExpenseForm(form, totals, customInputs)
+            if (errorRes != null) {
+                form.validationError = context.getString(errorRes)
             } else {
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                 onSaveExpense(buildSheetExpenseRecord(form, activeGroup, totals))
@@ -730,7 +745,7 @@ private fun SheetAttachmentAndSaveSection(
         },
         modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
     ) {
-        Text("Save Expense")
+        Text(stringResource(R.string.add_expense_save_btn))
     }
 }
 
@@ -738,17 +753,17 @@ private fun validateExpenseForm(
     form: SheetFormState,
     totals: SheetComputedTotals,
     customInputs: Map<Long, String>,
-): String? {
+): Int? {
     val rawSubtotal = MoneyFormatter.parseToMinor(form.subtotalText, form.currencyCode)
     val hasNegativeExtra =
         listOf(form.taxText, form.serviceText, form.tipText).any {
             (MoneyFormatter.parseToMinor(it, form.currencyCode) ?: 0L) < 0L
         }
     return when {
-        form.title.isBlank() -> "Enter an expense title or merchant."
-        (rawSubtotal ?: 0L) < 0L || hasNegativeExtra -> "Amounts, tax, service, and tip cannot be negative."
-        totals.grandTotalMinor <= 0L -> "Enter an amount greater than zero."
-        !form.isPersonalEntry && totals.activeMemberIds.isEmpty() -> "Select at least one participant."
+        form.title.isBlank() -> R.string.add_expense_err_title
+        (rawSubtotal ?: 0L) < 0L || hasNegativeExtra -> R.string.add_expense_err_negative
+        totals.grandTotalMinor <= 0L -> R.string.add_expense_err_zero_total
+        !form.isPersonalEntry && totals.activeMemberIds.isEmpty() -> R.string.add_expense_err_no_participant
         !form.isPersonalEntry -> validateSplitConsistency(form, totals, customInputs)
         else -> null
     }
@@ -758,11 +773,11 @@ private fun validateSplitConsistency(
     form: SheetFormState,
     totals: SheetComputedTotals,
     customInputs: Map<Long, String>,
-): String? = when {
-    hasNegativeMemberInputs(form, totals, customInputs) -> "Participant shares cannot be negative."
+): Int? = when {
+    hasNegativeMemberInputs(form, totals, customInputs) -> R.string.add_expense_err_negative_shares
     else -> checkSplitModeTotals(form, totals, customInputs)
         ?: if (totals.computedShares.values.sum() != totals.grandTotalMinor) {
-            "Participant shares must match the expense total."
+            R.string.add_expense_err_shares_mismatch
         } else {
             null
         }
@@ -783,15 +798,15 @@ private fun checkSplitModeTotals(
     form: SheetFormState,
     totals: SheetComputedTotals,
     customInputs: Map<Long, String>,
-): String? = when (form.splitMode) {
+): Int? = when (form.splitMode) {
     SplitMode.PERCENTAGE -> {
         val pctSum = totals.activeMemberIds.sumOf { id -> customInputs[id]?.toDoubleOrNull() ?: 0.0 }
-        if (pctSum !in 99.5..100.5) "Percentages must sum to 100%." else null
+        if (pctSum !in 99.5..100.5) R.string.add_expense_err_percent_sum else null
     }
     SplitMode.UNEQUAL -> validateUnequalAmounts(form, totals, customInputs)
     SplitMode.SHARES -> {
         val wtSum = totals.activeMemberIds.sumOf { id -> customInputs[id]?.toDoubleOrNull() ?: 0.0 }
-        if (wtSum <= 0.0) "Enter positive weights for at least one diner." else null
+        if (wtSum <= 0.0) R.string.add_expense_err_positive_weights else null
     }
     else -> null
 }
@@ -800,7 +815,7 @@ private fun validateUnequalAmounts(
     form: SheetFormState,
     totals: SheetComputedTotals,
     customInputs: Map<Long, String>,
-): String? {
+): Int? {
     val exactSum =
         totals.activeMemberIds.sumOf { id ->
             MoneyFormatter.parseToMinor(customInputs[id] ?: "0", form.currencyCode) ?: 0L
@@ -809,7 +824,7 @@ private fun validateUnequalAmounts(
     val extrasTotal = totals.taxMinor + totals.serviceMinor + totals.tipMinor
     val matchesSubtotal = extrasTotal > 0L && totals.subtotalMinor > 0L && exactSum == totals.subtotalMinor
     return if (!matchesGrand && !matchesSubtotal) {
-        "Exact split amounts must sum to subtotal or grand total."
+        R.string.add_expense_err_exact_sum
     } else {
         null
     }
@@ -876,7 +891,7 @@ private fun CurrencyMiniSelector(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.Center,
         ) {
-            Text("Currency (tap)", style = MaterialTheme.typography.labelSmall)
+            Text(stringResource(R.string.add_expense_currency_tap), style = MaterialTheme.typography.labelSmall)
             Text(
                 text = "${CurrencyCatalog.findByCode(selectedCode).symbol.trim()} $selectedCode",
                 style = MaterialTheme.typography.titleSmall,

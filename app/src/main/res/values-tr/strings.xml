@@ -1,0 +1,447 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SplitDefter</string>
+    <string name="widget_description">Seyahat ve aylık bakiye özeti ile tek dokunuşta Fiş Tara kısayolu</string>
+    <string name="shortcut_scan_short">Fiş Tara</string>
+    <string name="shortcut_scan_long">Fişi Tara ve Bölüş</string>
+    <string name="shortcut_add_short">Harcama Ekle</string>
+    <string name="shortcut_add_long">Yeni Harcama Kaydet</string>
+    <string name="shortcut_settle_short">Hesaplaş</string>
+    <string name="shortcut_settle_long">Bakiyeleri Gör ve Kapat</string>
+
+    <!-- Navigation Destinations -->
+    <string name="nav_ledger">Defter</string>
+    <string name="nav_scan">Tara</string>
+    <string name="nav_budgets">Bütçeler</string>
+    <string name="nav_settings">Ayarlar</string>
+
+    <!-- Common Actions & Labels -->
+    <string name="action_cancel">İptal</string>
+    <string name="action_close">Kapat</string>
+    <string name="action_back">Geri</string>
+    <string name="action_done">Bitti</string>
+    <string name="action_save">Kaydet</string>
+    <string name="action_create">Oluştur</string>
+    <string name="action_add">Ekle</string>
+    <string name="action_remove">Kaldır</string>
+    <string name="action_reset">Sıfırla</string>
+    <string name="action_continue">Devam Et</string>
+    <string name="action_undo">Geri Al</string>
+    <string name="action_restore">Geri Yükle</string>
+    <string name="tier_pro_vision">PRO VISION</string>
+    <string name="tier_free">ÜCRETSİZ</string>
+    <string name="label_member_fallback">Üye</string>
+    <string name="label_self_fallback">Ben</string>
+    <string name="label_personal">Kişisel</string>
+    <string name="label_group_fallback">Grup</string>
+    <string name="label_ledger_fallback">Defter</string>
+    <string name="error_shared_receipt_too_large">Paylaşılan fiş çok büyük (en fazla 25 MB) veya okunamıyor.</string>
+
+    <!-- Domain: Split Modes -->
+    <string name="split_mode_equal">Eşit</string>
+    <string name="split_mode_unequal">Tam Tutar</string>
+    <string name="split_mode_percentage">Yüzde</string>
+    <string name="split_mode_shares">Pay</string>
+    <string name="split_mode_itemized">Kalem Kalem</string>
+
+    <!-- Domain: Expense Categories -->
+    <string name="category_dining">Yeme İçme &amp; Kahve</string>
+    <string name="category_groceries">Market</string>
+    <string name="category_transit">Ulaşım &amp; Yakıt</string>
+    <string name="category_travel_lodging">Seyahat &amp; Konaklama</string>
+    <string name="category_utilities">Faturalar &amp; Ev</string>
+    <string name="category_entertainment">Eğlence</string>
+    <string name="category_health">Sağlık &amp; Eczane</string>
+    <string name="category_shopping">Alışveriş</string>
+    <string name="category_business_tax">İş &amp; Vergi</string>
+    <string name="category_other">Diğer</string>
+
+    <!-- Domain: Demo Receipts -->
+    <string name="demo_bistro_ramen_title">Bistro Ramen &amp; Izakaya</string>
+    <string name="demo_bistro_ramen_subtitle" formatted="false">4 Kişilik Akşam Yemeği • Vergi + %18 Bahşiş</string>
+    <string name="demo_trader_joes_title">Trader Joe\'s #104</string>
+    <string name="demo_trader_joes_subtitle">Ortak Market • 7 Kalem</string>
+    <string name="demo_zurich_cafe_title">Café Odeon Zürih</string>
+    <string name="demo_zurich_cafe_subtitle" formatted="false">Seyahat Öğle Yemeği • CHF + %7,7 KDV</string>
+    <string name="demo_office_hardware_title">Staples Business #412</string>
+    <string name="demo_office_hardware_subtitle">Vergiden Düşülebilir Malzemeler</string>
+
+    <!-- Billing Plans -->
+    <string name="plan_monthly_title">Aylık</string>
+    <string name="plan_monthly_price">$3.99 / ay</string>
+    <string name="plan_monthly_note">Esnek aydan aya erişim</string>
+    <string name="plan_yearly_title">Yıllık</string>
+    <string name="plan_yearly_price">$26.99 / yıl</string>
+    <string name="plan_yearly_note">Yıllık faturalandırılan aylık $2.25</string>
+    <string name="plan_yearly_badge" formatted="false">%44 TASARRUF</string>
+    <string name="plan_lifetime_title">Ömür Boyu</string>
+    <string name="plan_lifetime_price">Tek seferlik $59.99</string>
+    <string name="plan_lifetime_note">Tek seferlik satın alma, yenileme yok</string>
+    <string name="plan_lifetime_badge">TEK SEFERLİK</string>
+
+    <!-- Language Picker -->
+    <string name="language_system_default">Sistem Varsayılanı</string>
+    <string name="settings_language_title">Dil</string>
+    <string name="settings_language_change">Değiştir</string>
+    <string name="settings_language_dialog_title">Dil Seç</string>
+
+    <!-- Theme Modes -->
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_dark">Koyu</string>
+
+    <!-- Shared Receipt & Pro Sheet Components -->
+    <string name="pro_sheet_title">SplitLedger Pro Vision</string>
+    <string name="pro_sheet_desc_billing">Cihaz içi kalem bazlı fiş OCR, Dokun-Seç katmanları ve toplu vergi paketlerinin kilidini açın.</string>
+    <string name="pro_sheet_desc_preview">Yerel Pro önizleme ile kalem bazlı OCR, Dokun-Seç kutuları ve toplu PDF vergi paketlerini keşfedin.</string>
+    <string name="pro_feature_1">Tek Dokunuşta Kalem Bazlı Fiş OCR &amp; Vergi/Bahşiş Ayrıştırma</string>
+    <string name="pro_feature_2">Etkileşimli Dokun-Seç Görsel Fiş Çerçeveleri</string>
+    <string name="pro_feature_3">Cihaz İçi İşyeri Adı Düzenleme &amp; Vergi Sınıflandırma</string>
+    <string name="pro_feature_4">Toplu Çoklu Fiş Seyahat Tarayıcı + PDF/CSV Vergi Paketi</string>
+    <string name="pro_action_keep_pro">Pro\'da Kal</string>
+    <string name="pro_action_keep_free">Ücretsizde Kal</string>
+    <string name="pro_action_switch_free">Ücretsize Geç</string>
+    <string name="pro_action_preview_now">Pro\'yu Şimdi Dene</string>
+
+    <!-- Camera Capture Pane -->
+    <string name="camera_align_hint">FİŞİ ÇERÇEVE İÇİNE HİZALAYIN</string>
+    <string name="camera_capturing">Çekiliyor...</string>
+    <string name="camera_snap_receipt">Fiş Çek</string>
+    <string name="camera_pick_receipt_cd">Fiş fotoğrafı seç</string>
+    <string name="camera_unavailable_msg">Bu cihazda canlı kamera kullanılamıyor. Fotoğraf/PDF içe aktarın veya Demo Fiş Tezgahı ile test edin.</string>
+    <string name="camera_permission_msg">Canlı fiş çekmek için kamera izni verin veya çevrimdışı olarak mevcut bir fotoğraf/PDF seçin.</string>
+    <string name="camera_enable">Kamerayı Etkinleştir</string>
+    <string name="camera_demo_bench">Demo Fiş Tezgahı</string>
+    <string name="camera_gallery_pdf">Galeri / PDF</string>
+
+    <!-- Tap-to-Claim Receipt Overlay -->
+    <string name="overlay_title">DOKUN-SEÇ FİŞ KATMANI</string>
+    <string name="overlay_subtitle">Aşağıdan bir kişi seçin, ardından doğrudan fiş üzerindeki vurgulanmış ürün kutularına dokunun.</string>
+    <string name="overlay_receipt_cd">Etkileşimli seçim kutulu taranmış fiş</string>
+    <string name="overlay_active_diner_cd">Aktif kişi %1$s</string>
+    <string name="overlay_claim_item_cd">%1$d numaralı fiş kalemi %2$s %3$s seç</string>
+    <string name="overlay_unclaimed">Sahipsiz</string>
+    <string name="overlay_claimed">Seçildi</string>
+    <string name="overlay_claimed_by">%1$s tarafından seçildi</string>
+    <string name="overlay_tap_badge">DOKUN</string>
+    <string name="overlay_claimed_by_active">Aktif kişi tarafından seçildi</string>
+    <string name="overlay_unclaimed_tap">Sahipsiz — atamak için dokunun</string>
+
+    <!-- Ledger Screen -->
+    <string name="ledger_eyebrow">SplitLedger // Çevrimdışı İsviçre Defteri</string>
+    <string name="ledger_personal_title">Kişisel Defter</string>
+    <string name="ledger_group_chip_format">%1$s (%2$s)</string>
+    <string name="ledger_personal_only">Yalnızca Kişisel</string>
+    <string name="ledger_new_group">Yeni Grup</string>
+    <string name="ledger_add_diner">Kişi</string>
+    <string name="ledger_scan_split">Tara &amp; Bölüş</string>
+    <string name="ledger_add_expense">Harcama Ekle</string>
+    <string name="ledger_sync_banner_foss_title">Yerel öncelikli çevrimdışı defter</string>
+    <string name="ledger_sync_banner_play_title">Yerel öncelikli depolama aktif</string>
+    <string name="ledger_sync_banner_foss_desc">İstediğiniz zaman Ayarlar\'dan taşınabilir JSON veya CSV yedekleri dışa aktarın.</string>
+    <string name="ledger_sync_banner_play_desc">İsteğe bağlı bulut yedekleme ve eşitleme Ayarlar\'da mevcuttur.</string>
+    <string name="ledger_sync_banner_backup">Yedekle</string>
+    <string name="ledger_sync_banner_sync">Eşitle</string>
+    <string name="ledger_sync_banner_dismiss_cd">Eşitleme uyarısını kapat</string>
+    <string name="ledger_personal_spend_mo">KİŞİSEL HARCAMA (AY)</string>
+    <string name="ledger_your_net_position">NET DURUMUNUZ</string>
+    <string name="ledger_all_spaces_mo">TÜM ALANLAR (AY)</string>
+    <string name="ledger_group_total">GRUP TOPLAMI</string>
+    <string name="ledger_simplified_settlements">SADELEŞTİRİLMİŞ ÖDEMELER (%1$d)</string>
+    <string name="ledger_csv_btn">CSV</string>
+    <string name="ledger_all_settled">%1$s içindeki tüm bakiyeler kapandı.</string>
+    <string name="ledger_transfer_arrow">%1$s → %2$s</string>
+    <string name="ledger_settle_btn">Kapat</string>
+    <string name="ledger_search_placeholder">İşyeri, başlık veya kategori ara...</string>
+    <string name="ledger_no_matches_title">Eşleşen harcama yok</string>
+    <string name="ledger_no_matches_desc">Bu alanda \"%1$s\" ile eşleşen bir kayıt yok.</string>
+    <string name="ledger_clear_search">Arama Filtresini Temizle</string>
+    <string name="ledger_empty_title">Çevrimdışı fiş şeridiniz tertemiz.</string>
+    <string name="ledger_empty_desc">Günlük sınır olmadan sınırsız kişisel veya grup harcaması kaydedin, fiş çekin ya da Dokun-Seç ve borç sadeleştirmeyi görmek için Tokyo Örnek Seyahatini yükleyin.</string>
+    <string name="ledger_first_expense">+ İlk Harcama</string>
+    <string name="ledger_scan_receipt">Fiş Tara</string>
+    <string name="ledger_load_sample_trip">Örnek Tokyo Seyahatini Yükle</string>
+    <string name="ledger_paid_by">%1$s ödedi</string>
+    <string name="ledger_items_count">%1$d kalem</string>
+    <string name="ledger_tax_tag">VERGİ</string>
+    <string name="ledger_tape_header_format">%1$s • %2$s</string>
+    <string name="ledger_tape_header_right">%1$s BÖLÜŞÜM</string>
+    <string name="ledger_png_card">PNG Kart</string>
+    <string name="ledger_md_btn">MD</string>
+    <string name="ledger_delete_cd">%1$s kaydını sil</string>
+    <string name="ledger_create_group_title">Grup Defteri Oluştur</string>
+    <string name="ledger_group_name_label">Grup / Seyahat Adı</string>
+    <string name="ledger_base_currency_label">Temel Para Birimi (ör. TRY, USD, EUR)</string>
+    <string name="ledger_diners_label">Kişiler (virgülle ayrılmış)</string>
+    <string name="ledger_default_diners">Sen, Alex, Maya</string>
+    <string name="ledger_err_group_name">Bir grup veya seyahat adı girin.</string>
+    <string name="ledger_err_currency">Desteklenen 3 harfli bir ISO para birimi kullanın (ör. TRY, USD, EUR).</string>
+    <string name="ledger_add_diner_title">%1$s grubuna kişi ekle</string>
+    <string name="ledger_diner_name_label">Kişi Adı</string>
+
+    <!-- Add Expense Sheet -->
+    <string name="add_expense_title">Harcama Kaydet</string>
+    <string name="add_expense_err_load_file">Fiş dosyası yüklenemedi (25 MB sınırını kontrol edin).</string>
+    <string name="add_expense_merchant_label">Başlık veya İşyeri</string>
+    <string name="add_expense_merchant_placeholder">ör. Migros, Ramen Evi Akşam Yemeği</string>
+    <string name="add_expense_subtotal_label">Ara Toplam (%1$s)</string>
+    <string name="add_expense_apply_defaults">Varsayılanları Uygula (%1$d%% vergi · %2$d%% bahşiş)</string>
+    <string name="add_expense_total_exact">Toplam (Tam)</string>
+    <string name="add_expense_tax_label">Vergi</string>
+    <string name="add_expense_service_label">Servis</string>
+    <string name="add_expense_tip_label">Bahşiş</string>
+    <string name="add_expense_category_label">Kategori</string>
+    <string name="add_expense_scope_group">Grup: %1$s</string>
+    <string name="add_expense_scope_personal">Yalnızca Kişisel</string>
+    <string name="add_expense_tax_deductible">Vergiden Düşülebilir / Masraf Olarak İşaretle</string>
+    <string name="add_expense_paid_by">Ödeyen</string>
+    <string name="add_expense_split_method">Bölüşüm Yöntemi (Orantılı Vergi &amp; Bahşiş)</string>
+    <string name="add_expense_weight_label">Pay</string>
+    <string name="add_expense_percent_symbol" formatted="false">%</string>
+    <string name="add_expense_receipt_attached">Fiş Eklendi</string>
+    <string name="add_expense_attach_receipt">Fiş / PDF Ekle (Ücretsiz)</string>
+    <string name="add_expense_save_btn">Harcamayı Kaydet</string>
+    <string name="add_expense_currency_tap">Para Birimi (dokun)</string>
+    <string name="add_expense_err_title">Bir harcama başlığı veya işyeri girin.</string>
+    <string name="add_expense_err_negative">Tutarlar, vergi, servis ve bahşiş negatif olamaz.</string>
+    <string name="add_expense_err_zero_total">Sıfırdan büyük bir tutar girin.</string>
+    <string name="add_expense_err_no_participant">En az bir katılımcı seçin.</string>
+    <string name="add_expense_err_negative_shares">Katılımcı payları negatif olamaz.</string>
+    <string name="add_expense_err_shares_mismatch">Katılımcı payları harcama toplamına eşit olmalıdır.</string>
+    <string name="add_expense_err_percent_sum" formatted="false">Yüzdelerin toplamı %100 olmalıdır.</string>
+    <string name="add_expense_err_positive_weights">En az bir kişi için pozitif ağırlık girin.</string>
+    <string name="add_expense_err_exact_sum">Tam tutarlar ara toplam veya genel toplama eşit olmalıdır.</string>
+
+    <!-- Scan & Split Screen -->
+    <string name="split_eyebrow">Kalem Bölücü &amp; OCR Laboratuvarı</string>
+    <string name="split_title">Tara &amp; Dokun-Seç</string>
+    <string name="split_demo_bench_header">DEMO FİŞ TEZGAHI (ÇEVRİMDIŞI ÖRNEKLER)</string>
+    <string name="split_run_ocr_btn">Tek Dokunuşta Kalemleri Çıkar (OCR)</string>
+    <string name="split_upsell_title">Pro Vision: Tek Dokunuş Fiş OCR &amp; Dokun-Seç</string>
+    <string name="split_upsell_desc" formatted="false">Kalem bazlı ve orantılı vergi/bahşiş bölüşümü manuel olarak %100 ücretsizdir. Pro planlarını karşılaştırın veya yerel Pro önizlemeyi istediğiniz zaman açın.</string>
+    <string name="split_upsell_cta">Pro Vision Planlarını İncele</string>
+    <string name="split_save_to">%1$s içine kaydet</string>
+    <string name="split_export_png_cd">PNG fiş kartı dışa aktar</string>
+    <string name="split_share_md_cd">Markdown bölüşümünü paylaş</string>
+    <string name="split_clear_draft">Tarama Taslağını Temizle</string>
+    <string name="split_visual_overlay_chip">Görsel Fiş Katmanı</string>
+    <string name="split_line_list_chip">Kalem Listesi (%1$d)</string>
+    <string name="split_remove_item_cd">%1$s öğesini kaldır</string>
+    <string name="split_add_item_header">KALEM EKLE (MANUEL / DÜZENLE)</string>
+    <string name="split_dish_item_label">Yemek / Ürün</string>
+    <string name="split_add_item_cd">Kalem ekle</string>
+    <string name="split_merchant_title_label">İşyeri / Fiş Başlığı</string>
+    <string name="split_tip_chip">%%%1$d Bahşiş</string>
+    <string name="split_by_claim">Seçimle</string>
+    <string name="split_claiming_as_diner">SEÇİM YAPAN KİŞİ</string>
+    <string name="split_proportional_header">ORANTILI BÖLÜŞÜM (EN BÜYÜK KALAN)</string>
+    <string name="split_unclaimed_btn">Kalanları Böl</string>
+    <string name="split_unclaimed_remaining">Seçilmeyen kalan kalemler: %1$s</string>
+    <string name="split_items_tax_tip_format">Kalemler %1$s + Vergi/Bahşiş %2$s</string>
+
+    <!-- Budgets & Vault Screen -->
+    <string name="budgets_eyebrow">Bütçeler, Vergi &amp; Çoklu Döviz</string>
+    <string name="budgets_title">Aylık Bütçeler &amp; Kasa</string>
+    <string name="budgets_category_header">AYLIK KATEGORİ BÜTÇELERİ (DÜZENLEMEK İÇİN DOKUNUN)</string>
+    <string name="budgets_rates_header">ÇEVRİMDIŞI 32 PARA BİRİMİ TABLOSU (YEREL AYAR İÇİN DOKUNUN)</string>
+    <string name="budgets_convert_from_title">Kaynak Para Birimi</string>
+    <string name="budgets_convert_to_title">Hedef Para Birimi</string>
+    <string name="budgets_custom_rate_region">%1$s • Özel kur</string>
+    <string name="budgets_rate_per_usd">%1$s / USD</string>
+    <string name="budgets_status_over">AŞIM</string>
+    <string name="budgets_status_warn">UYARI</string>
+    <string name="budgets_status_ok">İYİ</string>
+    <string name="budgets_bar_state_desc">%1$s, yüzde %2$d kullanıldı</string>
+    <string name="budgets_bar_title_format">%1$s [%2$s]</string>
+    <string name="budgets_tax_folder_header">PRO TOPLU SEYAHAT &amp; VERGİ KLASÖRÜ</string>
+    <string name="budgets_tax_receipts_count">%1$d vergiden düşülebilir fiş</string>
+    <string name="budgets_unlock_batch_pdf">Toplu &amp; PDF Kilidini Aç</string>
+    <string name="budgets_batch_import">Toplu İçe Aktar</string>
+    <string name="budgets_batch_demo">Toplu Demo</string>
+    <string name="budgets_tax_pdf">Vergi PDF</string>
+    <string name="budgets_tax_csv">Vergi CSV</string>
+    <string name="budgets_converter_header">ÇEVRİMDIŞI DÖVİZ ÇEVİRİCİ (32 PARA BİRİMİ)</string>
+    <string name="budgets_from_code">Kaynak %1$s</string>
+    <string name="budgets_to_code">Hedef %1$s</string>
+    <string name="budgets_swap_currencies_cd">Para birimlerini değiştir</string>
+    <string name="budgets_amount_label">Tutar (%1$s)</string>
+    <string name="budgets_edit_title">%1$s Bütçesi</string>
+    <string name="budgets_monthly_limit_label">Aylık Sınır (%1$s)</string>
+    <string name="budgets_err_non_negative">Geçerli, negatif olmayan bir tutar girin.</string>
+    <string name="budgets_edit_rate_title">%1$s Çevrimdışı Döviz Kuru</string>
+    <string name="budgets_edit_rate_desc">1 USD başına %1$s birimi (seyahat ve bütçelerde çevrimdışı kullanılır):</string>
+    <string name="budgets_rate_per_1_usd">1 USD başına %1$s</string>
+    <string name="budgets_err_positive_rate">Pozitif bir döviz kuru girin.</string>
+    <string name="budgets_save_rate">Kuru Kaydet</string>
+
+    <!-- Settings & Legal -->
+    <string name="settings_eyebrow">Hesap, Planlar &amp; Yedekler</string>
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_configure_local_profile">Yerel Profili Yapılandır</string>
+    <string name="settings_sign_in_or_create">Giriş Yap veya Hesap Oluştur</string>
+    <string name="settings_google_btn">Google</string>
+    <string name="settings_last_snapshot">Son yedek: %1$s</string>
+    <string name="settings_sync_now">Şimdi Eşitle</string>
+    <string name="settings_log_out">Çıkış Yap</string>
+    <string name="settings_delete_account_data">Hesabı ve Bulut Verilerini Sil</string>
+    <string name="settings_default_currency_title">Varsayılan Defter Para Birimi</string>
+    <string name="settings_local_foss_user_default">Yerel FOSS Kullanıcısı</string>
+    <string name="settings_local_foss_profile_title">Yerel FOSS Profili</string>
+    <string name="settings_offline_demo_profile_title">Çevrimdışı Demo Profili</string>
+    <string name="settings_display_name_label">Görünen Ad</string>
+    <string name="settings_email_identifier_label">E-posta / Tanımlayıcı</string>
+    <string name="settings_save_profile">Profili Kaydet</string>
+    <string name="settings_pro_active_title">SplitLedger Pro Vision Aktif</string>
+    <string name="settings_free_active_title">SplitLedger Ücretsiz Plan</string>
+    <string name="settings_pro_active_desc">Kalem bazlı OCR, Dokun-Seç kutuları ve PDF vergi paketleri açık.</string>
+    <string name="settings_free_active_desc">Ücretsiz ve Pro Vision özelliklerini karşılaştırın veya aylık/ömür boyu planları inceleyin.</string>
+    <string name="settings_manage_plan">Planı Yönet</string>
+    <string name="settings_upgrade_compare">Yükselt &amp; Karşılaştır</string>
+    <string name="settings_preferences_header">TERCİHLER</string>
+    <string name="settings_haptics_title">Dokunsal Geri Bildirim</string>
+    <string name="settings_haptics_desc">Fiş kalemlerini seçerken veya hesap kapatırken hafif titreşimli onay</string>
+    <string name="settings_dynamic_color_title">Material You Dinamik Palet</string>
+    <string name="settings_dynamic_color_desc">İsviçre Yardımcı renkleri üzerinde isteğe bağlı Android 12+ duvar kağıdı tonu</string>
+    <string name="settings_appearance_theme">Görünüm Teması</string>
+    <string name="settings_all_32_currencies">Tümü (32)…</string>
+    <string name="settings_tip_tax_presets" formatted="false">Varsayılan Bahşiş % &amp; Vergi % Ayarları</string>
+    <string name="settings_tip_chip">Bahşiş %%%1$d</string>
+    <string name="settings_tax_chip">Vergi %%%1$d</string>
+    <string name="settings_data_privacy_header">VERİ &amp; GİZLİLİK</string>
+    <string name="settings_export_json">JSON Dışa Aktar</string>
+    <string name="settings_export_all_csv">Tüm Harcamaları Dışa Aktar (.csv)</string>
+    <string name="settings_clear_cache">Geçici Dışa Aktarma Önbelleğini Temizle</string>
+    <string name="settings_privacy_policy">Gizlilik Politikası</string>
+    <string name="settings_terms_of_service">Kullanım Koşulları</string>
+    <string name="settings_edition_foss">Açık Kaynak FOSS Sürümü</string>
+    <string name="settings_edition_play">Google Play Sürümü</string>
+    <string name="settings_about_header">HAKKINDA &amp; DESTEK</string>
+    <string name="settings_version_edition">SplitLedger %1$s · %2$s</string>
+    <string name="settings_tracked_locally">Yerel kayıt: %1$d grup, %2$d harcama</string>
+    <string name="settings_github_releases">GitHub Sürümleri</string>
+    <string name="settings_rate_app">Uygulamayı Puanla</string>
+    <string name="settings_share_app">Uygulamayı Paylaş</string>
+    <string name="settings_share_text">SplitLedger ile hesapları bölüşün ve fişleri çevrimdışı tarayın: %1$s</string>
+    <string name="settings_share_subject">SplitLedger — Çevrimdışı Harcama &amp; Fiş Bölücü</string>
+    <string name="settings_share_chooser">SplitLedger\'ı Paylaş</string>
+    <string name="settings_feedback">Geri Bildirim</string>
+    <string name="settings_open_source_licenses">Açık Kaynak Lisansları</string>
+    <string name="settings_dev_tools_title">Geliştirici / Önizleme Araçları</string>
+    <string name="settings_dev_tools_subtitle">Çevrimdışı plan ve demo profili kontrollerini açmak için dokunun</string>
+    <string name="settings_collapse_cd">Daralt</string>
+    <string name="settings_expand_cd">Genişlet</string>
+    <string name="settings_preview_mode_title">Önizleme Modu (Ücretsiz &lt;-&gt; Pro)</string>
+    <string name="settings_preview_mode_subtitle">Ücretsiz ve Pro Vision akışları arasında yerel olarak geçiş yapın</string>
+    <string name="settings_configure_demo_profile">Yerel Demo Profilini Yapılandır</string>
+    <string name="settings_err_no_browser">Bağlantıyı açacak tarayıcı bulunamadı.</string>
+    <string name="settings_feedback_subject">SplitLedger Geri Bildirimi (%1$s)</string>
+    <string name="settings_err_no_email">E-posta uygulaması bulunamadı — geri bildiriminizi GitHub Issues üzerinden paylaşın.</string>
+
+    <!-- Legal & Account Dialogs -->
+    <string name="privacy_heading_storage">Yerel Öncelikli Defter Depolama</string>
+    <string name="privacy_body_storage">Harcama gruplarınız, bakiyeleriniz, ödeme geçmişiniz ve fiş taramalarınız cihaz veritabanınızda yerel olarak saklanır. SplitLedger hesap oluşturmadan çalışır.</string>
+    <string name="privacy_heading_camera">Kamera, Galeri &amp; Paylaşılan Fişler</string>
+    <string name="privacy_body_camera">SplitLedger\'a taradığınız veya paylaştığınız fiş görselleri ve PDF\'ler kalemleri ve toplamları çıkarmak için cihaz içinde yerel olarak işlenir. Geçici kopyalar istediğiniz zaman temizlenebilir.</string>
+    <string name="privacy_heading_cloud">İsteğe Bağlı Bulut Yedekleme &amp; Hesap Silme</string>
+    <string name="privacy_body_cloud_foss">Bu açık kaynak FOSS sürümünde hiçbir reklam SDK\'sı, analiz veya ağ takibi bulunmaz. Kendi kontrolünüzde taşınabilir yedekler tutmak için JSON ve CSV dışa aktarımlarını kullanın.</string>
+    <string name="privacy_body_cloud_play">İsteğe bağlı olarak Google veya E-posta/Parola ile giriş yaparsanız SplitLedger, hesabınız için özel Firebase kiracınızda ve veritabanınızda izole bir JSON yedek anlık görüntüsü saklar. İstediğiniz zaman Ayarlar\'dan çıkış yapabilir veya bulut hesabınızı ve yedeğinizi kalıcı olarak silebilirsiniz.</string>
+    <string name="terms_heading_utility">Kişisel &amp; Ortak Harcama Aracı</string>
+    <string name="terms_body_utility">SplitLedger grupların faturaları kaydetmesine, fişleri en küçük para birimine kadar doğru bölüşmesine ve ödemeleri sadeleştirmesine yardımcı olur. Ödeme yapmadan önce taranan toplamları mutlaka kontrol edin.</string>
+    <string name="terms_heading_rates">Döviz Kurları &amp; Vergi Tahminleri</string>
+    <string name="terms_body_rates">Çevrimdışı döviz kurları seyahat başına elle özelleştirebileceğiniz yerleşik tahminlerdir. Dışa aktarılan PDF ve CSV paketleri yardımcı kayıtlardır ve resmi vergi danışmanlığı yerine geçmez.</string>
+    <string name="terms_heading_subs">Abonelikler &amp; Açık Kaynak Kodu</string>
+    <string name="terms_body_subs">Google Play\'deki isteğe bağlı Pro abonelikleri, yenilemeden en az 24 saat önce Play Abonelikleri üzerinden iptal edilmedikçe otomatik yenilenir. Apache 2.0 lisansı ile lisanslanmıştır.</string>
+    <string name="licenses_intro">SplitLedger şu açık kaynak kütüphanelerle geliştirilmiştir:</string>
+    <string name="licenses_list">• Kotlin, Coroutines &amp; Serialization (Apache 2.0)\n• AndroidX Compose, Material 3, Room, DataStore &amp; CameraX (Apache 2.0)\n• Google Play services &amp; Firebase Android SDK (yalnızca Play sürümü)</string>
+    <string name="currency_search_label">32 para biriminde ara</string>
+    <string name="currency_active_badge">AKTİF</string>
+    <string name="logout_dialog_title">SplitLedger Eşitleme\'den çıkılsın mı?</string>
+    <string name="logout_dialog_body">%1$s oturumundan çıkış yapılacak. Tüm gruplar, harcamalar, ödemeler ve fiş dosyaları cihazınızda çevrimdışı olarak güvende kalır.</string>
+    <string name="clear_cache_dialog_title">Geçici önbellek temizlensin mi?</string>
+    <string name="clear_cache_dialog_body">Geçici dışa aktarılan JSON/CSV/PDF paylaşım dosyaları ve paylaşılan içe aktarma kopyaları silinir. Kayıtlı gruplar, harcamalar ve fiş görselleri korunur.</string>
+    <string name="clear_cache_confirm">Önbelleği Temizle</string>
+    <string name="delete_step1_title">Hesap ve Bulut Yedeği Silinsin mi?</string>
+    <string name="delete_step1_body">Hesabınızı silmek Firebase oturumunuzu ve bulut yedek görüntünüzü kalıcı olarak kaldırır. Bu cihazdaki yerel defter verileri çevrimdışı kullanım için kalır.</string>
+    <string name="delete_step2_title">Hesabı Kalıcı Olarak Sil</string>
+    <string name="delete_step2_body">Bu işlem geri alınamaz. Bulut yedeğinizi ve SplitLedger hesabınızı şimdi silmek için onaylayın.</string>
+    <string name="delete_forever_btn">Kalıcı Olarak Sil</string>
+    <string name="delete_keep_account_btn">Hesabı Koru</string>
+    <string name="delete_deleting_title">Hesap Siliniyor</string>
+    <string name="delete_deleting_body">Bulut yedek görüntüsü ve hesap kimlik bilgileri kaldırılıyor...</string>
+    <string name="reauth_title">Silmek İçin Kimliği Doğrula</string>
+    <string name="reauth_body">Güvenliğiniz için hesabınızı silmeden önce %1$s kimliğinizi doğrulayın.</string>
+    <string name="reauth_password_label">Mevcut Parola</string>
+    <string name="password_hide_cd">Parolayı gizle</string>
+    <string name="password_show_cd">Parolayı göster</string>
+    <string name="reauth_verify_delete">Doğrula ve Sil</string>
+    <string name="reauth_verify_google">Google ile Doğrula</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_title_local">Yerel Profil</string>
+    <string name="auth_title_cloud">Hesap ve Bulut Eşitleme</string>
+    <string name="auth_hero_title_foss" formatted="false">%100 Cihaz İçi &amp; Tekrarlanabilir</string>
+    <string name="auth_hero_title_play">İsteğe Bağlı Özel Bulut Yedeği</string>
+    <string name="auth_hero_desc_foss">Bu F-Droid FOSS sürümü hiçbir zaman harici sunuculara bağlanmaz. İstediğiniz zaman taşınabilir JSON veya CSV yedekleri dışa aktarın.</string>
+    <string name="auth_hero_desc_play">Tüm temel fiş taramaları ve defterler sonsuza dek çevrimdışı çalışır. Yalnızca cihazlar arası şifreli bulut yedeği istiyorsanız giriş yapın.</string>
+    <string name="auth_return_settings">Ayarlar\'a Dön</string>
+    <string name="auth_continue_offline_no_acct">Çevrimdışı Devam Et (Hesap Gerekmez)</string>
+    <string name="auth_or_use_email">VEYA E-POSTA KULLANIN</string>
+    <string name="auth_full_name_label">Ad Soyad</string>
+    <string name="auth_email_label">E-posta Adresi</string>
+    <string name="auth_password_label">Parola</string>
+    <string name="auth_forgot_password">Parolanızı mı unuttunuz?</string>
+    <string name="auth_create_account">Hesap Oluştur</string>
+    <string name="auth_sign_in_email">E-posta ile Giriş Yap</string>
+    <string name="auth_sign_in">Giriş Yap</string>
+    <string name="auth_reset_password_title">Parolayı Sıfırla</string>
+    <string name="auth_reset_password_desc">E-posta adresinizi girin, size parola sıfırlama bağlantısı gönderelim.</string>
+    <string name="auth_send_reset_link">Sıfırlama Bağlantısı Gönder</string>
+    <string name="auth_err_valid_email">Geçerli bir e-posta adresi girin.</string>
+    <string name="auth_err_full_name">Adınızı ve soyadınızı girin (en az 2 karakter).</string>
+    <string name="auth_err_password_min">Parola en az %1$d karakter olmalıdır.</string>
+    <string name="auth_offline_identity_header">ÇEVRİMDIŞI PROFİL KİMLİĞİ</string>
+    <string name="auth_offline_identity_desc">Dışa aktarılan defter JSON dosyalarına eklenen yerel görünen etiketi kişiselleştirin.</string>
+    <string name="auth_active_profile_format">Aktif profil: %1$s (%2$s)</string>
+    <string name="auth_clear_local_profile">Yerel Profili Temizle</string>
+    <string name="auth_local_identifier_label">Yerel Tanımlayıcı</string>
+    <string name="auth_save_local_profile">Yerel Profili Kaydet</string>
+    <string name="auth_continue_offline">Çevrimdışı Devam Et</string>
+    <string name="auth_continue_google">Google ile Devam Et</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_screen_title">SplitLedger Pro</string>
+    <string name="sub_hero_desc" formatted="false">Otomatik fiş satırı OCR, Dokun-Seç katmanları ve toplu PDF vergi paketleri — %100 cihazınızda çevrimdışı işlenir.</string>
+    <string name="sub_current_pro">Mevcut Plan: SplitLedger Pro Vision</string>
+    <string name="sub_current_free">Mevcut Plan: SplitLedger Ücretsiz</string>
+    <string name="sub_desc_pro_live">Tüm Pro Vision ve toplu seyahat araçları açık.</string>
+    <string name="sub_desc_pro_preview">OCR, Dokun-Seç ve PDF paketlerinde Pro Vision önizlemesi yerel olarak aktif.</string>
+    <string name="sub_desc_free_live">Temel çevrimdışı defter ve manuel bölüşüm sonsuza dek ücretsiz dahil.</string>
+    <string name="sub_desc_free_preview">Temel özellikleri ücretsiz keşfedin veya aşağıdan istediğiniz zaman Pro Vision önizlemesini açın.</string>
+    <string name="sub_choose_plan">PLAN SEÇİN</string>
+    <string name="sub_matrix_header">ÜCRETSİZ VS PRO KARŞILAŞTIRMASI</string>
+    <string name="sub_col_free">Ücretsiz</string>
+    <string name="sub_col_pro">Pro</string>
+    <string name="sub_feat_1">Sınırsız grup ve borç sadeleştirme</string>
+    <string name="sub_feat_2">Manuel fiş bölüşümü ve JSON/CSV dışa aktarma</string>
+    <string name="sub_feat_3">32 dünya para birimi için çevrimdışı dönüştürücü</string>
+    <string name="sub_feat_4">Cihaz içi kalem bazlı fiş OCR</string>
+    <string name="sub_feat_5">Fiş üzerinde Dokun-Seç seçim kutuları</string>
+    <string name="sub_feat_6">Toplu seyahat fiş tarayıcı ve PDF paketi</string>
+    <string name="sub_included_cd">Dahil</string>
+    <string name="sub_not_included_cd">Dahil değil</string>
+    <string name="sub_cta_upgrade">Yükselt · %1$s (%2$s)</string>
+    <string name="sub_cta_return_free">Ücretsiz Plana Dön</string>
+    <string name="sub_cta_activate_preview">Pro Vision Önizlemesini Aç</string>
+    <string name="sub_restore_purchases">Satın Alımları Geri Yükle</string>
+    <string name="sub_legal_foss">Açık kaynak FOSS derlemesi — temel özellikler ücretsizdir, takip veya özel SDK içermez.</string>
+    <string name="sub_legal_play">Play Store abonelikleri, mevcut dönem bitiminden en az 24 saat önce iptal edilmedikçe otomatik yenilenir.</string>
+
+    <!-- Glance Widget -->
+    <string name="widget_ready_offline">Çevrimdışı hazır</string>
+    <string name="widget_owed_to_you">Alacağınız</string>
+    <string name="widget_you_owe">Borcunuz</string>
+    <string name="widget_all_settled">Hepsi kapandı</string>
+    <string name="widget_month_transfers">Ay: %1$s  •  %2$d transfer</string>
+    <string name="widget_scan_receipt">Fiş Tara</string>
+    <string name="widget_add_expense">+ Harcama</string>
+</resources>

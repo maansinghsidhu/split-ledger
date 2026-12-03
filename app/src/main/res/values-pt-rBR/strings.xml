@@ -1,0 +1,447 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SplitLedger</string>
+    <string name="widget_description">Resumo mensal e de viagens com atalho de 1 toque para Escanear recibo</string>
+    <string name="shortcut_scan_short">Escanear recibo</string>
+    <string name="shortcut_scan_long">Escanear e dividir recibo</string>
+    <string name="shortcut_add_short">Adicionar gasto</string>
+    <string name="shortcut_add_long">Registrar novo gasto</string>
+    <string name="shortcut_settle_short">Quitar saldos</string>
+    <string name="shortcut_settle_long">Ver saldos e quitar</string>
+
+    <!-- Navigation Destinations -->
+    <string name="nav_ledger">Livro</string>
+    <string name="nav_scan">Escanear</string>
+    <string name="nav_budgets">Orçamentos</string>
+    <string name="nav_settings">Configurações</string>
+
+    <!-- Common Actions & Labels -->
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_close">Fechar</string>
+    <string name="action_back">Voltar</string>
+    <string name="action_done">Concluído</string>
+    <string name="action_save">Salvar</string>
+    <string name="action_create">Criar</string>
+    <string name="action_add">Adicionar</string>
+    <string name="action_remove">Remover</string>
+    <string name="action_reset">Redefinir</string>
+    <string name="action_continue">Continuar</string>
+    <string name="action_undo">Desfazer</string>
+    <string name="action_restore">Restaurar</string>
+    <string name="tier_pro_vision">PRO VISION</string>
+    <string name="tier_free">PLANO GRÁTIS</string>
+    <string name="label_member_fallback">Membro</string>
+    <string name="label_self_fallback">Eu</string>
+    <string name="label_personal">Pessoal</string>
+    <string name="label_group_fallback">Grupo</string>
+    <string name="label_ledger_fallback">Livro</string>
+    <string name="error_shared_receipt_too_large">O recibo compartilhado é grande demais (máx. 25 MB) ou não pode ser lido.</string>
+
+    <!-- Domain: Split Modes -->
+    <string name="split_mode_equal">Igual</string>
+    <string name="split_mode_unequal">Exato</string>
+    <string name="split_mode_percentage">Percentual</string>
+    <string name="split_mode_shares">Cotas</string>
+    <string name="split_mode_itemized">Por item</string>
+
+    <!-- Domain: Expense Categories -->
+    <string name="category_dining">Restaurantes e café</string>
+    <string name="category_groceries">Mercado</string>
+    <string name="category_transit">Transporte e combustível</string>
+    <string name="category_travel_lodging">Viagem e hospedagem</string>
+    <string name="category_utilities">Contas e casa</string>
+    <string name="category_entertainment">Lazer</string>
+    <string name="category_health">Saúde e farmácia</string>
+    <string name="category_shopping">Compras</string>
+    <string name="category_business_tax">Negócios e impostos</string>
+    <string name="category_other">Outros</string>
+
+    <!-- Domain: Demo Receipts -->
+    <string name="demo_bistro_ramen_title">Bistro Ramen &amp; Izakaya</string>
+    <string name="demo_bistro_ramen_subtitle" formatted="false">Jantar para 4 • Imposto + 18% gorjeta</string>
+    <string name="demo_trader_joes_title">Trader Joe\'s #104</string>
+    <string name="demo_trader_joes_subtitle">Compras compartilhadas • 7 itens</string>
+    <string name="demo_zurich_cafe_title">Cafe Odeon Zurich</string>
+    <string name="demo_zurich_cafe_subtitle" formatted="false">Almoço de viagem • CHF + 7.7% MwSt</string>
+    <string name="demo_office_hardware_title">Staples Business #412</string>
+    <string name="demo_office_hardware_subtitle">Suprimentos dedutíveis no IR</string>
+
+    <!-- Billing Plans -->
+    <string name="plan_monthly_title">Mensal</string>
+    <string name="plan_monthly_price">$3.99 / mês</string>
+    <string name="plan_monthly_note">Acesso flexível mês a mês</string>
+    <string name="plan_yearly_title">Anual</string>
+    <string name="plan_yearly_price">$26.99 / ano</string>
+    <string name="plan_yearly_note">$2.25/mês cobrado anualmente</string>
+    <string name="plan_yearly_badge" formatted="false">ECONOMIZE 44%</string>
+    <string name="plan_lifetime_title">Vitalício</string>
+    <string name="plan_lifetime_price">$59.99 único</string>
+    <string name="plan_lifetime_note">Compra única, zero renovações</string>
+    <string name="plan_lifetime_badge">PAGAMENTO ÚNICO</string>
+
+    <!-- Language Picker -->
+    <string name="language_system_default">Padrão do sistema</string>
+    <string name="settings_language_title">Idioma</string>
+    <string name="settings_language_change">Alterar</string>
+    <string name="settings_language_dialog_title">Escolher idioma</string>
+
+    <!-- Theme Modes -->
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
+
+    <!-- Shared Receipt & Pro Sheet Components -->
+    <string name="pro_sheet_title">SplitLedger Pro Vision</string>
+    <string name="pro_sheet_desc_billing">Desbloqueie OCR de recibos por item no dispositivo, sobreposição Tocar para reivindicar e pacotes fiscais em lote.</string>
+    <string name="pro_sheet_desc_preview">Explore o OCR por item, caixas Tocar para reivindicar e pacotes fiscais em PDF usando a prévia local do Pro.</string>
+    <string name="pro_feature_1">OCR de linhas do recibo em 1 toque e leitura de taxa/gorjeta</string>
+    <string name="pro_feature_2">Caixas visuais interativas Tocar para reivindicar no recibo</string>
+    <string name="pro_feature_3">Normalização de estabelecimentos e categorização fiscal no aparelho</string>
+    <string name="pro_feature_4">Scanner de viagem em lote + pacote fiscal em PDF/CSV</string>
+    <string name="pro_action_keep_pro">Manter Pro</string>
+    <string name="pro_action_keep_free">Manter Grátis</string>
+    <string name="pro_action_switch_free">Mudar para Grátis</string>
+    <string name="pro_action_preview_now">Testar Pro agora</string>
+
+    <!-- Camera Capture Pane -->
+    <string name="camera_align_hint">ALINHE O RECIBO DENTRO DA MOLDURA</string>
+    <string name="camera_capturing">Capturando...</string>
+    <string name="camera_snap_receipt">Fotografar recibo</string>
+    <string name="camera_pick_receipt_cd">Escolher foto do recibo</string>
+    <string name="camera_unavailable_msg">A câmera ao vivo não está disponível neste aparelho. Importe uma foto/PDF ou teste com o Banco de recibos de amostra.</string>
+    <string name="camera_permission_msg">Conceda acesso à câmera para fotografar recibos ao vivo ou escolha uma foto/PDF offline.</string>
+    <string name="camera_enable">Ativar câmera</string>
+    <string name="camera_demo_bench">Banco de recibos de amostra</string>
+    <string name="camera_gallery_pdf">Galeria / PDF</string>
+
+    <!-- Tap-to-Claim Receipt Overlay -->
+    <string name="overlay_title">SOBREPOSIÇÃO TOCAR PARA REIVINDICAR</string>
+    <string name="overlay_subtitle">Selecione uma pessoa abaixo e toque em qualquer caixa de prato destacada diretamente no recibo.</string>
+    <string name="overlay_receipt_cd">Recibo escaneado com caixas interativas de seleção</string>
+    <string name="overlay_active_diner_cd">Pessoa ativa %1$s</string>
+    <string name="overlay_claim_item_cd">Reivindicar item %1$d %2$s %3$s</string>
+    <string name="overlay_unclaimed">Não reivindicado</string>
+    <string name="overlay_claimed">Reivindicado</string>
+    <string name="overlay_claimed_by">Reivindicado por %1$s</string>
+    <string name="overlay_tap_badge">TOCAR</string>
+    <string name="overlay_claimed_by_active">Reivindicado pela pessoa ativa</string>
+    <string name="overlay_unclaimed_tap">Não reivindicado — toque para atribuir</string>
+
+    <!-- Ledger Screen -->
+    <string name="ledger_eyebrow">SplitLedger // Livro Suíço Offline</string>
+    <string name="ledger_personal_title">Livro pessoal</string>
+    <string name="ledger_group_chip_format">%1$s (%2$s)</string>
+    <string name="ledger_personal_only">Somente pessoal</string>
+    <string name="ledger_new_group">Novo grupo</string>
+    <string name="ledger_add_diner">Pessoa</string>
+    <string name="ledger_scan_split">Escanear e dividir</string>
+    <string name="ledger_add_expense">Adicionar gasto</string>
+    <string name="ledger_sync_banner_foss_title">Livro local offline</string>
+    <string name="ledger_sync_banner_play_title">Armazenamento local ativo</string>
+    <string name="ledger_sync_banner_foss_desc">Exporte backups portáteis em JSON ou CSV quando quiser nas Configurações.</string>
+    <string name="ledger_sync_banner_play_desc">Backup e sincronização na nuvem opcionais disponíveis em Configurações.</string>
+    <string name="ledger_sync_banner_backup">Backup</string>
+    <string name="ledger_sync_banner_sync">Sincronizar</string>
+    <string name="ledger_sync_banner_dismiss_cd">Dispensar aviso de sincronização</string>
+    <string name="ledger_personal_spend_mo">GASTO PESSOAL (MÊS)</string>
+    <string name="ledger_your_net_position">SUA POSIÇÃO LÍQUIDA</string>
+    <string name="ledger_all_spaces_mo">TODOS OS ESPAÇOS (MÊS)</string>
+    <string name="ledger_group_total">TOTAL DO GRUPO</string>
+    <string name="ledger_simplified_settlements">ACERTOS SIMPLIFICADOS (%1$d)</string>
+    <string name="ledger_csv_btn">CSV</string>
+    <string name="ledger_all_settled">Todos os saldos em %1$s estão quitados.</string>
+    <string name="ledger_transfer_arrow">%1$s → %2$s</string>
+    <string name="ledger_settle_btn">Quitar</string>
+    <string name="ledger_search_placeholder">Buscar local, título ou categoria...</string>
+    <string name="ledger_no_matches_title">Nenhum gasto correspondente</string>
+    <string name="ledger_no_matches_desc">Nada neste espaço corresponde a \"%1$s\".</string>
+    <string name="ledger_clear_search">Limpar filtro de busca</string>
+    <string name="ledger_empty_title">Sua fita de recibos offline está limpa.</string>
+    <string name="ledger_empty_desc">Registre gastos pessoais ou de grupo ilimitados sem limites diários, fotografe um recibo ou carregue a Viagem de exemplo a Tóquio para testar Tocar para reivindicar e simplificação de dívidas.</string>
+    <string name="ledger_first_expense">+ Primeiro gasto</string>
+    <string name="ledger_scan_receipt">Escanear recibo</string>
+    <string name="ledger_load_sample_trip">Carregar livro de exemplo Viagem a Tóquio</string>
+    <string name="ledger_paid_by">Pago por %1$s</string>
+    <string name="ledger_items_count">%1$d itens</string>
+    <string name="ledger_tax_tag">IMP.</string>
+    <string name="ledger_tape_header_format">%1$s • %2$s</string>
+    <string name="ledger_tape_header_right">DIVISÃO %1$s</string>
+    <string name="ledger_png_card">Cartão PNG</string>
+    <string name="ledger_md_btn">MD</string>
+    <string name="ledger_delete_cd">Excluir %1$s</string>
+    <string name="ledger_create_group_title">Criar livro de grupo</string>
+    <string name="ledger_group_name_label">Nome do grupo / viagem</string>
+    <string name="ledger_base_currency_label">Moeda base (ex.: USD, EUR, JPY)</string>
+    <string name="ledger_diners_label">Pessoas (separadas por vírgula)</string>
+    <string name="ledger_default_diners">Você, Alex, Maya</string>
+    <string name="ledger_err_group_name">Digite um nome para o grupo ou viagem.</string>
+    <string name="ledger_err_currency">Use uma moeda ISO de 3 letras compatível (ex.: USD, EUR, JPY).</string>
+    <string name="ledger_add_diner_title">Adicionar pessoa em %1$s</string>
+    <string name="ledger_diner_name_label">Nome da pessoa</string>
+
+    <!-- Add Expense Sheet -->
+    <string name="add_expense_title">Registrar gasto</string>
+    <string name="add_expense_err_load_file">Não foi possível carregar o arquivo do recibo (verifique o limite de 25 MB).</string>
+    <string name="add_expense_merchant_label">Título ou estabelecimento</string>
+    <string name="add_expense_merchant_placeholder">ex.: Trader Joe\'s, Jantar no Ramen House</string>
+    <string name="add_expense_subtotal_label">Subtotal (%1$s)</string>
+    <string name="add_expense_apply_defaults">Aplicar padrões (%1$d%% imp. · %2$d%% gorj.)</string>
+    <string name="add_expense_total_exact">Total (Exato)</string>
+    <string name="add_expense_tax_label">Imposto</string>
+    <string name="add_expense_service_label">Serviço</string>
+    <string name="add_expense_tip_label">Gorjeta</string>
+    <string name="add_expense_category_label">Categoria</string>
+    <string name="add_expense_scope_group">Grupo: %1$s</string>
+    <string name="add_expense_scope_personal">Somente pessoal</string>
+    <string name="add_expense_tax_deductible">Marcar como dedutível / reembolsável</string>
+    <string name="add_expense_paid_by">Pago por</string>
+    <string name="add_expense_split_method">Método de divisão (Taxa e gorjeta proporcionais)</string>
+    <string name="add_expense_weight_label">Peso</string>
+    <string name="add_expense_percent_symbol" formatted="false">%</string>
+    <string name="add_expense_receipt_attached">Recibo anexado</string>
+    <string name="add_expense_attach_receipt">Anexar recibo / PDF (Grátis)</string>
+    <string name="add_expense_save_btn">Salvar gasto</string>
+    <string name="add_expense_currency_tap">Moeda (tocar)</string>
+    <string name="add_expense_err_title">Digite um título ou estabelecimento para o gasto.</string>
+    <string name="add_expense_err_negative">Valores, imposto, serviço e gorjeta não podem ser negativos.</string>
+    <string name="add_expense_err_zero_total">Digite um valor maior que zero.</string>
+    <string name="add_expense_err_no_participant">Selecione pelo menos um participante.</string>
+    <string name="add_expense_err_negative_shares">As partes dos participantes não podem ser negativas.</string>
+    <string name="add_expense_err_shares_mismatch">As partes dos participantes devem corresponder ao total do gasto.</string>
+    <string name="add_expense_err_percent_sum" formatted="false">Os percentuais devem somar 100%.</string>
+    <string name="add_expense_err_positive_weights">Digite pesos positivos para pelo menos uma pessoa.</string>
+    <string name="add_expense_err_exact_sum">Os valores exatos devem somar o subtotal ou o total geral.</string>
+
+    <!-- Scan & Split Screen -->
+    <string name="split_eyebrow">Divisor por item e laboratório OCR</string>
+    <string name="split_title">Escanear e Tocar para reivindicar</string>
+    <string name="split_demo_bench_header">BANCO DE RECIBOS DE AMOSTRA (TESTES OFFLINE)</string>
+    <string name="split_run_ocr_btn">Extrair itens em 1 toque (OCR)</string>
+    <string name="split_upsell_title">Pro Vision: OCR de recibos e Tocar para reivindicar</string>
+    <string name="split_upsell_desc" formatted="false">A divisão manual por item e o rateio proporcional de imposto/gorjeta são 100% grátis. Compare planos Pro ou ative a prévia local a qualquer momento.</string>
+    <string name="split_upsell_cta">Explorar planos Pro Vision</string>
+    <string name="split_save_to">Salvar em %1$s</string>
+    <string name="split_export_png_cd">Exportar cartão do recibo em PNG</string>
+    <string name="split_share_md_cd">Compartilhar divisão em Markdown</string>
+    <string name="split_clear_draft">Limpar rascunho</string>
+    <string name="split_visual_overlay_chip">Sobreposição visual do recibo</string>
+    <string name="split_line_list_chip">Lista de itens (%1$d)</string>
+    <string name="split_remove_item_cd">Remover %1$s</string>
+    <string name="split_add_item_header">ADICIONAR ITEM (MANUAL / AJUSTAR)</string>
+    <string name="split_dish_item_label">Prato / Item</string>
+    <string name="split_add_item_cd">Adicionar item</string>
+    <string name="split_merchant_title_label">Estabelecimento / Título do recibo</string>
+    <string name="split_tip_chip">%1$d%% gorj.</string>
+    <string name="split_by_claim">Por reivindicação</string>
+    <string name="split_claiming_as_diner">REIVINDICANDO COMO</string>
+    <string name="split_proportional_header">DIVISÃO PROPORCIONAL (MAIOR RESTO)</string>
+    <string name="split_unclaimed_btn">Dividir não reivindicados</string>
+    <string name="split_unclaimed_remaining">Itens não reivindicados restantes: %1$s</string>
+    <string name="split_items_tax_tip_format">Itens %1$s + Imp./Gorj. %2$s</string>
+
+    <!-- Budgets & Vault Screen -->
+    <string name="budgets_eyebrow">Orçamentos, impostos e multimoedas</string>
+    <string name="budgets_title">Orçamentos mensais e cofre</string>
+    <string name="budgets_category_header">ORÇAMENTOS POR CATEGORIA (TOQUE NA BARRA PARA EDITAR)</string>
+    <string name="budgets_rates_header">TABELA OFFLINE DE 32 MOEDAS (TOQUE PARA AJUSTAR LOCALMENTE)</string>
+    <string name="budgets_convert_from_title">Converter da moeda</string>
+    <string name="budgets_convert_to_title">Converter para moeda</string>
+    <string name="budgets_custom_rate_region">%1$s • Taxa personalizada</string>
+    <string name="budgets_rate_per_usd">%1$s / USD</string>
+    <string name="budgets_status_over">ACIMA</string>
+    <string name="budgets_status_warn">ALERTA</string>
+    <string name="budgets_status_ok">OK</string>
+    <string name="budgets_bar_state_desc">%1$s, %2$d por cento usado</string>
+    <string name="budgets_bar_title_format">%1$s [%2$s]</string>
+    <string name="budgets_tax_folder_header">PASTA PRO DE VIAGENS E IMPOSTOS EM LOTE</string>
+    <string name="budgets_tax_receipts_count">%1$d recibos dedutíveis de impostos</string>
+    <string name="budgets_unlock_batch_pdf">Desbloquear lote e PDF</string>
+    <string name="budgets_batch_import">Importar lote</string>
+    <string name="budgets_batch_demo">Lote de exemplo</string>
+    <string name="budgets_tax_pdf">PDF fiscal</string>
+    <string name="budgets_tax_csv">CSV fiscal</string>
+    <string name="budgets_converter_header">CONVERSOR MULTIMOEDAS OFFLINE (32 MOEDAS)</string>
+    <string name="budgets_from_code">De %1$s</string>
+    <string name="budgets_to_code">Para %1$s</string>
+    <string name="budgets_swap_currencies_cd">Inverter moedas</string>
+    <string name="budgets_amount_label">Valor (%1$s)</string>
+    <string name="budgets_edit_title">Orçamento de %1$s</string>
+    <string name="budgets_monthly_limit_label">Limite mensal (%1$s)</string>
+    <string name="budgets_err_non_negative">Digite um valor válido não negativo.</string>
+    <string name="budgets_edit_rate_title">Taxa offline de %1$s</string>
+    <string name="budgets_edit_rate_desc">Unidades de %1$s por 1 USD (usado offline em viagens e orçamentos):</string>
+    <string name="budgets_rate_per_1_usd">%1$s por 1 USD</string>
+    <string name="budgets_err_positive_rate">Digite uma taxa de câmbio positiva.</string>
+    <string name="budgets_save_rate">Salvar taxa</string>
+
+    <!-- Settings & Legal -->
+    <string name="settings_eyebrow">Conta, planos e backups</string>
+    <string name="settings_title">Configurações</string>
+    <string name="settings_configure_local_profile">Configurar perfil local</string>
+    <string name="settings_sign_in_or_create">Entrar ou criar conta</string>
+    <string name="settings_google_btn">Google</string>
+    <string name="settings_last_snapshot">Última cópia: %1$s</string>
+    <string name="settings_sync_now">Sincronizar agora</string>
+    <string name="settings_log_out">Sair</string>
+    <string name="settings_delete_account_data">Excluir conta e dados na nuvem</string>
+    <string name="settings_default_currency_title">Moeda padrão do livro</string>
+    <string name="settings_local_foss_user_default">Usuário FOSS local</string>
+    <string name="settings_local_foss_profile_title">Perfil FOSS local</string>
+    <string name="settings_offline_demo_profile_title">Perfil de demonstração offline</string>
+    <string name="settings_display_name_label">Nome de exibição</string>
+    <string name="settings_email_identifier_label">E-mail / Identificador</string>
+    <string name="settings_save_profile">Salvar perfil</string>
+    <string name="settings_pro_active_title">SplitLedger Pro Vision ativo</string>
+    <string name="settings_free_active_title">Plano Grátis do SplitLedger</string>
+    <string name="settings_pro_active_desc">OCR por item, caixas Tocar para reivindicar e pacotes fiscais em PDF desbloqueados.</string>
+    <string name="settings_free_active_desc">Compare recursos Grátis vs. Pro Vision ou explore planos mensais e vitalícios.</string>
+    <string name="settings_manage_plan">Gerenciar plano</string>
+    <string name="settings_upgrade_compare">Fazer upgrade e comparar</string>
+    <string name="settings_preferences_header">PREFERÊNCIAS</string>
+    <string name="settings_haptics_title">Resposta tátil</string>
+    <string name="settings_haptics_desc">Confirmação tátil sutil ao reivindicar itens do recibo ou quitar saldos</string>
+    <string name="settings_dynamic_color_title">Paleta dinâmica Material You</string>
+    <string name="settings_dynamic_color_desc">Tonalidade opcional do papel de parede no Android 12+ sobre as cores Swiss Utility</string>
+    <string name="settings_appearance_theme">Tema de aparência</string>
+    <string name="settings_all_32_currencies">Todas as 32…</string>
+    <string name="settings_tip_tax_presets" formatted="false">Padrões de % gorjeta e % imposto</string>
+    <string name="settings_tip_chip">Gorjeta %1$d%%</string>
+    <string name="settings_tax_chip">Imposto %1$d%%</string>
+    <string name="settings_data_privacy_header">DADOS E PRIVACIDADE</string>
+    <string name="settings_export_json">Exportar JSON</string>
+    <string name="settings_export_all_csv">Exportar todos os gastos (.csv)</string>
+    <string name="settings_clear_cache">Limpar cache temporário de exportação</string>
+    <string name="settings_privacy_policy">Política de Privacidade</string>
+    <string name="settings_terms_of_service">Termos de Serviço</string>
+    <string name="settings_edition_foss">Edição FOSS de código aberto</string>
+    <string name="settings_edition_play">Edição Google Play</string>
+    <string name="settings_about_header">SOBRE E SUPORTE</string>
+    <string name="settings_version_edition">SplitLedger %1$s · %2$s</string>
+    <string name="settings_tracked_locally">Registrado localmente: %1$d grupo(s), %2$d gasto(s)</string>
+    <string name="settings_github_releases">GitHub Releases</string>
+    <string name="settings_rate_app">Avaliar app</string>
+    <string name="settings_share_app">Compartilhar app</string>
+    <string name="settings_share_text">Divida contas e escaneie recibos offline com o SplitLedger: %1$s</string>
+    <string name="settings_share_subject">SplitLedger — Divisor de gastos e recibos offline</string>
+    <string name="settings_share_chooser">Compartilhar SplitLedger</string>
+    <string name="settings_feedback">Enviar opinião</string>
+    <string name="settings_open_source_licenses">Licenças de código aberto</string>
+    <string name="settings_dev_tools_title">Ferramentas de desenvolvedor / prévia</string>
+    <string name="settings_dev_tools_subtitle">Toque para expandir controles de nível offline e perfil de teste</string>
+    <string name="settings_collapse_cd">Recolher</string>
+    <string name="settings_expand_cd">Expandir</string>
+    <string name="settings_preview_mode_title">Modo prévia (Grátis &lt;-&gt; Pro)</string>
+    <string name="settings_preview_mode_subtitle">Alterne localmente entre o plano Grátis e os fluxos Pro Vision</string>
+    <string name="settings_configure_demo_profile">Configurar perfil demo local</string>
+    <string name="settings_err_no_browser">Nenhum navegador disponível para abrir o link.</string>
+    <string name="settings_feedback_subject">Opinião sobre o SplitLedger (%1$s)</string>
+    <string name="settings_err_no_email">Nenhum app de e-mail encontrado — envie seu relato no GitHub Issues.</string>
+
+    <!-- Legal & Account Dialogs -->
+    <string name="privacy_heading_storage">Armazenamento local primeiro</string>
+    <string name="privacy_body_storage">Seus grupos de gastos, saldos, histórico de acertos e recibos escaneados ficam armazenados localmente no banco de dados do dispositivo. O SplitLedger funciona sem criar conta.</string>
+    <string name="privacy_heading_camera">Câmera, galeria e recibos compartilhados</string>
+    <string name="privacy_body_camera">Imagens de recibos e PDFs que você escaneia ou compartilha no SplitLedger são processados localmente no aparelho para extrair itens e totais. Cópias temporárias compartilhadas podem ser limpas a qualquer momento.</string>
+    <string name="privacy_heading_cloud">Backup na nuvem opcional e exclusão de conta</string>
+    <string name="privacy_body_cloud_foss">Esta edição FOSS de código aberto contém zero SDKs de publicidade, zero analíticas e zero rastreamento de rede. Use exportações JSON e CSV para manter backups portáteis sob seu controle.</string>
+    <string name="privacy_body_cloud_play">Se você optar por entrar com Google ou E-mail/Senha, o SplitLedger armazena uma cópia JSON isolada no seu espaço dedicado do Firebase e banco de dados para sua conta. Você pode sair ou excluir permanentemente sua conta e backup na nuvem a qualquer momento em Configurações.</string>
+    <string name="terms_heading_utility">Utilitário de gastos pessoais e compartilhados</string>
+    <string name="terms_body_utility">O SplitLedger ajuda grupos a registrar contas, dividir recibos com precisão até a menor unidade e simplificar acertos. Sempre confira os totais escaneados antes de quitar pagamentos.</string>
+    <string name="terms_heading_rates">Taxas de câmbio e estimativas fiscais</string>
+    <string name="terms_body_rates">As taxas de câmbio offline são estimativas incluídas que você pode personalizar manualmente por viagem. Pacotes PDF e CSV exportados são registros auxiliares e não constituem aconselhamento fiscal formal.</string>
+    <string name="terms_heading_subs">Assinaturas e código aberto</string>
+    <string name="terms_body_subs">Assinaturas Pro opcionais no Google Play renovam automaticamente, salvo cancelamento em Assinaturas do Play pelo menos 24 horas antes da renovação. Licenciado sob Apache 2.0.</string>
+    <string name="licenses_intro">O SplitLedger foi construído com bibliotecas de código aberto:</string>
+    <string name="licenses_list">• Kotlin, Coroutines &amp; Serialization (Apache 2.0)\n• AndroidX Compose, Material 3, Room, DataStore &amp; CameraX (Apache 2.0)\n• Google Play services &amp; Firebase Android SDK (apenas edição Play)</string>
+    <string name="currency_search_label">Buscar entre 32 moedas</string>
+    <string name="currency_active_badge">ATIVA</string>
+    <string name="logout_dialog_title">Sair do SplitLedger Sync?</string>
+    <string name="logout_dialog_body">Sua sessão de %1$s será encerrada. Todos os grupos, gastos, acertos e arquivos de recibos continuam salvos offline no seu aparelho.</string>
+    <string name="clear_cache_dialog_title">Limpar cache temporário?</string>
+    <string name="clear_cache_dialog_body">Isso remove arquivos temporários exportados em JSON/CSV/PDF e cópias de importação compartilhadas. Grupos salvos, gastos e imagens de recibos permanecem intactos.</string>
+    <string name="clear_cache_confirm">Limpar cache</string>
+    <string name="delete_step1_title">Excluir conta e backup na nuvem?</string>
+    <string name="delete_step1_body">Excluir sua conta remove permanentemente seu login do Firebase e seu backup na nuvem. Os dados locais neste aparelho continuam disponíveis para uso offline.</string>
+    <string name="delete_step2_title">Excluir conta permanentemente</string>
+    <string name="delete_step2_body">Esta ação não pode ser desfeita. Confirme para excluir seu backup na nuvem e remover sua conta do SplitLedger agora.</string>
+    <string name="delete_forever_btn">Excluir para sempre</string>
+    <string name="delete_keep_account_btn">Manter conta</string>
+    <string name="delete_deleting_title">Excluindo conta</string>
+    <string name="delete_deleting_body">Removendo cópia de backup na nuvem e credenciais da conta...</string>
+    <string name="reauth_title">Verifique sua identidade para excluir</string>
+    <string name="reauth_body">Por segurança, confirme sua identidade para %1$s antes de excluir sua conta.</string>
+    <string name="reauth_password_label">Senha atual</string>
+    <string name="password_hide_cd">Ocultar senha</string>
+    <string name="password_show_cd">Mostrar senha</string>
+    <string name="reauth_verify_delete">Verificar e excluir</string>
+    <string name="reauth_verify_google">Verificar com Google</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_title_local">Perfil local</string>
+    <string name="auth_title_cloud">Conta e sincronização na nuvem</string>
+    <string name="auth_hero_title_foss" formatted="false">100% no dispositivo e reproduzível</string>
+    <string name="auth_hero_title_play">Backup privado na nuvem opcional</string>
+    <string name="auth_hero_desc_foss">Esta edição FOSS do F-Droid nunca se conecta a servidores externos. Exporte backups portáteis em JSON ou CSV quando quiser.</string>
+    <string name="auth_hero_desc_play">Todos os escaneamentos de recibos e livros funcionam offline para sempre. Entre apenas se quiser backup criptografado na nuvem entre aparelhos.</string>
+    <string name="auth_return_settings">Voltar às Configurações</string>
+    <string name="auth_continue_offline_no_acct">Continuar offline (sem conta)</string>
+    <string name="auth_or_use_email">OU USE E-MAIL</string>
+    <string name="auth_full_name_label">Nome completo</string>
+    <string name="auth_email_label">Endereço de e-mail</string>
+    <string name="auth_password_label">Senha</string>
+    <string name="auth_forgot_password">Esqueceu a senha?</string>
+    <string name="auth_create_account">Criar conta</string>
+    <string name="auth_sign_in_email">Entrar com e-mail</string>
+    <string name="auth_sign_in">Entrar</string>
+    <string name="auth_reset_password_title">Redefinir senha</string>
+    <string name="auth_reset_password_desc">Digite seu endereço de e-mail e enviaremos um link para redefinir a senha.</string>
+    <string name="auth_send_reset_link">Enviar link</string>
+    <string name="auth_err_valid_email">Digite um endereço de e-mail válido.</string>
+    <string name="auth_err_full_name">Digite seu nome completo (pelo menos 2 caracteres).</string>
+    <string name="auth_err_password_min">A senha deve ter pelo menos %1$d caracteres.</string>
+    <string name="auth_offline_identity_header">IDENTIDADE DO PERFIL OFFLINE</string>
+    <string name="auth_offline_identity_desc">Personalize o rótulo de exibição local anexado aos arquivos JSON exportados do livro.</string>
+    <string name="auth_active_profile_format">Perfil ativo: %1$s (%2$s)</string>
+    <string name="auth_clear_local_profile">Limpar perfil local</string>
+    <string name="auth_local_identifier_label">Identificador local</string>
+    <string name="auth_save_local_profile">Salvar perfil local</string>
+    <string name="auth_continue_offline">Continuar offline</string>
+    <string name="auth_continue_google">Continuar com Google</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_screen_title">SplitLedger Pro</string>
+    <string name="sub_hero_desc" formatted="false">OCR automático de itens do recibo, sobreposição Tocar para reivindicar e pacotes fiscais em PDF em lote — processados 100% offline no seu aparelho.</string>
+    <string name="sub_current_pro">Plano atual: SplitLedger Pro Vision</string>
+    <string name="sub_current_free">Plano atual: SplitLedger Grátis</string>
+    <string name="sub_desc_pro_live">Todas as ferramentas Pro Vision e de viagens em lote desbloqueadas.</string>
+    <string name="sub_desc_pro_preview">Prévia do Pro Vision ativa localmente em OCR, Tocar para reivindicar e pacotes PDF.</string>
+    <string name="sub_desc_free_live">Livro offline principal e divisão manual incluídos grátis para sempre.</string>
+    <string name="sub_desc_free_preview">Explore os recursos principais grátis ou ative a prévia do Pro Vision abaixo quando quiser.</string>
+    <string name="sub_choose_plan">ESCOLHA UM PLANO</string>
+    <string name="sub_matrix_header">COMPARAÇÃO GRÁTIS VS PRO</string>
+    <string name="sub_col_free">Grátis</string>
+    <string name="sub_col_pro">Pro</string>
+    <string name="sub_feat_1">Grupos ilimitados e simplificação de dívidas</string>
+    <string name="sub_feat_2">Divisões manuais de recibos e exportação JSON/CSV</string>
+    <string name="sub_feat_3">Conversor offline para 32 moedas do mundo</string>
+    <string name="sub_feat_4">OCR de linhas do recibo por item no aparelho</string>
+    <string name="sub_feat_5">Caixas Tocar para reivindicar no recibo</string>
+    <string name="sub_feat_6">Scanner de recibos de viagem em lote e pacote PDF</string>
+    <string name="sub_included_cd">Incluído</string>
+    <string name="sub_not_included_cd">Não incluído</string>
+    <string name="sub_cta_upgrade">Fazer upgrade · %1$s (%2$s)</string>
+    <string name="sub_cta_return_free">Voltar ao plano Grátis</string>
+    <string name="sub_cta_activate_preview">Ativar prévia Pro Vision</string>
+    <string name="sub_restore_purchases">Restaurar compras</string>
+    <string name="sub_legal_foss">Compilação FOSS de código aberto — recursos principais gratuitos, sem rastreamento nem SDKs proprietários.</string>
+    <string name="sub_legal_play">Assinaturas da Play Store renovam automaticamente, salvo cancelamento pelo menos 24 horas antes do fim do período atual.</string>
+
+    <!-- Glance Widget -->
+    <string name="widget_ready_offline">Pronto offline</string>
+    <string name="widget_owed_to_you">Devem a você</string>
+    <string name="widget_you_owe">Você deve</string>
+    <string name="widget_all_settled">Tudo quitado</string>
+    <string name="widget_month_transfers">Mês: %1$s  •  %2$d transferência(s)</string>
+    <string name="widget_scan_receipt">Escanear recibo</string>
+    <string name="widget_add_expense">+ Gasto</string>
+</resources>

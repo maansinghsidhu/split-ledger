@@ -1,0 +1,32 @@
+Photographiez un reçu, touchez les plats à réclamer et réglez les notes de groupe en secondes — 100 % hors ligne.
+SplitLedger est le scanner de reçus et répartiteur de dépenses rapide, privé et sans publicité conçu comme une alternative open source et hors ligne à Splitwise.
+Pour partager un dîner entre amis ou suivre des frais de voyage, profitez d'un partage par article fiable hors ligne, sans pub et sans compte obligatoire.
+
+FONCTIONS GRATUITES (ILLIMITÉES — ZÉRO PLAFOND QUOTIDIEN)
+• Dépenses de groupe et personnelles illimitées hors ligne : Enregistrez voyages, colocations, dîners et dépenses perso sans limites quotidiennes, sans paywall et sans pub.
+• Simplification intelligente des dettes : Réduit automatiquement les soldes multi-personnes au nombre minimal de virements exacts avec confirmation en 1 geste.
+• Tous les modes de partage inclus : Répartissez à parts égales, par montants exacts, par pourcentages ou par parts fractionnaires.
+• Calcul proportionnel exact des taxes, service et pourboire : Répartit taxes, frais de service et pourboires proportionnellement avec l'arrondi du plus fort reste (Hamilton) au centime près pour toujours retrouver le total exact.
+• Photos de reçus et banc d'essai : Joignez des photos manuellement ou testez aussitôt avec 4 reçus de démonstration réalistes intégrés.
+• Barres de budget mensuel par catégorie : Suivez Restaurants, Courses, Transport, Voyage, Maison et Déductibles avec seuils d'alerte à 80 % et 100 %.
+• Exports et sauvegardes instantanés : Générez des cartes PNG nettes, tableaux Markdown, feuilles CSV et sauvegardes JSON locales complètes.
+
+FONCTIONS PRO VISION (100 % SUR L'APPAREIL — APERÇU ACCESSIBLE À TOUT MOMENT)
+• OCR de reçus par article en 1 geste sur l'appareil : Extrait commerce, date, devise, articles, quantités, prix, taxes, service et pourboire automatiquement sur les 4 reçus démo et sur de vraies photos dans l'édition Google Play (ML Kit Text Recognition v2) ; l'édition FOSS utilise une segmentation locale des lignes 100 % open source sans module propriétaire.
+• Calque visuel interactif « Toucher pour réclamer » : Choisissez un convive et touchez directement les cadres des plats surlignés sur la photo du reçu avec mise à jour en direct des taxes et pourboires.
+• Normalisation des commerçants et classement fiscal local : Nettoie les libellés de caisse complexes et signale les reçus potentiellement déductibles.
+• Scanner par lot pour voyages et impôts : Traitez plusieurs reçus de voyage ou professionnels d'un seul coup et consolidez dans votre devise de base.
+• Table de change hors ligne de 32 devises : Taux hors ligne intégrés pour 32 grandes devises avec ajustements locaux modifiables.
+• Dossier imprimable voyages et impôts en PDF/CSV : Exportez des rapports PDF multipages et lots CSV pour vos notes de frais ou votre comptabilité.
+• Bascule instantanée Gratuit <-> Aperçu Pro : Testez chaque outil Pro Vision localement depuis Paramètres (facturation désactivée ; zéro piège).
+
+SUPER-POUVOIRS NATIFS ANDROID
+• Cible de partage Android : Partagez toute photo de reçu, capture d'écran ou PDF directement dans le répartiteur SplitLedger.
+• Widget redimensionnable Jetpack Glance : Affichez votre solde net du groupe actif, les virements restants et le rythme mensuel avec raccourcis Scanner un reçu et + Dépense.
+• Raccourcis d'application : Appui long sur l'icône pour ouvrir directement Scanner reçu, Ajouter dépense ou Régler.
+
+CONFIDENTIALITÉ ET GARANTIE OPEN SOURCE
+• Zéro pub, zéro SDK de suivi, zéro analytique, zéro inscription obligatoire.
+• Édition FOSS : Zéro permission INTERNET dans le manifeste Android — 100 % hors ligne par construction.
+• Variante Play : Connexion Google (Credential Manager) et synchro Firebase facultatives dans Paramètres — jamais requises.
+• Open source sous licence Apache 2.0.

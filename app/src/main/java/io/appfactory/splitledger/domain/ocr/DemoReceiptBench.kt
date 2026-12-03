@@ -1,5 +1,7 @@
 package io.appfactory.splitledger.domain.ocr
 
+import androidx.annotation.StringRes
+import io.appfactory.splitledger.R
 import io.appfactory.splitledger.domain.model.OcrRecognitionResult
 import io.appfactory.splitledger.domain.model.OcrTextLine
 
@@ -12,6 +14,27 @@ enum class DemoReceiptId(
     TRADER_JOES("Trader Joe's #104", "Shared Groceries • 7 Items", "USD"),
     ZURICH_CAFE("Cafe Odeon Zurich", "Travel Lunch • CHF + 7.7% MwSt", "CHF"),
     OFFICE_HARDWARE("Staples Business #412", "Tax-Deductible Supplies", "USD"),
+    ;
+
+    @get:StringRes
+    val titleRes: Int
+        get() =
+            when (this) {
+                BISTRO_RAMEN -> R.string.demo_bistro_ramen_title
+                TRADER_JOES -> R.string.demo_trader_joes_title
+                ZURICH_CAFE -> R.string.demo_zurich_cafe_title
+                OFFICE_HARDWARE -> R.string.demo_office_hardware_title
+            }
+
+    @get:StringRes
+    val subtitleRes: Int
+        get() =
+            when (this) {
+                BISTRO_RAMEN -> R.string.demo_bistro_ramen_subtitle
+                TRADER_JOES -> R.string.demo_trader_joes_subtitle
+                ZURICH_CAFE -> R.string.demo_zurich_cafe_subtitle
+                OFFICE_HARDWARE -> R.string.demo_office_hardware_subtitle
+            }
 }
 
 data class DemoReceiptTemplate(

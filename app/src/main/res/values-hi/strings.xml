@@ -1,0 +1,447 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">स्प्लिटलेजर</string>
+    <string name="widget_description">1-टैप रसीद स्कैन शॉर्टकट के साथ ट्रिप और मासिक बकाया सारांश</string>
+    <string name="shortcut_scan_short">रसीद स्कैन</string>
+    <string name="shortcut_scan_long">रसीद स्कैन करें और बांटें</string>
+    <string name="shortcut_add_short">खर्च जोड़ें</string>
+    <string name="shortcut_add_long">नया खर्च दर्ज करें</string>
+    <string name="shortcut_settle_short">हिसाब चुकाएं</string>
+    <string name="shortcut_settle_long">बकाया देखें और हिसाब करें</string>
+
+    <!-- Navigation Destinations -->
+    <string name="nav_ledger">बहीखाता</string>
+    <string name="nav_scan">स्कैन</string>
+    <string name="nav_budgets">बजट</string>
+    <string name="nav_settings">सेटिंग्स</string>
+
+    <!-- Common Actions & Labels -->
+    <string name="action_cancel">रद्द करें</string>
+    <string name="action_close">बंद करें</string>
+    <string name="action_back">वापस</string>
+    <string name="action_done">हो गया</string>
+    <string name="action_save">सहेजें</string>
+    <string name="action_create">बनाएं</string>
+    <string name="action_add">जोड़ें</string>
+    <string name="action_remove">हटाएं</string>
+    <string name="action_reset">रीसेट करें</string>
+    <string name="action_continue">जारी रखें</string>
+    <string name="action_undo">पूर्ववत करें</string>
+    <string name="action_restore">पुनर्स्थापित करें</string>
+    <string name="tier_pro_vision">PRO VISION</string>
+    <string name="tier_free">मुफ़्त प्लान</string>
+    <string name="label_member_fallback">सदस्य</string>
+    <string name="label_self_fallback">स्वयं</string>
+    <string name="label_personal">व्यक्तिगत</string>
+    <string name="label_group_fallback">समूह</string>
+    <string name="label_ledger_fallback">बहीखाता</string>
+    <string name="error_shared_receipt_too_large">साझा की गई रसीद बहुत बड़ी है (अधिकतम 25 MB) या पढ़ी नहीं जा सकती।</string>
+
+    <!-- Domain: Split Modes -->
+    <string name="split_mode_equal">बराबर</string>
+    <string name="split_mode_unequal">सटीक राशि</string>
+    <string name="split_mode_percentage">प्रतिशत</string>
+    <string name="split_mode_shares">हिस्से</string>
+    <string name="split_mode_itemized">आइटम-वार</string>
+
+    <!-- Domain: Expense Categories -->
+    <string name="category_dining">भोजन और कॉफ़ी</string>
+    <string name="category_groceries">किराना</string>
+    <string name="category_transit">यातायात और ईंधन</string>
+    <string name="category_travel_lodging">यात्रा और ठहराव</string>
+    <string name="category_utilities">बिल और घर</string>
+    <string name="category_entertainment">मनोरंजन</string>
+    <string name="category_health">स्वास्थ्य और दवा</string>
+    <string name="category_shopping">खरीदारी</string>
+    <string name="category_business_tax">व्यापार और टैक्स</string>
+    <string name="category_other">अन्य</string>
+
+    <!-- Domain: Demo Receipts -->
+    <string name="demo_bistro_ramen_title">Bistro Ramen &amp; Izakaya</string>
+    <string name="demo_bistro_ramen_subtitle" formatted="false">4 लोगों का डिनर • टैक्स + 18% टिप</string>
+    <string name="demo_trader_joes_title">Trader Joe\'s #104</string>
+    <string name="demo_trader_joes_subtitle">साझा किराना • 7 आइटम</string>
+    <string name="demo_zurich_cafe_title">Cafe Odeon Zurich</string>
+    <string name="demo_zurich_cafe_subtitle" formatted="false">यात्रा लंच • CHF + 7.7% MwSt</string>
+    <string name="demo_office_hardware_title">Staples Business #412</string>
+    <string name="demo_office_hardware_subtitle">टैक्स-कटौती योग्य सामग्री</string>
+
+    <!-- Billing Plans -->
+    <string name="plan_monthly_title">मासिक</string>
+    <string name="plan_monthly_price">$3.99 / माह</string>
+    <string name="plan_monthly_note">लचीली मासिक सदस्यता</string>
+    <string name="plan_yearly_title">वार्षिक</string>
+    <string name="plan_yearly_price">$26.99 / वर्ष</string>
+    <string name="plan_yearly_note">सालाना बिल पर $2.25/माह</string>
+    <string name="plan_yearly_badge" formatted="false">44% बचाएं</string>
+    <string name="plan_lifetime_title">आजीवन</string>
+    <string name="plan_lifetime_price">$59.99 एक बार</string>
+    <string name="plan_lifetime_note">एकमुश्त खरीद, कोई नवीनीकरण नहीं</string>
+    <string name="plan_lifetime_badge">एक बार</string>
+
+    <!-- Language Picker -->
+    <string name="language_system_default">सिस्टम डिफ़ॉल्ट</string>
+    <string name="settings_language_title">भाषा</string>
+    <string name="settings_language_change">बदलें</string>
+    <string name="settings_language_dialog_title">भाषा चुनें</string>
+
+    <!-- Theme Modes -->
+    <string name="theme_system">सिस्टम</string>
+    <string name="theme_light">लाइट</string>
+    <string name="theme_dark">डार्क</string>
+
+    <!-- Shared Receipt & Pro Sheet Components -->
+    <string name="pro_sheet_title">SplitLedger Pro Vision</string>
+    <string name="pro_sheet_desc_billing">ऑन-डिवाइस आइटम-वार रसीद OCR, टैप-टू-क्लेम ओवरले और बैच टैक्स बंडल अनलॉक करें।</string>
+    <string name="pro_sheet_desc_preview">लोकल Pro पूर्वावलोकन के साथ आइटम-वार रसीद OCR, टैप-टू-क्लेम बाउंडिंग बॉक्स और बैच PDF टैक्स बंडल आज़माएं।</string>
+    <string name="pro_feature_1">1-टैप आइटम-वार रसीद लाइन OCR और टैक्स/टिप पार्सिंग</string>
+    <string name="pro_feature_2">इंटरैक्टिव टैप-टू-क्लेम विज़ुअल रसीद बाउंडिंग बॉक्स</string>
+    <string name="pro_feature_3">ऑन-डिवाइस मर्चेंट नाम सुधार और टैक्स वर्गीकरण</string>
+    <string name="pro_feature_4">बैच मल्टी-रसीद यात्रा स्कैनर + PDF/CSV टैक्स बंडल</string>
+    <string name="pro_action_keep_pro">Pro जारी रखें</string>
+    <string name="pro_action_keep_free">मुफ़्त जारी रखें</string>
+    <string name="pro_action_switch_free">मुफ़्त पर स्विच करें</string>
+    <string name="pro_action_preview_now">अभी Pro पूर्वावलोकन देखें</string>
+
+    <!-- Camera Capture Pane -->
+    <string name="camera_align_hint">रसीद को फ़्रेम के अंदर रखें</string>
+    <string name="camera_capturing">कैप्चर हो रहा है...</string>
+    <string name="camera_snap_receipt">रसीद खींचें</string>
+    <string name="camera_pick_receipt_cd">रसीद फ़ोटो चुनें</string>
+    <string name="camera_unavailable_msg">इस डिवाइस पर लाइव कैमरा उपलब्ध नहीं है। फ़ोटो/PDF आयात करें या डेमो रसीद बेंच से जांचें।</string>
+    <string name="camera_permission_msg">लाइव रसीद खींचने के लिए कैमरा अनुमति दें, या ऑफ़लाइन कोई मौजूदा फ़ोटो/PDF चुनें।</string>
+    <string name="camera_enable">कैमरा चालू करें</string>
+    <string name="camera_demo_bench">डेमो रसीद बेंच</string>
+    <string name="camera_gallery_pdf">गैलरी / PDF</string>
+
+    <!-- Tap-to-Claim Receipt Overlay -->
+    <string name="overlay_title">टैप-टू-क्लेम रसीद ओवरले</string>
+    <string name="overlay_subtitle">नीचे किसी व्यक्ति को चुनें, फिर सीधे रसीद पर हाइलाइट किए गए डिश बॉक्स पर टैप करें।</string>
+    <string name="overlay_receipt_cd">इंटरैक्टिव क्लेम बॉक्स के साथ स्कैन की गई रसीद</string>
+    <string name="overlay_active_diner_cd">सक्रिय व्यक्ति %1$s</string>
+    <string name="overlay_claim_item_cd">रसीद आइटम क्लेम करें %1$d %2$s %3$s</string>
+    <string name="overlay_unclaimed">बिना दावा</string>
+    <string name="overlay_claimed">दावा किया गया</string>
+    <string name="overlay_claimed_by">%1$s द्वारा क्लेम किया गया</string>
+    <string name="overlay_tap_badge">टैप</string>
+    <string name="overlay_claimed_by_active">सक्रिय व्यक्ति द्वारा क्लेम किया गया</string>
+    <string name="overlay_unclaimed_tap">बिना दावा — असाइन करने के लिए टैप करें</string>
+
+    <!-- Ledger Screen -->
+    <string name="ledger_eyebrow">SplitLedger // ऑफ़लाइन स्विस बहीखाता</string>
+    <string name="ledger_personal_title">व्यक्तिगत बहीखाता</string>
+    <string name="ledger_group_chip_format">%1$s (%2$s)</string>
+    <string name="ledger_personal_only">केवल व्यक्तिगत</string>
+    <string name="ledger_new_group">नया समूह</string>
+    <string name="ledger_add_diner">सदस्य</string>
+    <string name="ledger_scan_split">स्कैन और बांटें</string>
+    <string name="ledger_add_expense">खर्च जोड़ें</string>
+    <string name="ledger_sync_banner_foss_title">लोकल-फ़र्स्ट ऑफ़लाइन बहीखाता</string>
+    <string name="ledger_sync_banner_play_title">लोकल-फ़र्स्ट स्टोरेज सक्रिय</string>
+    <string name="ledger_sync_banner_foss_desc">सेटिंग्स में कभी भी पोर्टेबल JSON या CSV बैकअप निर्यात करें।</string>
+    <string name="ledger_sync_banner_play_desc">सेटिंग्स में वैकल्पिक क्लाउड बैकअप और सिंक उपलब्ध है।</string>
+    <string name="ledger_sync_banner_backup">बैकअप</string>
+    <string name="ledger_sync_banner_sync">सिंक</string>
+    <string name="ledger_sync_banner_dismiss_cd">सिंक बैनर बंद करें</string>
+    <string name="ledger_personal_spend_mo">व्यक्तिगत खर्च (माह)</string>
+    <string name="ledger_your_net_position">आपकी शुद्ध स्थिति</string>
+    <string name="ledger_all_spaces_mo">सभी खाते (माह)</string>
+    <string name="ledger_group_total">समूह कुल</string>
+    <string name="ledger_simplified_settlements">सरलीकृत निपटान (%1$d)</string>
+    <string name="ledger_csv_btn">CSV</string>
+    <string name="ledger_all_settled">%1$s में सभी बकाया चुकता हैं।</string>
+    <string name="ledger_transfer_arrow">%1$s → %2$s</string>
+    <string name="ledger_settle_btn">निपटाएं</string>
+    <string name="ledger_search_placeholder">मर्चेंट, शीर्षक या श्रेणी खोजें...</string>
+    <string name="ledger_no_matches_title">कोई मेल खाता खर्च नहीं</string>
+    <string name="ledger_no_matches_desc">इस स्थान में \"%1$s\" से कुछ भी मेल नहीं खाता।</string>
+    <string name="ledger_clear_search">खोज फ़िल्टर साफ़ करें</string>
+    <string name="ledger_empty_title">आपकी ऑफ़लाइन रसीद पट्टी साफ़ है।</string>
+    <string name="ledger_empty_desc">बिना किसी दैनिक सीमा के असीमित व्यक्तिगत या समूह खर्च दर्ज करें, रसीद स्कैन करें, या टैप-टू-क्लेम व कर्ज़ सरलीकरण देखने के लिए टोक्यो सैंपल ट्रिप लोड करें।</string>
+    <string name="ledger_first_expense">+ पहला खर्च</string>
+    <string name="ledger_scan_receipt">रसीद स्कैन करें</string>
+    <string name="ledger_load_sample_trip">सैंपल टोक्यो ट्रिप बहीखाता लोड करें</string>
+    <string name="ledger_paid_by">%1$s ने भुगतान किया</string>
+    <string name="ledger_items_count">%1$d आइटम</string>
+    <string name="ledger_tax_tag">टैक्स</string>
+    <string name="ledger_tape_header_format">%1$s • %2$s</string>
+    <string name="ledger_tape_header_right">%1$s विभाजन</string>
+    <string name="ledger_png_card">PNG कार्ड</string>
+    <string name="ledger_md_btn">MD</string>
+    <string name="ledger_delete_cd">%1$s हटाएं</string>
+    <string name="ledger_create_group_title">समूह बहीखाता बनाएं</string>
+    <string name="ledger_group_name_label">समूह / यात्रा का नाम</string>
+    <string name="ledger_base_currency_label">आधार मुद्रा (जैसे USD, EUR, INR)</string>
+    <string name="ledger_diners_label">सदस्य (अल्पविराम से अलग)</string>
+    <string name="ledger_default_diners">आप, आरव, मीरा</string>
+    <string name="ledger_err_group_name">समूह या यात्रा का नाम दर्ज करें।</string>
+    <string name="ledger_err_currency">समर्थित 3-अक्षर की ISO मुद्रा दर्ज करें (जैसे USD, EUR, INR)।</string>
+    <string name="ledger_add_diner_title">%1$s में सदस्य जोड़ें</string>
+    <string name="ledger_diner_name_label">सदस्य का नाम</string>
+
+    <!-- Add Expense Sheet -->
+    <string name="add_expense_title">खर्च दर्ज करें</string>
+    <string name="add_expense_err_load_file">रसीद फ़ाइल लोड नहीं हो सकी (25 MB सीमा जांचें)।</string>
+    <string name="add_expense_merchant_label">शीर्षक या मर्चेंट</string>
+    <string name="add_expense_merchant_placeholder">जैसे Trader Joe\'s, रामेन हाउस में डिनर</string>
+    <string name="add_expense_subtotal_label">उप-योग (%1$s)</string>
+    <string name="add_expense_apply_defaults">डिफ़ॉल्ट लागू करें (%1$d%% टैक्स · %2$d%% टिप)</string>
+    <string name="add_expense_total_exact">कुल (सटीक)</string>
+    <string name="add_expense_tax_label">टैक्स</string>
+    <string name="add_expense_service_label">सेवा शुल्क</string>
+    <string name="add_expense_tip_label">टिप</string>
+    <string name="add_expense_category_label">श्रेणी</string>
+    <string name="add_expense_scope_group">समूह: %1$s</string>
+    <string name="add_expense_scope_personal">केवल व्यक्तिगत</string>
+    <string name="add_expense_tax_deductible">टैक्स-कटौती योग्य / प्रतिपूर्ति योग्य चिह्नित करें</string>
+    <string name="add_expense_paid_by">भुगतानकर्ता</string>
+    <string name="add_expense_split_method">विभाजन विधि (आनुपातिक टैक्स व टिप)</string>
+    <string name="add_expense_weight_label">भाग</string>
+    <string name="add_expense_percent_symbol" formatted="false">%</string>
+    <string name="add_expense_receipt_attached">रसीद संलग्न है</string>
+    <string name="add_expense_attach_receipt">रसीद / PDF संलग्न करें (मुफ़्त)</string>
+    <string name="add_expense_save_btn">खर्च सहेजें</string>
+    <string name="add_expense_currency_tap">मुद्रा (टैप करें)</string>
+    <string name="add_expense_err_title">खर्च का शीर्षक या मर्चेंट दर्ज करें।</string>
+    <string name="add_expense_err_negative">राशि, टैक्स, सेवा शुल्क और टिप ऋणात्मक नहीं हो सकते।</string>
+    <string name="add_expense_err_zero_total">शून्य से अधिक राशि दर्ज करें।</string>
+    <string name="add_expense_err_no_participant">कम से कम एक प्रतिभागी चुनें।</string>
+    <string name="add_expense_err_negative_shares">प्रतिभागी हिस्से ऋणात्मक नहीं हो सकते।</string>
+    <string name="add_expense_err_shares_mismatch">प्रतिभागी हिस्से कुल खर्च के बराबर होने चाहिए।</string>
+    <string name="add_expense_err_percent_sum" formatted="false">प्रतिशत का योग 100% होना चाहिए।</string>
+    <string name="add_expense_err_positive_weights">कम से कम एक व्यक्ति के लिए धनात्मक भाग दर्ज करें।</string>
+    <string name="add_expense_err_exact_sum">सटीक विभाजन राशि उप-योग या कुल योग के बराबर होनी चाहिए।</string>
+
+    <!-- Scan & Split Screen -->
+    <string name="split_eyebrow">आइटम-वार स्प्लिटर और OCR लैब</string>
+    <string name="split_title">स्कैन और टैप-टू-क्लेम</string>
+    <string name="split_demo_bench_header">डेमो रसीद बेंच (ऑफ़लाइन परीक्षण नमूने)</string>
+    <string name="split_run_ocr_btn">1-टैप लाइन आइटम निकालें (OCR)</string>
+    <string name="split_upsell_title">Pro Vision: 1-टैप रसीद OCR और टैप-टू-क्लेम</string>
+    <string name="split_upsell_desc" formatted="false">मैनुअल आइटम-वार और आनुपातिक टैक्स/टिप विभाजन 100% मुफ़्त है। Pro प्लान की तुलना करें या कभी भी लोकल Pro पूर्वावलोकन चालू करें।</string>
+    <string name="split_upsell_cta">Pro Vision प्लान देखें</string>
+    <string name="split_save_to">%1$s में सहेजें</string>
+    <string name="split_export_png_cd">PNG रसीद कार्ड निर्यात करें</string>
+    <string name="split_share_md_cd">Markdown विभाजन साझा करें</string>
+    <string name="split_clear_draft">स्कैन ड्राफ़्ट साफ़ करें</string>
+    <string name="split_visual_overlay_chip">विज़ुअल रसीद ओवरले</string>
+    <string name="split_line_list_chip">लाइन सूची (%1$d)</string>
+    <string name="split_remove_item_cd">%1$s हटाएं</string>
+    <string name="split_add_item_header">लाइन आइटम जोड़ें (मैनुअल / समायोजन)</string>
+    <string name="split_dish_item_label">डिश / आइटम</string>
+    <string name="split_add_item_cd">लाइन आइटम जोड़ें</string>
+    <string name="split_merchant_title_label">मर्चेंट / रसीद शीर्षक</string>
+    <string name="split_tip_chip">%1$d%% टिप</string>
+    <string name="split_by_claim">दावे के अनुसार</string>
+    <string name="split_claiming_as_diner">व्यक्ति के रूप में क्लेम</string>
+    <string name="split_proportional_header">आनुपातिक विभाजन (लार्जेस्ट रिमेंडर)</string>
+    <string name="split_unclaimed_btn">बिना दावे वाले बांटें</string>
+    <string name="split_unclaimed_remaining">शेष बिना दावे वाले आइटम: %1$s</string>
+    <string name="split_items_tax_tip_format">आइटम %1$s + टैक्स/टिप %2$s</string>
+
+    <!-- Budgets & Vault Screen -->
+    <string name="budgets_eyebrow">बजट, टैक्स और बहु-मुद्रा</string>
+    <string name="budgets_title">मासिक बजट और वॉल्ट</string>
+    <string name="budgets_category_header">मासिक श्रेणी बजट (सीमा बदलने को किसी बार पर टैप करें)</string>
+    <string name="budgets_rates_header">ऑफ़लाइन 32-मुद्रा विनिमय तालिका (स्थानीय बदलाव के लिए टैप करें)</string>
+    <string name="budgets_convert_from_title">इस मुद्रा से बदलें</string>
+    <string name="budgets_convert_to_title">इस मुद्रा में बदलें</string>
+    <string name="budgets_custom_rate_region">%1$s • कस्टम दर</string>
+    <string name="budgets_rate_per_usd">%1$s / USD</string>
+    <string name="budgets_status_over">अधिक</string>
+    <string name="budgets_status_warn">चेतावनी</string>
+    <string name="budgets_status_ok">ठीक</string>
+    <string name="budgets_bar_state_desc">%1$s, %2$d प्रतिशत उपयोग हुआ</string>
+    <string name="budgets_bar_title_format">%1$s [%2$s]</string>
+    <string name="budgets_tax_folder_header">PRO बैच यात्रा और टैक्स फ़ोल्डर</string>
+    <string name="budgets_tax_receipts_count">%1$d टैक्स-कटौती योग्य रसीदें</string>
+    <string name="budgets_unlock_batch_pdf">बैच और PDF अनलॉक करें</string>
+    <string name="budgets_batch_import">बैच आयात</string>
+    <string name="budgets_batch_demo">बैच डेमो</string>
+    <string name="budgets_tax_pdf">टैक्स PDF</string>
+    <string name="budgets_tax_csv">टैक्स CSV</string>
+    <string name="budgets_converter_header">ऑफ़लाइन बहु-मुद्रा कनवर्टर (32 मुद्राएं)</string>
+    <string name="budgets_from_code">%1$s से</string>
+    <string name="budgets_to_code">%1$s में</string>
+    <string name="budgets_swap_currencies_cd">मुद्राएं बदलें</string>
+    <string name="budgets_amount_label">राशि (%1$s)</string>
+    <string name="budgets_edit_title">%1$s बजट</string>
+    <string name="budgets_monthly_limit_label">मासिक सीमा (%1$s)</string>
+    <string name="budgets_err_non_negative">मान्य गैर-ऋणात्मक राशि दर्ज करें।</string>
+    <string name="budgets_edit_rate_title">%1$s ऑफ़लाइन विनिमय दर</string>
+    <string name="budgets_edit_rate_desc">प्रति 1 USD %1$s की इकाइयां (यात्रा और बजट के लिए ऑफ़लाइन उपयोग):</string>
+    <string name="budgets_rate_per_1_usd">%1$s प्रति 1 USD</string>
+    <string name="budgets_err_positive_rate">धनात्मक विनिमय दर दर्ज करें।</string>
+    <string name="budgets_save_rate">दर सहेजें</string>
+
+    <!-- Settings & Legal -->
+    <string name="settings_eyebrow">खाता, प्लान और बैकअप</string>
+    <string name="settings_title">सेटिंग्स</string>
+    <string name="settings_configure_local_profile">लोकल प्रोफ़ाइल कॉन्फ़िगर करें</string>
+    <string name="settings_sign_in_or_create">साइन इन करें या खाता बनाएं</string>
+    <string name="settings_google_btn">Google</string>
+    <string name="settings_last_snapshot">अंतिम स्नैपशॉट: %1$s</string>
+    <string name="settings_sync_now">अभी सिंक करें</string>
+    <string name="settings_log_out">लॉग आउट</string>
+    <string name="settings_delete_account_data">खाता और क्लाउड डेटा हटाएं</string>
+    <string name="settings_default_currency_title">डिफ़ॉल्ट बहीखाता मुद्रा</string>
+    <string name="settings_local_foss_user_default">लोकल FOSS उपयोगकर्ता</string>
+    <string name="settings_local_foss_profile_title">लोकल FOSS प्रोफ़ाइल</string>
+    <string name="settings_offline_demo_profile_title">ऑफ़लाइन डेमो प्रोफ़ाइल</string>
+    <string name="settings_display_name_label">प्रदर्शित नाम</string>
+    <string name="settings_email_identifier_label">ईमेल / पहचानकर्ता</string>
+    <string name="settings_save_profile">प्रोफ़ाइल सहेजें</string>
+    <string name="settings_pro_active_title">SplitLedger Pro Vision सक्रिय</string>
+    <string name="settings_free_active_title">SplitLedger मुफ़्त प्लान</string>
+    <string name="settings_pro_active_desc">आइटम-वार OCR, टैप-टू-क्लेम बॉक्स और PDF टैक्स पैकेट अनलॉक हैं।</string>
+    <string name="settings_free_active_desc">मुफ़्त बनाम Pro Vision सुविधाओं की तुलना करें या मासिक व आजीवन प्लान देखें।</string>
+    <string name="settings_manage_plan">प्लान प्रबंधित करें</string>
+    <string name="settings_upgrade_compare">अपग्रेड और तुलना करें</string>
+    <string name="settings_preferences_header">प्राथमिकताएं</string>
+    <string name="settings_haptics_title">हैप्टिक फ़ीडबैक</string>
+    <string name="settings_haptics_desc">रसीद लाइन क्लेम करने या हिसाब चुकता करने पर हल्का स्पर्श फ़ीडबैक</string>
+    <string name="settings_dynamic_color_title">Material You डायनामिक पैलेट</string>
+    <string name="settings_dynamic_color_desc">Swiss Utility रंगों के ऊपर Android 12+ वॉलपेपर रंग का वैकल्पिक उपयोग</string>
+    <string name="settings_appearance_theme">दिखावट थीम</string>
+    <string name="settings_all_32_currencies">सभी 32…</string>
+    <string name="settings_tip_tax_presets" formatted="false">डिफ़ॉल्ट टिप % &amp; टैक्स % प्रीसेट</string>
+    <string name="settings_tip_chip">टिप %1$d%%</string>
+    <string name="settings_tax_chip">टैक्स %1$d%%</string>
+    <string name="settings_data_privacy_header">डेटा और गोपनीयता</string>
+    <string name="settings_export_json">JSON निर्यात करें</string>
+    <string name="settings_export_all_csv">सभी खर्च निर्यात करें (.csv)</string>
+    <string name="settings_clear_cache">अस्थायी निर्यात कैश साफ़ करें</string>
+    <string name="settings_privacy_policy">गोपनीयता नीति</string>
+    <string name="settings_terms_of_service">सेवा की शर्तें</string>
+    <string name="settings_edition_foss">ओपन-सोर्स FOSS संस्करण</string>
+    <string name="settings_edition_play">Google Play संस्करण</string>
+    <string name="settings_about_header">जानकारी और सहायता</string>
+    <string name="settings_version_edition">SplitLedger %1$s · %2$s</string>
+    <string name="settings_tracked_locally">स्थानीय रूप से सहेजा गया: %1$d समूह, %2$d खर्च</string>
+    <string name="settings_github_releases">GitHub रिलीज़</string>
+    <string name="settings_rate_app">ऐप को रेट करें</string>
+    <string name="settings_share_app">ऐप साझा करें</string>
+    <string name="settings_share_text">SplitLedger के साथ ऑफ़लाइन बिल बांटें और रसीदें स्कैन करें: %1$s</string>
+    <string name="settings_share_subject">SplitLedger — ऑफ़लाइन खर्च और रसीद स्प्लिटर</string>
+    <string name="settings_share_chooser">SplitLedger साझा करें</string>
+    <string name="settings_feedback">फ़ीडबैक</string>
+    <string name="settings_open_source_licenses">ओपन-सोर्स लाइसेंस</string>
+    <string name="settings_dev_tools_title">डेवलपर / पूर्वावलोकन टूल्स</string>
+    <string name="settings_dev_tools_subtitle">ऑफ़लाइन टियर और डेमो प्रोफ़ाइल नियंत्रण खोलने के लिए टैप करें</string>
+    <string name="settings_collapse_cd">संकुचित करें</string>
+    <string name="settings_expand_cd">विस्तारित करें</string>
+    <string name="settings_preview_mode_title">पूर्वावलोकन मोड (Free &lt;-&gt; Pro)</string>
+    <string name="settings_preview_mode_subtitle">मुफ़्त टियर और Pro Vision कार्यप्रवाह के बीच स्थानीय रूप से स्विच करें</string>
+    <string name="settings_configure_demo_profile">लोकल डेमो प्रोफ़ाइल कॉन्फ़िगर करें</string>
+    <string name="settings_err_no_browser">लिंक खोलने के लिए कोई ब्राउज़र उपलब्ध नहीं है।</string>
+    <string name="settings_feedback_subject">SplitLedger फ़ीडबैक (%1$s)</string>
+    <string name="settings_err_no_email">कोई ईमेल ऐप नहीं मिला — GitHub Issues पर फ़ीडबैक साझा करें।</string>
+
+    <!-- Legal & Account Dialogs -->
+    <string name="privacy_heading_storage">लोकल-फ़र्स्ट बहीखाता स्टोरेज</string>
+    <string name="privacy_body_storage">आपके खर्च समूह, बकाया, निपटान इतिहास और रसीद स्कैन स्थानीय रूप से आपके डिवाइस डेटाबेस में सहेजे जाते हैं। SplitLedger बिना खाता बनाए काम करता है।</string>
+    <string name="privacy_heading_camera">कैमरा, गैलरी और साझा की गई रसीदें</string>
+    <string name="privacy_body_camera">लाइन आइटम और कुल राशि निकालने के लिए SplitLedger में स्कैन या साझा की गई रसीद छवियां और PDF स्थानीय रूप से डिवाइस पर संसाधित होते हैं। अस्थायी साझा प्रतियां कभी भी साफ़ की जा सकती हैं।</string>
+    <string name="privacy_heading_cloud">वैकल्पिक क्लाउड बैकअप और खाता हटाना</string>
+    <string name="privacy_body_cloud_foss">इस ओपन-सोर्स FOSS संस्करण में शून्य विज्ञापन SDK, एनालिटिक्स या नेटवर्क ट्रैकिंग है। अपने नियंत्रण में पोर्टेबल बैकअप रखने के लिए JSON और CSV निर्यात का उपयोग करें।</string>
+    <string name="privacy_body_cloud_play">यदि आप वैकल्पिक रूप से Google या ईमेल/पासवर्ड से साइन इन करते हैं, तो SplitLedger आपके खाते के लिए आपके समर्पित Firebase टेनेंट और डेटाबेस में एक अलग JSON बैकअप स्नैपशॉट सहेजता है। आप सेटिंग्स में कभी भी लॉग आउट कर सकते हैं या अपना क्लाउड खाता और बैकअप स्थायी रूप से हटा सकते हैं।</string>
+    <string name="terms_heading_utility">व्यक्तिगत और साझा खर्च उपयोगिता</string>
+    <string name="terms_body_utility">SplitLedger समूहों को बिल दर्ज करने, सबसे छोटी इकाई तक सटीक रूप से रसीद बांटने और हिसाब आसान बनाने में मदद करता है। भुगतान करने से पहले हमेशा स्कैन किए गए कुल की जांच करें।</string>
+    <string name="terms_heading_rates">विनिमय दरें और टैक्स अनुमान</string>
+    <string name="terms_body_rates">ऑफ़लाइन विनिमय दरें बंडल किए गए अनुमान हैं जिन्हें आप प्रति यात्रा मैनुअल रूप से बदल सकते हैं। निर्यात किए गए PDF और CSV पैकेट सहायक रिकॉर्ड हैं, औपचारिक टैक्स सलाह नहीं।</string>
+    <string name="terms_heading_subs">सदस्यता और ओपन-सोर्स कोड</string>
+    <string name="terms_body_subs">Google Play पर वैकल्पिक Pro सदस्यताएं नवीनीकरण से कम से कम 24 घंटे पहले Play सदस्यता से रद्द न करने पर स्वतः नवीनीकृत होती हैं। Apache 2.0 के अंतर्गत लाइसेंस प्राप्त।</string>
+    <string name="licenses_intro">SplitLedger ओपन-सोर्स लाइब्रेरीज़ से बना है:</string>
+    <string name="licenses_list">• Kotlin, Coroutines व Serialization (Apache 2.0)\n• AndroidX Compose, Material 3, Room, DataStore व CameraX (Apache 2.0)\n• Google Play सेवाएं व Firebase Android SDK (केवल Play संस्करण)</string>
+    <string name="currency_search_label">32 मुद्राएं खोजें</string>
+    <string name="currency_active_badge">सक्रिय</string>
+    <string name="logout_dialog_title">SplitLedger सिंक से लॉग आउट करें?</string>
+    <string name="logout_dialog_body">आप %1$s से साइन आउट हो जाएंगे। सभी समूह, खर्च, निपटान और रसीद फ़ाइलें आपके डिवाइस पर ऑफ़लाइन सुरक्षित रहेंगी।</string>
+    <string name="clear_cache_dialog_title">अस्थायी कैश साफ़ करें?</string>
+    <string name="clear_cache_dialog_body">यह अस्थायी निर्यातित JSON/CSV/PDF शेयर फ़ाइलें और साझा-आयात प्रतियां हटाता है। सहेजे गए समूह, खर्च और रसीद छवियां सुरक्षित रहती हैं।</string>
+    <string name="clear_cache_confirm">कैश साफ़ करें</string>
+    <string name="delete_step1_title">खाता और क्लाउड बैकअप हटाएं?</string>
+    <string name="delete_step1_body">खाता हटाने से आपका Firebase साइन-इन और क्लाउड स्नैपशॉट बैकअप स्थायी रूप से हट जाता है। इस डिवाइस पर स्थानीय बहीखाता डेटा ऑफ़लाइन उपयोग के लिए उपलब्ध रहता है।</string>
+    <string name="delete_step2_title">खाता स्थायी रूप से हटाएं</string>
+    <string name="delete_step2_body">यह क्रिया पूर्ववत नहीं की जा सकती। अभी अपना क्लाउड बैकअप हटाने और SplitLedger खाता मिटाने की पुष्टि करें।</string>
+    <string name="delete_forever_btn">हमेशा के लिए हटाएं</string>
+    <string name="delete_keep_account_btn">खाता रखें</string>
+    <string name="delete_deleting_title">खाता हटाया जा रहा है</string>
+    <string name="delete_deleting_body">क्लाउड बैकअप स्नैपशॉट और खाता क्रेडेंशियल हटाए जा रहे हैं...</string>
+    <string name="reauth_title">हटाने के लिए पहचान सत्यापित करें</string>
+    <string name="reauth_body">सुरक्षा के लिए, खाता हटाने से पहले %1$s के लिए अपनी पहचान सत्यापित करें।</string>
+    <string name="reauth_password_label">वर्तमान पासवर्ड</string>
+    <string name="password_hide_cd">पासवर्ड छिपाएं</string>
+    <string name="password_show_cd">पासवर्ड दिखाएं</string>
+    <string name="reauth_verify_delete">सत्यापित करें और हटाएं</string>
+    <string name="reauth_verify_google">Google से सत्यापित करें</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_title_local">लोकल प्रोफ़ाइल</string>
+    <string name="auth_title_cloud">खाता और क्लाउड सिंक</string>
+    <string name="auth_hero_title_foss" formatted="false">100% ऑन-डिवाइस और पुनरुत्पादनीय</string>
+    <string name="auth_hero_title_play">वैकल्पिक निजी क्लाउड बैकअप</string>
+    <string name="auth_hero_desc_foss">यह F-Droid FOSS संस्करण कभी भी बाहरी सर्वर से नहीं जुड़ता। कभी भी पोर्टेबल JSON या CSV बैकअप निर्यात करें।</string>
+    <string name="auth_hero_desc_play">सभी मुख्य रसीद स्कैन और बहीखाते हमेशा ऑफ़लाइन काम करते हैं। केवल तभी साइन इन करें जब आप उपकरणों के बीच एन्क्रिप्टेड क्लाउड बैकअप चाहते हों।</string>
+    <string name="auth_return_settings">सेटिंग्स पर लौटें</string>
+    <string name="auth_continue_offline_no_acct">ऑफ़लाइन जारी रखें (खाता आवश्यक नहीं)</string>
+    <string name="auth_or_use_email">या ईमेल का उपयोग करें</string>
+    <string name="auth_full_name_label">पूरा नाम</string>
+    <string name="auth_email_label">ईमेल पता</string>
+    <string name="auth_password_label">पासवर्ड</string>
+    <string name="auth_forgot_password">पासवर्ड भूल गए?</string>
+    <string name="auth_create_account">खाता बनाएं</string>
+    <string name="auth_sign_in_email">ईमेल से साइन इन करें</string>
+    <string name="auth_sign_in">साइन इन करें</string>
+    <string name="auth_reset_password_title">पासवर्ड रीसेट करें</string>
+    <string name="auth_reset_password_desc">अपना ईमेल पता दर्ज करें और हम पासवर्ड रीसेट लिंक भेजेंगे।</string>
+    <string name="auth_send_reset_link">रीसेट लिंक भेजें</string>
+    <string name="auth_err_valid_email">मान्य ईमेल पता दर्ज करें।</string>
+    <string name="auth_err_full_name">अपना पूरा नाम दर्ज करें (कम से कम 2 अक्षर)।</string>
+    <string name="auth_err_password_min">पासवर्ड कम से कम %1$d अक्षरों का होना चाहिए।</string>
+    <string name="auth_offline_identity_header">ऑफ़लाइन प्रोफ़ाइल पहचान</string>
+    <string name="auth_offline_identity_desc">निर्यातित बहीखाता JSON फ़ाइलों से जुड़ा स्थानीय प्रदर्शन लेबल अनुकूलित करें।</string>
+    <string name="auth_active_profile_format">सक्रिय प्रोफ़ाइल: %1$s (%2$s)</string>
+    <string name="auth_clear_local_profile">लोकल प्रोफ़ाइल साफ़ करें</string>
+    <string name="auth_local_identifier_label">लोकल पहचानकर्ता</string>
+    <string name="auth_save_local_profile">लोकल प्रोफ़ाइल सहेजें</string>
+    <string name="auth_continue_offline">ऑफ़लाइन जारी रखें</string>
+    <string name="auth_continue_google">Google के साथ जारी रखें</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_screen_title">SplitLedger Pro</string>
+    <string name="sub_hero_desc" formatted="false">स्वचालित रसीद लाइन OCR, टैप-टू-क्लेम ओवरले और बैच PDF टैक्स पैकेट — 100% आपके डिवाइस पर ऑफ़लाइन संसाधित।</string>
+    <string name="sub_current_pro">वर्तमान प्लान: SplitLedger Pro Vision</string>
+    <string name="sub_current_free">वर्तमान प्लान: SplitLedger मुफ़्त</string>
+    <string name="sub_desc_pro_live">सभी Pro Vision और बैच यात्रा टूल अनलॉक हैं।</string>
+    <string name="sub_desc_pro_preview">OCR, टैप-टू-क्लेम और PDF बंडल में Pro Vision पूर्वावलोकन स्थानीय रूप से सक्रिय है।</string>
+    <string name="sub_desc_free_live">मुख्य ऑफ़लाइन बहीखाता और मैनुअल विभाजन हमेशा के लिए मुफ़्त शामिल हैं।</string>
+    <string name="sub_desc_free_preview">मुख्य सुविधाएं मुफ़्त आज़माएं, या नीचे कभी भी Pro Vision पूर्वावलोकन सक्रिय करें।</string>
+    <string name="sub_choose_plan">प्लान चुनें</string>
+    <string name="sub_matrix_header">मुफ़्त बनाम PRO तुलना</string>
+    <string name="sub_col_free">मुफ़्त</string>
+    <string name="sub_col_pro">Pro</string>
+    <string name="sub_feat_1">असीमित समूह और कर्ज़ सरलीकरण</string>
+    <string name="sub_feat_2">मैनुअल रसीद विभाजन और JSON/CSV निर्यात</string>
+    <string name="sub_feat_3">32 विश्व मुद्राओं के लिए ऑफ़लाइन कनवर्टर</string>
+    <string name="sub_feat_4">ऑन-डिवाइस आइटम-वार रसीद लाइन OCR</string>
+    <string name="sub_feat_5">टैप-टू-क्लेम रसीद बाउंडिंग बॉक्स</string>
+    <string name="sub_feat_6">बैच ट्रिप रसीद स्कैनर और PDF बंडल</string>
+    <string name="sub_included_cd">शामिल</string>
+    <string name="sub_not_included_cd">शामिल नहीं</string>
+    <string name="sub_cta_upgrade">अपग्रेड · %1$s (%2$s)</string>
+    <string name="sub_cta_return_free">मुफ़्त टियर पर लौटें</string>
+    <string name="sub_cta_activate_preview">Pro Vision पूर्वावलोकन सक्रिय करें</string>
+    <string name="sub_restore_purchases">खरीदारी पुनर्स्थापित करें</string>
+    <string name="sub_legal_foss">ओपन-सोर्स FOSS बिल्ड — शून्य ट्रैकिंग या मालिकाना SDK के साथ मुख्य सुविधाएं मुफ़्त हैं।</string>
+    <string name="sub_legal_play">वर्तमान बिलिंग अवधि समाप्त होने से कम से कम 24 घंटे पहले रद्द न करने पर Play Store सदस्यताएं स्वतः नवीनीकृत होती हैं।</string>
+
+    <!-- Glance Widget -->
+    <string name="widget_ready_offline">ऑफ़लाइन तैयार</string>
+    <string name="widget_owed_to_you">आपको मिलना है</string>
+    <string name="widget_you_owe">आपको देना है</string>
+    <string name="widget_all_settled">सब चुकता</string>
+    <string name="widget_month_transfers">माह: %1$s  •  %2$d लेनदेन</string>
+    <string name="widget_scan_receipt">रसीद स्कैन करें</string>
+    <string name="widget_add_expense">+ खर्च</string>
+</resources>

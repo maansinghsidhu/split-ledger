@@ -1,0 +1,32 @@
+Beleg fotografieren, Gerichte antippen und Gruppenrechnungen in Sekunden teilen — 100 % offline.
+SplitLedger ist der schnelle, private und komplett werbefreie Offline-Belegscanner und Rechnungsteiler — entwickelt als Open-Source-Alternative zu Splitwise ohne Internetzwang.
+Ob beim gemeinsamen Abendessen oder auf Reisen: Teile Kassenbons postengenau auf, ohne Werbung, ohne Konto-Zwang und absolut zuverlässig offline.
+
+KOSTENLOSE FUNKTIONEN (UNBEGRENZT — OHNE TAGESLIMITS)
+• Unbegrenzte Gruppen- & Privatausgaben: Erfasse Reisen, WG-Kassen, Restaurantbesuche und persönliche Budgets ohne Tageslimits, Paywalls oder Werbung.
+• Intelligente Schuldenvereinfachung: Reduziert Gruppensalden automatisch auf die minimal nötigen Ausgleichszahlungen mit 1-Tipp-Bestätigung.
+• Alle Aufteilungsmodi integriert: Gleichmäßig, nach exakten Beträgen, Prozentwerten oder Anteilen aufteilen.
+• Exakte proportionale Steuer-, Service- & Trinkgeldberechnung: Verteilt Steuern, Gebühren und Trinkgeld anteilig per Largest-Remainder-Verfahren (Hamilton) centgenau bis auf die exakte Gesamtsumme.
+• Belegfotos & Test-Belegbank: Hänge eigene Belegfotos manuell an oder teste alle Abläufe sofort mit 4 realistischen Demobelegen.
+• Monatliche Kategorie-Budgets: Verfolge Ausgaben für Essen, Lebensmittel, Verkehr, Reisen, Wohnen und absetzbare Posten mit 80-%- und 100-%-Warnschwellen.
+• Sofortige Exporte & Backups: Erstelle scharfe PNG-Übersichtskarten, Markdown-Tabellen, CSV-Listen und lokale JSON-Komplettsicherungen.
+
+PRO VISION FUNKTIONEN (100 % AUF DEM GERÄT — JEDERZEIT TESTBAR)
+• 1-Tipp-Einzelposten-OCR auf dem Gerät: Erkennt Händler, Datum, Währung, Artikel, Mengen, Preise, Steuern, Servicegebühren und Trinkgeld bei den 4 Demobelegen sowie bei echten Fotos in der Play-Version (ML Kit Text Recognition v2); der FOSS-Build nutzt reine Open-Source-Zeilensegmentierung ohne proprietäre Bibliotheken.
+• Interaktives „Tippen-zum-Zuweisen“-Overlay: Wähle eine Person und tippe direkt auf erkannte Artikelrahmen im Belegfoto — Steuer und Trinkgeld aktualisieren sich sofort proportional.
+• Lokale Händler-Normalisierung & Steuer-Tagging: Bereinigt kryptische Kassentexte und markiert potenziell absetzbare Belege.
+• Stapel-Reise- & Steuerbelegscanner: Verarbeite mehrere Reise- oder Geschäftsbelege am Stück und rechne alles in deine Heimwährung um.
+• Offline-Wechselkurstabelle für 32 Währungen: Integrierte Offline-Kurse für 32 wichtige Währungen mit lokal bearbeitbaren eigenen Kursen.
+• Druckfertiges Steuer- & Reise-Paket (PDF/CSV): Exportiere mehrseitige PDF-Berichte und CSV-Pakete für Erstattung oder Buchhaltung.
+• Sofortiger Free <-> Pro Vorschau-Schalter: Teste jede Pro-Vision-Funktion lokal direkt in den Einstellungen (Abrechnung deaktiviert; keine Abo-Fallen).
+
+NATIVE ANDROID-STÄRKEN
+• Android Share-Sheet-Ziel: Teile beliebige Belegfotos, Chat-Screenshots oder PDFs direkt in den Splitter von SplitLedger.
+• Größenveränderliches Jetpack Glance Startbildschirm-Widget: Zeigt den aktiven Gruppensaldo, offene Überweisungen und Monatsbudgets mit 1-Tipp-Kurzbefehlen.
+• App-Verknüpfungen: Langes Drücken auf das App-Symbol startet direkt „Beleg scannen“, „Ausgabe“ oder „Begleichen“.
+
+DATENSCHUTZ & OPEN-SOURCE-GARANTIE
+• Keine Werbung, keine Tracking-SDKs, keine Analysen, kein Registrierungszwang.
+• FOSS-Build: Keine INTERNET-Berechtigung im Android-Manifest — technisch erzwungen 100 % offline.
+• Play-Variante: Optionales Google-Login (Credential Manager) und Firebase-Sync nur in den Einstellungen — niemals Pflicht.
+• Open Source unter der Apache-Lizenz 2.0.

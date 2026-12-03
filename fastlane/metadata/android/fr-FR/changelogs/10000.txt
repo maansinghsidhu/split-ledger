@@ -1,0 +1,6 @@
+v1.0.0 — Version initiale de SplitLedger :
+• Grand livre de groupe et perso hors ligne avec simplification des dettes
+• Partages égal, exact, pourcentage, parts et par article (arrondi de Hamilton)
+• Répartition proportionnelle taxes, service et pourboire + budgets mensuels
+• OCR de reçus sur l'appareil, calque Toucher pour réclamer et table 32 devises
+• Cible de partage (images/PDF), widget Glance, raccourcis et exports PNG/MD/CSV/PDF/JSON

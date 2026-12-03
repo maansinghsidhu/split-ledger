@@ -41,11 +41,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import io.appfactory.splitledger.R
 import io.appfactory.splitledger.domain.currency.CurrencyCatalog
 import io.appfactory.splitledger.platform.AuthProviderKind
 
@@ -66,31 +68,24 @@ fun PrivacyPolicySheet(
                 .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("Privacy Policy", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.settings_privacy_policy), style = MaterialTheme.typography.headlineSmall)
             LegalParagraph(
-                heading = "Local-First Ledger Storage",
-                body = "Your expense groups, balances, settlement history, and receipt scans are stored " +
-                    "locally in your device database. SplitLedger works without creating an account.",
+                heading = stringResource(R.string.privacy_heading_storage),
+                body = stringResource(R.string.privacy_body_storage),
             )
             LegalParagraph(
-                heading = "Camera, Gallery & Shared Receipts",
-                body = "Receipt images and PDFs you scan or share into SplitLedger are processed locally on " +
-                    "device to extract line items and totals. Temporary shared copies can be cleared anytime.",
+                heading = stringResource(R.string.privacy_heading_camera),
+                body = stringResource(R.string.privacy_body_camera),
             )
             LegalParagraph(
-                heading = "Optional Cloud Backup & Account Deletion",
+                heading = stringResource(R.string.privacy_heading_cloud),
                 body =
-                if (isFossFlavor) {
-                    "This open-source FOSS edition contains zero advertising SDKs, analytics, or network " +
-                        "tracking. Use JSON and CSV exports to keep portable backups under your own control."
-                } else {
-                    "If you optionally sign in with Google or Email/Password, SplitLedger stores an isolated " +
-                        "JSON backup snapshot in your dedicated Firebase tenant and database for your account. " +
-                        "You can log out or permanently delete your cloud account and backup anytime in Settings."
-                },
+                stringResource(
+                    if (isFossFlavor) R.string.privacy_body_cloud_foss else R.string.privacy_body_cloud_play,
+                ),
             )
             Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text("Close")
+                Text(stringResource(R.string.action_close))
             }
         }
     }
@@ -110,24 +105,21 @@ fun TermsOfServiceSheet(onDismiss: () -> Unit) {
                 .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("Terms of Service", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.settings_terms_of_service), style = MaterialTheme.typography.headlineSmall)
             LegalParagraph(
-                heading = "Personal & Shared Expense Utility",
-                body = "SplitLedger helps groups log bills, split receipts accurately to the smallest minor unit, " +
-                    "and simplify settlements. Always review scanned totals before settling payments.",
+                heading = stringResource(R.string.terms_heading_utility),
+                body = stringResource(R.string.terms_body_utility),
             )
             LegalParagraph(
-                heading = "Exchange Rates & Tax Estimates",
-                body = "Offline exchange rates are bundled estimates that you can customize manually per trip. " +
-                    "Exported PDF and CSV packets are helper records and not formal tax advice.",
+                heading = stringResource(R.string.terms_heading_rates),
+                body = stringResource(R.string.terms_body_rates),
             )
             LegalParagraph(
-                heading = "Subscriptions & Open-Source Code",
-                body = "Optional Pro subscriptions on Google Play renew automatically unless cancelled through " +
-                    "Play Subscriptions at least 24 hours before renewal. Licensed under Apache 2.0.",
+                heading = stringResource(R.string.terms_heading_subs),
+                body = stringResource(R.string.terms_body_subs),
             )
             Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text("Close")
+                Text(stringResource(R.string.action_close))
             }
         }
     }
@@ -148,24 +140,22 @@ private fun LegalParagraph(
 fun OpenSourceLicensesDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Open-Source Licenses") },
+        title = { Text(stringResource(R.string.settings_open_source_licenses)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    "SplitLedger is built with open-source libraries:",
+                    stringResource(R.string.licenses_intro),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Text(
-                    "• Kotlin, Coroutines & Serialization (Apache 2.0)\n" +
-                        "• AndroidX Compose, Material 3, Room, DataStore & CameraX (Apache 2.0)\n" +
-                        "• Google Play services & Firebase Android SDK (Play edition only)",
+                    stringResource(R.string.licenses_list),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },
         confirmButton = {
-            Button(onClick = onDismiss) { Text("Done") }
+            Button(onClick = onDismiss) { Text(stringResource(R.string.action_done)) }
         },
     )
 }
@@ -194,7 +184,7 @@ fun CurrencyPickerDialog(
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    label = { Text("Search 32 currencies") },
+                    label = { Text(stringResource(R.string.currency_search_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -234,7 +224,7 @@ fun CurrencyPickerDialog(
                                 }
                                 if (isSelected) {
                                     Text(
-                                        text = "ACTIVE",
+                                        text = stringResource(R.string.currency_active_badge),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.primary,
                                         fontWeight = FontWeight.Bold,
@@ -247,7 +237,7 @@ fun CurrencyPickerDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Close") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
         },
     )
 }
@@ -260,19 +250,18 @@ fun LogoutConfirmationDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Log out of SplitLedger Sync?") },
+        title = { Text(stringResource(R.string.logout_dialog_title)) },
         text = {
             Text(
-                text = "You will be signed out of $userEmail. All groups, expenses, settlements, and receipt " +
-                    "files stay safe on your device offline.",
+                text = stringResource(R.string.logout_dialog_body, userEmail),
                 style = MaterialTheme.typography.bodySmall,
             )
         },
         confirmButton = {
-            Button(onClick = onConfirm) { Text("Log Out") }
+            Button(onClick = onConfirm) { Text(stringResource(R.string.settings_log_out)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -284,19 +273,18 @@ fun ClearCacheConfirmDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Clear temporary cache?") },
+        title = { Text(stringResource(R.string.clear_cache_dialog_title)) },
         text = {
             Text(
-                text = "This removes temporary exported JSON/CSV/PDF share files and shared-import copies. " +
-                    "Saved groups, expenses, and stored receipt images remain intact.",
+                text = stringResource(R.string.clear_cache_dialog_body),
                 style = MaterialTheme.typography.bodySmall,
             )
         },
         confirmButton = {
-            Button(onClick = onConfirm) { Text("Clear Cache") }
+            Button(onClick = onConfirm) { Text(stringResource(R.string.clear_cache_confirm)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -311,21 +299,19 @@ fun DeleteAccountFlowDialog(
         DeleteAccountDialogState.Hidden -> Unit
         DeleteAccountDialogState.StepOneExplain ->
             DeleteStepConfirmDialog(
-                title = "Delete Account & Cloud Backup?",
-                body = "Deleting your account permanently removes your Firebase sign-in and your cloud " +
-                    "snapshot backup. Local ledger data on this device stays available for offline use.",
-                confirmLabel = "Continue",
-                dismissLabel = "Cancel",
+                title = stringResource(R.string.delete_step1_title),
+                body = stringResource(R.string.delete_step1_body),
+                confirmLabel = stringResource(R.string.action_continue),
+                dismissLabel = stringResource(R.string.action_cancel),
                 onConfirm = { onAction(DeleteAccountAction.AdvanceToConfirm) },
                 onDismiss = { onAction(DeleteAccountAction.Dismiss) },
             )
         DeleteAccountDialogState.StepTwoConfirm ->
             DeleteStepConfirmDialog(
-                title = "Permanently Delete Account",
-                body = "This action cannot be undone. Confirm to delete your cloud backup and remove " +
-                    "your SplitLedger account now.",
-                confirmLabel = "Delete Forever",
-                dismissLabel = "Keep Account",
+                title = stringResource(R.string.delete_step2_title),
+                body = stringResource(R.string.delete_step2_body),
+                confirmLabel = stringResource(R.string.delete_forever_btn),
+                dismissLabel = stringResource(R.string.delete_keep_account_btn),
                 onConfirm = { onAction(DeleteAccountAction.ConfirmDelete) },
                 onDismiss = { onAction(DeleteAccountAction.Dismiss) },
             )
@@ -338,14 +324,14 @@ fun DeleteAccountFlowDialog(
         DeleteAccountDialogState.Deleting ->
             AlertDialog(
                 onDismissRequest = {},
-                title = { Text("Deleting Account") },
+                title = { Text(stringResource(R.string.delete_deleting_title)) },
                 text = {
                     Column(
                         modifier = Modifier.fillMaxWidth().imePadding(),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Text(
-                            "Removing cloud backup snapshot and account credentials...",
+                            stringResource(R.string.delete_deleting_body),
                             style = MaterialTheme.typography.bodySmall,
                         )
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -394,12 +380,12 @@ private fun ReauthForDeletionDialog(
 
     AlertDialog(
         onDismissRequest = { if (!state.isSubmitting) onAction(DeleteAccountAction.Dismiss) },
-        title = { Text("Verify Identity to Delete") },
+        title = { Text(stringResource(R.string.reauth_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     text = state.errorMessage
-                        ?: "For security, confirm your identity for ${state.email} before deleting your account.",
+                        ?: stringResource(R.string.reauth_body, state.email),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 if (state.isSubmitting) {
@@ -409,7 +395,7 @@ private fun ReauthForDeletionDialog(
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
-                        label = { Text("Current Password") },
+                        label = { Text(stringResource(R.string.reauth_password_label)) },
                         singleLine = true,
                         visualTransformation =
                         if (visible) VisualTransformation.None else PasswordVisualTransformation(),
@@ -418,7 +404,10 @@ private fun ReauthForDeletionDialog(
                                 Icon(
                                     imageVector =
                                     if (visible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                    contentDescription = if (visible) "Hide password" else "Show password",
+                                    contentDescription =
+                                    stringResource(
+                                        if (visible) R.string.password_hide_cd else R.string.password_show_cd,
+                                    ),
                                 )
                             }
                         },
@@ -443,11 +432,13 @@ private fun ReauthForDeletionDialog(
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
             ) {
                 val label =
-                    if (state.providerKind == AuthProviderKind.EMAIL) {
-                        "Verify & Delete"
-                    } else {
-                        "Verify with Google"
-                    }
+                    stringResource(
+                        if (state.providerKind == AuthProviderKind.EMAIL) {
+                            R.string.reauth_verify_delete
+                        } else {
+                            R.string.reauth_verify_google
+                        },
+                    )
                 Text(label)
             }
         },
@@ -457,7 +448,7 @@ private fun ReauthForDeletionDialog(
                 enabled = !state.isSubmitting,
             ) {
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("Cancel")
+                Text(stringResource(R.string.action_cancel))
             }
         },
     )

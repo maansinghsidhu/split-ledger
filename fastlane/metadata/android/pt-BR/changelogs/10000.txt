@@ -1,0 +1,6 @@
+v1.0.0 — Lançamento inicial do SplitLedger:
+• Livro de gastos em grupo e pessoais offline com simplificação de dívidas
+• Divisões igual, exata, percentual, cotas e por item com arredondamento Hamilton
+• Rateio proporcional de imposto, serviço e gorjeta + barras de orçamento mensal
+• OCR de recibos no aparelho, sobreposição Tocar para reivindicar e tabela de 32 moedas
+• Alvo de Compartilhar (imagens/PDF), widget Glance, atalhos e exportação PNG/MD/CSV/PDF/JSON

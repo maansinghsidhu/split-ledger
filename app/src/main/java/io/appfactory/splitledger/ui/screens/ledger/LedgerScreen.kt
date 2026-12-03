@@ -58,10 +58,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.splitledger.R
 import io.appfactory.splitledger.domain.currency.CurrencyCatalog
 import io.appfactory.splitledger.domain.math.MoneyFormatter
 import io.appfactory.splitledger.domain.model.ExpenseRecord
@@ -122,9 +124,10 @@ fun LedgerScreen(
             onConsumedAddExpense()
         }
     }
+    val undoLabel = stringResource(R.string.action_undo)
     LaunchedEffect(state.statusMessage) {
         val msg = state.statusMessage ?: return@LaunchedEffect
-        val actionLabel = if (state.canUndoDelete) "Undo" else null
+        val actionLabel = if (state.canUndoDelete) undoLabel else null
         val result =
             snackbarHostState.showSnackbar(
                 message = msg,
@@ -177,7 +180,7 @@ private fun LedgerDialogsAndSheets(
     }
     if (triggers.showAddMember) {
         AddMemberDialog(
-            groupName = state.activeGroup?.name ?: "Group",
+            groupName = state.activeGroup?.name ?: stringResource(R.string.label_group_fallback),
             onDismiss = { triggers.showAddMember = false },
             onAdd = { memberName ->
                 viewModel.addMemberToActiveGroup(memberName)
@@ -355,8 +358,13 @@ private fun LedgerTopHeaderAndSelector(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SwissLedgerSectionHeader(
-            eyebrow = "SplitLedger // Offline Swiss Ledger",
-            title = if (state.isPersonalScope) "Personal Ledger" else state.activeGroup?.name ?: "Ledger",
+            eyebrow = stringResource(R.string.ledger_eyebrow),
+            title =
+            if (state.isPersonalScope) {
+                stringResource(R.string.ledger_personal_title)
+            } else {
+                state.activeGroup?.name ?: stringResource(R.string.label_ledger_fallback)
+            },
             trailing = { TierBadgePill(tier = state.tier) },
         )
         Row(
@@ -367,20 +375,26 @@ private fun LedgerTopHeaderAndSelector(
                 FilterChip(
                     selected = !state.isPersonalScope && state.activeGroup?.id == group.id,
                     onClick = { onSelectGroup(group.id) },
-                    label = { Text("${group.name} (${group.baseCurrency})") },
+                    label = {
+                        Text(stringResource(R.string.ledger_group_chip_format, group.name, group.baseCurrency))
+                    },
                 )
             }
-            FilterChip(selected = state.isPersonalScope, onClick = onSelectPersonal, label = { Text("Personal Only") })
+            FilterChip(
+                selected = state.isPersonalScope,
+                onClick = onSelectPersonal,
+                label = { Text(stringResource(R.string.ledger_personal_only)) },
+            )
             OutlinedButton(onClick = onNewGroup, modifier = Modifier.heightIn(min = 48.dp)) {
                 Icon(Icons.Outlined.GroupAdd, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("New Group")
+                Text(stringResource(R.string.ledger_new_group))
             }
             if (!state.isPersonalScope && state.activeGroup != null) {
                 OutlinedButton(onClick = onAddMember, modifier = Modifier.heightIn(min = 48.dp)) {
                     Icon(Icons.Outlined.PersonAdd, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Diner")
+                    Text(stringResource(R.string.ledger_add_diner))
                 }
             }
         }
@@ -388,12 +402,12 @@ private fun LedgerTopHeaderAndSelector(
             Button(onClick = onScanReceipt, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                 Icon(Icons.Outlined.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Scan & Split")
+                Text(stringResource(R.string.ledger_scan_split))
             }
             OutlinedButton(onClick = onAddExpense, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                 Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Add Expense")
+                Text(stringResource(R.string.ledger_add_expense))
             }
         }
     }
@@ -419,25 +433,41 @@ private fun OptionalSyncBanner(
             Spacer(modifier = Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = if (isFossFlavor) "Local-first offline ledger" else "Local-first storage active",
+                    text =
+                    stringResource(
+                        if (isFossFlavor) {
+                            R.string.ledger_sync_banner_foss_title
+                        } else {
+                            R.string.ledger_sync_banner_play_title
+                        },
+                    ),
                     style = MaterialTheme.typography.titleSmall,
                 )
                 Text(
                     text =
-                    if (isFossFlavor) {
-                        "Export portable JSON or CSV backups anytime in Settings."
-                    } else {
-                        "Optional cloud backup & sync available in Settings."
-                    },
+                    stringResource(
+                        if (isFossFlavor) {
+                            R.string.ledger_sync_banner_foss_desc
+                        } else {
+                            R.string.ledger_sync_banner_play_desc
+                        },
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             TextButton(onClick = onSignIn, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(if (isFossFlavor) "Backup" else "Sync")
+                Text(
+                    stringResource(
+                        if (isFossFlavor) R.string.ledger_sync_banner_backup else R.string.ledger_sync_banner_sync,
+                    ),
+                )
             }
             IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Outlined.Close, contentDescription = "Dismiss sync banner")
+                Icon(
+                    Icons.Outlined.Close,
+                    contentDescription = stringResource(R.string.ledger_sync_banner_dismiss_cd),
+                )
             }
         }
     }
@@ -468,7 +498,14 @@ private fun LedgerBalanceAndSettlementsCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = if (state.isPersonalScope) "PERSONAL SPEND (MO)" else "YOUR NET POSITION",
+                    text =
+                    stringResource(
+                        if (state.isPersonalScope) {
+                            R.string.ledger_personal_spend_mo
+                        } else {
+                            R.string.ledger_your_net_position
+                        },
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -488,7 +525,10 @@ private fun LedgerBalanceAndSettlementsCard(
             Spacer(modifier = Modifier.width(12.dp))
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    text = if (state.isPersonalScope) "ALL SPACES (MO)" else "GROUP TOTAL",
+                    text =
+                    stringResource(
+                        if (state.isPersonalScope) R.string.ledger_all_spaces_mo else R.string.ledger_group_total,
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -533,7 +573,7 @@ private fun SettlementsSection(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "SIMPLIFIED SETTLEMENTS (${transfers.size})",
+            text = stringResource(R.string.ledger_simplified_settlements, transfers.size),
             modifier = Modifier.weight(1f),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -544,20 +584,21 @@ private fun SettlementsSection(
         TextButton(onClick = onExportCsv, modifier = Modifier.heightIn(min = 48.dp)) {
             Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(4.dp))
-            Text("CSV")
+            Text(stringResource(R.string.ledger_csv_btn))
         }
     }
     if (transfers.isEmpty()) {
         Text(
-            text = "All balances in $groupName are settled.",
+            text = stringResource(R.string.ledger_all_settled, groupName),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.secondary,
         )
     } else {
+        val fallbackMember = stringResource(R.string.label_member_fallback)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             transfers.forEach { transfer ->
-                val fromName = membersById[transfer.fromMemberId]?.name ?: "Member"
-                val toName = membersById[transfer.toMemberId]?.name ?: "Member"
+                val fromName = membersById[transfer.fromMemberId]?.name ?: fallbackMember
+                val toName = membersById[transfer.toMemberId]?.name ?: fallbackMember
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceContainer,
                     shape = MaterialTheme.shapes.small,
@@ -568,7 +609,10 @@ private fun SettlementsSection(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("$fromName → $toName", style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                text = stringResource(R.string.ledger_transfer_arrow, fromName, toName),
+                                style = MaterialTheme.typography.titleSmall,
+                            )
                             TabularAmountText(
                                 text = MoneyFormatter.formatMinor(transfer.amountMinor, transfer.currencyCode),
                                 color = MaterialTheme.colorScheme.primary,
@@ -585,7 +629,7 @@ private fun SettlementsSection(
                         ) {
                             Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Settle")
+                            Text(stringResource(R.string.ledger_settle_btn))
                         }
                     }
                 }
@@ -602,7 +646,7 @@ private fun SearchFilterRow(
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
-        placeholder = { Text("Search merchant, title, or category...") },
+        placeholder = { Text(stringResource(R.string.ledger_search_placeholder)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
@@ -620,14 +664,14 @@ private fun EmptySearchResultsCard(
         shape = MaterialTheme.shapes.medium,
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("No matching expenses", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.ledger_no_matches_title), style = MaterialTheme.typography.titleLarge)
             Text(
-                text = "Nothing in this space matches \"${query.trim()}\".",
+                text = stringResource(R.string.ledger_no_matches_desc, query.trim()),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedButton(onClick = onClearSearch, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text("Clear Search Filter")
+                Text(stringResource(R.string.ledger_clear_search))
             }
         }
     }
@@ -652,27 +696,25 @@ private fun EmptyLedgerCard(
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(28.dp),
             )
-            Text("Your offline receipt tape is clean.", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.ledger_empty_title), style = MaterialTheme.typography.titleLarge)
             Text(
-                text =
-                "Log unlimited personal or group expenses with zero daily caps, snap a receipt, " +
-                    "or load the Tokyo Sample Trip to preview Tap-to-Claim & debt simplification.",
+                text = stringResource(R.string.ledger_empty_desc),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = onAddExpense, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Text("+ First Expense")
+                    Text(stringResource(R.string.ledger_first_expense))
                 }
                 OutlinedButton(onClick = onScanReceipt, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Text("Scan Receipt")
+                    Text(stringResource(R.string.ledger_scan_receipt))
                 }
             }
             TextButton(
                 onClick = onLoadSampleTrip,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
-                Text("Load Sample Tokyo Trip Ledger")
+                Text(stringResource(R.string.ledger_load_sample_trip))
             }
         }
     }
@@ -687,16 +729,26 @@ private fun ExpenseTapeItemCard(
     onDelete: () -> Unit,
 ) {
     val membersById = members.associateBy { it.id }
-    val payerName = expense.paidByMemberId?.let { membersById[it]?.name } ?: "Self"
+    val selfFallback = stringResource(R.string.label_self_fallback)
+    val payerName = expense.paidByMemberId?.let { membersById[it]?.name } ?: selfFallback
     val dateStr =
         remember(expense.occurredAtMs) {
             SimpleDateFormat("MMM dd, yyyy", Locale.US).format(Date(expense.occurredAtMs))
         }
+    val paidByText = stringResource(R.string.ledger_paid_by, payerName)
+    val itemsText = stringResource(R.string.ledger_items_count, expense.lineItems.size)
+    val taxText = stringResource(R.string.ledger_tax_tag)
     val subtitle =
         buildString {
-            append("Paid by $payerName")
-            if (expense.lineItems.isNotEmpty()) append(" • ${expense.lineItems.size} items")
-            if (expense.isTaxDeductible) append(" • TAX")
+            append(paidByText)
+            if (expense.lineItems.isNotEmpty()) {
+                append(" • ")
+                append(itemsText)
+            }
+            if (expense.isTaxDeductible) {
+                append(" • ")
+                append(taxText)
+            }
         }
 
     Surface(
@@ -706,7 +758,10 @@ private fun ExpenseTapeItemCard(
         shape = MaterialTheme.shapes.medium,
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
-            ReceiptTapeHeaderBar("${expense.category.shortCode} • $dateStr", "${expense.splitMode.badgeCode} SPLIT")
+            ReceiptTapeHeaderBar(
+                leftLabel = stringResource(R.string.ledger_tape_header_format, expense.category.shortCode, dateStr),
+                rightLabel = stringResource(R.string.ledger_tape_header_right, expense.splitMode.badgeCode),
+            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -755,18 +810,18 @@ private fun ExpenseCardActionsRow(
             OutlinedButton(onClick = onSharePng, modifier = Modifier.heightIn(min = 48.dp)) {
                 Icon(Icons.Outlined.Image, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("PNG Card")
+                Text(stringResource(R.string.ledger_png_card))
             }
             OutlinedButton(onClick = onShareMarkdown, modifier = Modifier.heightIn(min = 48.dp)) {
                 Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("MD")
+                Text(stringResource(R.string.ledger_md_btn))
             }
         }
         IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
             Icon(
                 imageVector = Icons.Outlined.DeleteOutline,
-                contentDescription = "Delete $title",
+                contentDescription = stringResource(R.string.ledger_delete_cd, title),
                 tint = MaterialTheme.colorScheme.error,
             )
         }
@@ -779,14 +834,16 @@ private fun CreateGroupDialog(
     onDismiss: () -> Unit,
     onCreate: (String, String, String) -> Unit,
 ) {
+    val context = LocalContext.current
+    val defaultDiners = stringResource(R.string.ledger_default_diners)
     var name by rememberSaveable { mutableStateOf("") }
     var currency by rememberSaveable { mutableStateOf(defaultCurrency) }
-    var membersRaw by rememberSaveable { mutableStateOf("You, Alex, Maya") }
+    var membersRaw by rememberSaveable { mutableStateOf(defaultDiners) }
     var errorMsg by rememberSaveable { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Create Group Ledger") },
+        title = { Text(stringResource(R.string.ledger_create_group_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
@@ -795,7 +852,7 @@ private fun CreateGroupDialog(
                         name = it
                         errorMsg = null
                     },
-                    label = { Text("Group / Trip Name") },
+                    label = { Text(stringResource(R.string.ledger_group_name_label)) },
                     singleLine = true,
                 )
                 OutlinedTextField(
@@ -804,13 +861,13 @@ private fun CreateGroupDialog(
                         currency = it.uppercase().take(3)
                         errorMsg = null
                     },
-                    label = { Text("Base Currency (e.g. USD, EUR, JPY)") },
+                    label = { Text(stringResource(R.string.ledger_base_currency_label)) },
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = membersRaw,
                     onValueChange = { membersRaw = it },
-                    label = { Text("Diners (comma-separated)") },
+                    label = { Text(stringResource(R.string.ledger_diners_label)) },
                 )
                 if (errorMsg != null) {
                     Text(
@@ -827,16 +884,16 @@ private fun CreateGroupDialog(
                     val code = currency.trim().ifBlank { defaultCurrency }.uppercase()
                     val isSupported = CurrencyCatalog.currencies.any { it.code == code }
                     when {
-                        name.isBlank() -> errorMsg = "Enter a group or trip name."
-                        !isSupported -> errorMsg = "Use a supported 3-letter ISO currency (e.g. USD, EUR, JPY)."
+                        name.isBlank() -> errorMsg = context.getString(R.string.ledger_err_group_name)
+                        !isSupported -> errorMsg = context.getString(R.string.ledger_err_currency)
                         else -> onCreate(name, code, membersRaw)
                     }
                 },
             ) {
-                Text("Create")
+                Text(stringResource(R.string.action_create))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -849,16 +906,20 @@ private fun AddMemberDialog(
     var memberName by rememberSaveable { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add Diner to $groupName") },
+        title = { Text(stringResource(R.string.ledger_add_diner_title, groupName)) },
         text = {
             OutlinedTextField(
                 value = memberName,
                 onValueChange = { memberName = it },
-                label = { Text("Diner Name") },
+                label = { Text(stringResource(R.string.ledger_diner_name_label)) },
                 singleLine = true,
             )
         },
-        confirmButton = { Button(onClick = { if (memberName.isNotBlank()) onAdd(memberName) }) { Text("Add") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = {
+            Button(onClick = { if (memberName.isNotBlank()) onAdd(memberName) }) {
+                Text(stringResource(R.string.action_add))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }

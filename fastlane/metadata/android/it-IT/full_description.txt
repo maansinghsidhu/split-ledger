@@ -1,0 +1,32 @@
+Fotografa qualsiasi ricevuta, tocca i piatti per assegnarli e dividi i conti di gruppo in pochi secondi — 100% offline.
+SplitLedger è lo scanner di scontrini e divisore di spese offline, veloce, privato e senza pubblicità, creato come alternativa open source a Splitwise senza bisogno di connessione.
+Che tu stia dividendo una cena tra amici o registrando spese di viaggio, gestisci ricevute voce per voce senza annunci e senza account obbligatori.
+
+FUNZIONI GRATUITE (ILLIMITATE — ZERO LIMITI GIORNALIERI)
+• Spese di gruppo e personali illimitate offline: registra viaggi, conti tra coinquilini, cene e uscite personali senza limiti giornalieri, paywall o pubblicità.
+• Semplificazione intelligente dei debiti: riduce automaticamente i saldi di gruppo al numero minimo di trasferimenti esatti con conferma a 1 tocco.
+• Tutte le modalità di divisione integrate: dividi in parti uguali, per importi esatti, per percentuali o per quote frazionarie.
+• Calcolo proporzionale esatto di tasse, servizio e mancia: ripartisce tasse, coperto e mance in modo proporzionale con arrotondamento Largest Remainder (Hamilton) al centesimo esatto.
+• Allegati foto ricevuta e banco di prova: allega foto manualmente o prova subito i flussi con 4 scontrini demo realistici inclusi.
+• Barre budget mensili per categoria: monitora Ristoranti, Spesa, Trasporti, Viaggi, Casa e Spese deducibili con soglie di avviso all'80% e 100%.
+• Esportazioni e backup istantanei: genera schede riepilogative PNG nitide, tabelle Markdown, fogli CSV e backup JSON locali completi.
+
+FUNZIONI PRO VISION (100% SUL DISPOSITIVO — PROVABILI SEMPRE)
+• OCR ricevute voce per voce in 1 tocco sul dispositivo: estrae esercente, data, valuta, articoli, quantità, prezzi, tasse, servizio e mancia sulle 4 ricevute demo e su foto reali nella versione Play (ML Kit Text Recognition v2); la versione FOSS utilizza segmentazione locale a righe 100% open source.
+• Overlay visivo interattivo "Tocca-e-Assegna": seleziona un partecipante e tocca direttamente i riquadri evidenziati sullo scontrino con aggiornamento istantaneo di tasse e mancia.
+• Normalizzazione esercenti e tag fiscali sul dispositivo: ripulisce diciture confuse da POS e segnala le spese potenzialmente deducibili.
+• Scanner batch multi-ricevuta per viaggi e tasse: accoda più ricevute di viaggio o lavoro in una sola passata e converti i totali nella tua valuta.
+• Tabella cambi offline per 32 valute: tassi integrati offline per 32 valute principali con valori personalizzabili localmente.
+• Pacchetto PDF/CSV stampabile per viaggi e fisco: esporta report PDF multipagina e CSV consolidati per rimborsi o contabilità.
+• Switch immediato Free <-> Pro Preview: prova ogni strumento Pro Vision localmente dalle Impostazioni (fatturazione disattivata; zero trappole di abbonamento).
+
+SUPERPOTERI NATIVI ANDROID
+• Destinazione Share Sheet Android: condividi foto di scontrini, screenshot o ricevute PDF direttamente nel divisore di SplitLedger.
+• Widget schermata Home ridimensionabile Jetpack Glance: mostra saldo netto del gruppo attivo, rimborsi pendenti e budget mensile con scorciatoie rapide.
+• Scorciatoie app: tieni premuta l'icona per aprire subito Scansiona ricevuta, Aggiungi spesa o Salda conti.
+
+GARANZIA DI PRIVACY E OPEN SOURCE
+• Zero pubblicità, zero SDK di tracciamento, zero analisi, zero registrazione obbligatoria.
+• Edizione FOSS: nessun permesso INTERNET nel manifest Android — offline al 100% per progettazione.
+• Edizione Play: accesso Google opzionale (Credential Manager) e sincronizzazione Firebase solo nelle Impostazioni — mai obbligatori.
+• Codice open source con licenza Apache 2.0.

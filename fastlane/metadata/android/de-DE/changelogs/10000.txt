@@ -1,0 +1,6 @@
+v1.0.0 — Erstveröffentlichung von SplitLedger:
+• Offline-Gruppen- & Privatkassenbuch mit minimalen Ausgleichszahlungen
+• Gleiche, exakte, prozentuale, anteilige & postenweise Teilung mit Largest-Remainder-Rundung
+• Proportionale Steuer-, Service- & Trinkgeldberechnung + Monatsbudgets
+• Lokale Beleg-OCR, Tippen-zum-Zuweisen-Overlay & 32-Währungen-Offline-Tabelle
+• Share-Sheet-Ziel (Bilder/PDF), Glance-Widget, App-Shortcuts & PNG/MD/CSV/PDF/JSON-Exporte

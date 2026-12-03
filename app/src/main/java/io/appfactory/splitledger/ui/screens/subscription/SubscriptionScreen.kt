@@ -2,6 +2,7 @@ package io.appfactory.splitledger.ui.screens.subscription
 
 import android.content.Intent
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -52,26 +53,28 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.splitledger.R
 import io.appfactory.splitledger.platform.AppTier
 import io.appfactory.splitledger.ui.components.TierBadgePill
 
 private data class FeatureRowSpec(
-    val feature: String,
+    @StringRes val featureRes: Int,
     val freeIncluded: Boolean,
     val proIncluded: Boolean,
 )
 
 private val FeatureComparisonRows =
     listOf(
-        FeatureRowSpec("Unlimited groups & debt simplification", freeIncluded = true, proIncluded = true),
-        FeatureRowSpec("Manual receipt splits & JSON/CSV export", freeIncluded = true, proIncluded = true),
-        FeatureRowSpec("Offline converter for 32 world currencies", freeIncluded = true, proIncluded = true),
-        FeatureRowSpec("On-device itemized receipt line OCR", freeIncluded = false, proIncluded = true),
-        FeatureRowSpec("Tap-to-Claim receipt bounding boxes", freeIncluded = false, proIncluded = true),
-        FeatureRowSpec("Batch trip receipt scanner & PDF bundle", freeIncluded = false, proIncluded = true),
+        FeatureRowSpec(R.string.sub_feat_1, freeIncluded = true, proIncluded = true),
+        FeatureRowSpec(R.string.sub_feat_2, freeIncluded = true, proIncluded = true),
+        FeatureRowSpec(R.string.sub_feat_3, freeIncluded = true, proIncluded = true),
+        FeatureRowSpec(R.string.sub_feat_4, freeIncluded = false, proIncluded = true),
+        FeatureRowSpec(R.string.sub_feat_5, freeIncluded = false, proIncluded = true),
+        FeatureRowSpec(R.string.sub_feat_6, freeIncluded = false, proIncluded = true),
     )
 
 private const val PLAY_SUBSCRIPTIONS_URL =
@@ -108,24 +111,7 @@ fun SubscriptionScreen(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = { Text("SplitLedger Pro", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = "Back",
-                        )
-                    }
-                },
-                actions = {
-                    TierBadgePill(tier = currentTier, modifier = Modifier.padding(end = 12.dp))
-                },
-                colors =
-                TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                ),
-            )
+            SubscriptionTopBar(currentTier = currentTier, onBack = onBack)
         },
     ) { innerPadding ->
         Column(
@@ -220,13 +206,12 @@ private fun SubscriptionPrismHero() {
                 )
             }
             Text(
-                text = "SplitLedger Pro Vision",
+                text = stringResource(R.string.pro_sheet_title),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = "Automated receipt line OCR, Tap-to-Claim overlays, and batch PDF tax packets — " +
-                    "100% processed offline on your device.",
+                text = stringResource(R.string.sub_hero_desc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -268,18 +253,20 @@ private fun ActivePlanStatusCard(
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = if (isPro) "Current Plan: SplitLedger Pro Vision" else "Current Plan: SplitLedger Free",
+                    text = stringResource(if (isPro) R.string.sub_current_pro else R.string.sub_current_free),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
                     text =
-                    when {
-                        isPro && isBillingLive -> "All Pro Vision & batch travel tools unlocked."
-                        isPro -> "Pro Vision preview active locally across OCR, Tap-to-Claim, and PDF bundles."
-                        isBillingLive -> "Core offline ledger & manual splitting included free forever."
-                        else -> "Explore core features free, or activate Pro Vision preview anytime below."
-                    },
+                    stringResource(
+                        when {
+                            isPro && isBillingLive -> R.string.sub_desc_pro_live
+                            isPro -> R.string.sub_desc_pro_preview
+                            isBillingLive -> R.string.sub_desc_free_live
+                            else -> R.string.sub_desc_free_preview
+                        },
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -294,7 +281,7 @@ private fun PlanSelectionList(
     onSelectPlan: (BillingPlanOption) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("CHOOSE A PLAN", style = MaterialTheme.typography.labelSmall)
+        Text(stringResource(R.string.sub_choose_plan), style = MaterialTheme.typography.labelSmall)
         BillingPlanOption.entries.forEach { plan ->
             val selected = selectedPlan == plan
             Surface(
@@ -328,14 +315,14 @@ private fun PlanSelectionList(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Text(plan.title, style = MaterialTheme.typography.titleMedium)
-                            if (plan.badge != null) {
+                            Text(stringResource(plan.titleRes), style = MaterialTheme.typography.titleMedium)
+                            plan.badgeRes?.let { badgeResId ->
                                 Surface(
                                     color = MaterialTheme.colorScheme.tertiaryContainer,
                                     shape = MaterialTheme.shapes.extraSmall,
                                 ) {
                                     Text(
-                                        text = plan.badge,
+                                        text = stringResource(badgeResId),
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
@@ -345,14 +332,14 @@ private fun PlanSelectionList(
                             }
                         }
                         Text(
-                            text = plan.periodNote,
+                            text = stringResource(plan.periodNoteRes),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = plan.priceLabel,
+                        text = stringResource(plan.priceLabelRes),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
@@ -373,12 +360,20 @@ private fun FeatureComparisonMatrix() {
         Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "FREE VS PRO COMPARISON",
+                    text = stringResource(R.string.sub_matrix_header),
                     style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier.weight(1f),
                 )
-                Text("Free", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(44.dp))
-                Text("Pro", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(36.dp))
+                Text(
+                    stringResource(R.string.sub_col_free),
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.width(44.dp),
+                )
+                Text(
+                    stringResource(R.string.sub_col_pro),
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.width(36.dp),
+                )
             }
             HorizontalDivider()
             FeatureComparisonRows.forEach { row ->
@@ -387,7 +382,7 @@ private fun FeatureComparisonMatrix() {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = row.feature,
+                        text = stringResource(row.featureRes),
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.weight(1f),
                     )
@@ -408,14 +403,14 @@ private fun ComparisonMark(included: Boolean) {
     if (included) {
         Icon(
             imageVector = Icons.Outlined.CheckCircle,
-            contentDescription = "Included",
+            contentDescription = stringResource(R.string.sub_included_cd),
             tint = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.size(18.dp),
         )
     } else {
         Icon(
             imageVector = Icons.Outlined.Remove,
-            contentDescription = "Not included",
+            contentDescription = stringResource(R.string.sub_not_included_cd),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(16.dp),
         )
@@ -447,9 +442,14 @@ private fun SubscriptionActionsSection(
         ) {
             val label =
                 when {
-                    isBillingLive -> "Upgrade · ${selectedPlan.title} (${selectedPlan.priceLabel})"
-                    isPro -> "Return to Free Tier"
-                    else -> "Activate Pro Vision Preview"
+                    isBillingLive ->
+                        stringResource(
+                            R.string.sub_cta_upgrade,
+                            stringResource(selectedPlan.titleRes),
+                            stringResource(selectedPlan.priceLabelRes),
+                        )
+                    isPro -> stringResource(R.string.sub_cta_return_free)
+                    else -> stringResource(R.string.sub_cta_activate_preview)
                 }
             Text(label, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
@@ -458,14 +458,14 @@ private fun SubscriptionActionsSection(
                 onClick = onRestorePurchases,
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp),
             ) {
-                Text("Restore Purchases", maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.sub_restore_purchases), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (!isFossFlavor) {
                 OutlinedButton(
                     onClick = onManageSubscription,
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 ) {
-                    Text("Manage Plan", maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.settings_manage_plan), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -480,19 +480,45 @@ private fun SubscriptionLegalFooter(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-            text =
-            if (isFossFlavor) {
-                "Open-source FOSS build — core features are free with zero tracking or proprietary SDKs."
-            } else {
-                "Play Store subscriptions auto-renew unless cancelled at least 24 hours before the end of " +
-                    "the current billing period."
-            },
+            text = stringResource(if (isFossFlavor) R.string.sub_legal_foss else R.string.sub_legal_play),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TextButton(onClick = onOpenPrivacyPolicy) { Text("Privacy Policy") }
-            TextButton(onClick = onOpenTerms) { Text("Terms of Service") }
+            TextButton(onClick = onOpenPrivacyPolicy) { Text(stringResource(R.string.settings_privacy_policy)) }
+            TextButton(onClick = onOpenTerms) { Text(stringResource(R.string.settings_terms_of_service)) }
         }
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SubscriptionTopBar(
+    currentTier: AppTier,
+    onBack: () -> Unit,
+) {
+    TopAppBar(
+        title = {
+            Text(
+                stringResource(R.string.sub_screen_title),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        navigationIcon = {
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                    contentDescription = stringResource(R.string.action_back),
+                )
+            }
+        },
+        actions = {
+            TierBadgePill(tier = currentTier, modifier = Modifier.padding(end = 12.dp))
+        },
+        colors =
+        TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.background,
+        ),
+    )
 }

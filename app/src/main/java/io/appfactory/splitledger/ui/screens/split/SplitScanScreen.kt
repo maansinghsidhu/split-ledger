@@ -55,10 +55,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.splitledger.R
 import io.appfactory.splitledger.domain.math.MoneyFormatter
 import io.appfactory.splitledger.domain.model.SplitMode
 import io.appfactory.splitledger.domain.ocr.DemoReceiptId
@@ -217,8 +219,8 @@ private fun ScannerCaptureSection(
     val haptics = LocalHapticFeedback.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SwissLedgerSectionHeader(
-            eyebrow = "Itemized Splitter & OCR Lab",
-            title = "Scan & Tap-to-Claim",
+            eyebrow = stringResource(R.string.split_eyebrow),
+            title = stringResource(R.string.split_title),
             trailing = { TierBadgePill(tier = state.tier) },
         )
         ReceiptCameraCaptureCard(
@@ -227,7 +229,7 @@ private fun ScannerCaptureSection(
             onOpenSampleBench = { onLoadDemo(DemoReceiptId.BISTRO_RAMEN) },
         )
         Text(
-            text = "DEMO RECEIPT BENCH (OFFLINE TEST SAMPLES)",
+            text = stringResource(R.string.split_demo_bench_header),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -242,7 +244,7 @@ private fun ScannerCaptureSection(
                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onLoadDemo(demo)
                     },
-                    label = { Text(demo.title) },
+                    label = { Text(stringResource(demo.titleRes)) },
                 )
             }
         }
@@ -257,7 +259,7 @@ private fun ScannerCaptureSection(
             ) {
                 Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("1-Tap Extract Line Items (OCR)")
+                Text(stringResource(R.string.split_run_ocr_btn))
             }
         } else if (state.tier == AppTier.FREE) {
             ProVisionUpsellCard(onOpenProSheet = onOpenProSheet)
@@ -280,11 +282,9 @@ private fun ProVisionUpsellCard(
                 Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
                 Spacer(modifier = Modifier.width(10.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Pro Vision: 1-Tap Receipt OCR & Tap-to-Claim", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.split_upsell_title), style = MaterialTheme.typography.titleSmall)
                     Text(
-                        text =
-                        "Manual itemized & proportional tax/tip splitting is 100% free. Compare Pro plans " +
-                            "or enable local Pro preview anytime.",
+                        text = stringResource(R.string.split_upsell_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -294,7 +294,7 @@ private fun ProVisionUpsellCard(
                 onClick = onOpenProSheet,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
-                Text("Explore Pro Vision Plans")
+                Text(stringResource(R.string.split_upsell_cta))
             }
         }
     }
@@ -337,7 +337,11 @@ private fun SplitBreakdownAndActionsSection(
                 Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "Save to ${state.activeGroup?.name ?: "Ledger"}",
+                    text =
+                    stringResource(
+                        R.string.split_save_to,
+                        state.activeGroup?.name ?: stringResource(R.string.label_ledger_fallback),
+                    ),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -349,13 +353,13 @@ private fun SplitBreakdownAndActionsSection(
                 },
                 modifier = Modifier.heightIn(min = 48.dp),
             ) {
-                Icon(Icons.Outlined.Image, contentDescription = "Export PNG receipt card")
+                Icon(Icons.Outlined.Image, contentDescription = stringResource(R.string.split_export_png_cd))
             }
             OutlinedButton(
                 onClick = { viewModel.exportMarkdownSummary(context.applicationContext) },
                 modifier = Modifier.heightIn(min = 48.dp),
             ) {
-                Icon(Icons.Outlined.Share, contentDescription = "Share Markdown split")
+                Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.split_share_md_cd))
             }
         }
         if (state.lineItems.isNotEmpty() || state.receiptBitmap != null || state.merchantTitle.isNotBlank()) {
@@ -363,7 +367,7 @@ private fun SplitBreakdownAndActionsSection(
                 onClick = viewModel::clearDraft,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
             ) {
-                Text("Clear Scan Draft")
+                Text(stringResource(R.string.split_clear_draft))
             }
         }
     }
@@ -383,12 +387,12 @@ private fun VisualOrListItemsSection(
             FilterChip(
                 selected = state.useVisualOverlay,
                 onClick = { viewModel.toggleVisualMode(true) },
-                label = { Text("Visual Receipt Overlay") },
+                label = { Text(stringResource(R.string.split_visual_overlay_chip)) },
             )
             FilterChip(
                 selected = !state.useVisualOverlay,
                 onClick = { viewModel.toggleVisualMode(false) },
-                label = { Text("Line List (${state.lineItems.size})") },
+                label = { Text(stringResource(R.string.split_line_list_chip, state.lineItems.size)) },
             )
         }
     }
@@ -416,7 +420,10 @@ private fun VisualOrListItemsSection(
                         modifier = Modifier.weight(1f),
                     )
                     IconButton(onClick = { viewModel.removeItem(item.id) }, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Outlined.DeleteOutline, contentDescription = "Remove ${item.name}")
+                        Icon(
+                            Icons.Outlined.DeleteOutline,
+                            contentDescription = stringResource(R.string.split_remove_item_cd, item.name),
+                        )
                     }
                 }
             }
@@ -438,7 +445,7 @@ private fun ManualAddItemCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("ADD LINE ITEM (MANUAL / ADJUST)", style = MaterialTheme.typography.labelSmall)
+            Text(stringResource(R.string.split_add_item_header), style = MaterialTheme.typography.labelSmall)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -447,7 +454,7 @@ private fun ManualAddItemCard(
                 OutlinedTextField(
                     value = newItemName,
                     onValueChange = { newItemName = it },
-                    label = { Text("Dish / Item") },
+                    label = { Text(stringResource(R.string.split_dish_item_label)) },
                     singleLine = true,
                     modifier = Modifier.weight(1.4f),
                 )
@@ -470,7 +477,7 @@ private fun ManualAddItemCard(
                     },
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) {
-                    Icon(Icons.Outlined.Add, contentDescription = "Add line item")
+                    Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.split_add_item_cd))
                 }
             }
         }
@@ -495,7 +502,7 @@ private fun ReceiptExtrasEditorCard(
                 onValueChange = {
                     viewModel.updateMetadataAndExtras(it, state.taxText, state.serviceText, state.tipText)
                 },
-                label = { Text("Merchant / Receipt Title") },
+                label = { Text(stringResource(R.string.split_merchant_title_label)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -505,7 +512,7 @@ private fun ReceiptExtrasEditorCard(
                     onValueChange = {
                         viewModel.updateMetadataAndExtras(state.merchantTitle, it, state.serviceText, state.tipText)
                     },
-                    label = { Text("Tax") },
+                    label = { Text(stringResource(R.string.add_expense_tax_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.weight(1f),
@@ -515,7 +522,7 @@ private fun ReceiptExtrasEditorCard(
                     onValueChange = {
                         viewModel.updateMetadataAndExtras(state.merchantTitle, state.taxText, it, state.tipText)
                     },
-                    label = { Text("Service") },
+                    label = { Text(stringResource(R.string.add_expense_service_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.weight(1f),
@@ -525,7 +532,7 @@ private fun ReceiptExtrasEditorCard(
                     onValueChange = {
                         viewModel.updateMetadataAndExtras(state.merchantTitle, state.taxText, state.serviceText, it)
                     },
-                    label = { Text("Tip") },
+                    label = { Text(stringResource(R.string.add_expense_tip_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.weight(1f),
@@ -553,7 +560,7 @@ private fun TipAndSplitModeChipsRow(
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     viewModel.applyTipPercent(pct)
                 },
-                label = { Text("$pct% Tip") },
+                label = { Text(stringResource(R.string.split_tip_chip, pct)) },
             )
         }
         FilterChip(
@@ -562,7 +569,7 @@ private fun TipAndSplitModeChipsRow(
                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 viewModel.setSplitMode(SplitMode.ITEMIZED)
             },
-            label = { Text("By Claim") },
+            label = { Text(stringResource(R.string.split_by_claim)) },
         )
         FilterChip(
             selected = state.splitMode == SplitMode.EQUAL,
@@ -570,7 +577,7 @@ private fun TipAndSplitModeChipsRow(
                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 viewModel.setSplitMode(SplitMode.EQUAL)
             },
-            label = { Text("Equal") },
+            label = { Text(stringResource(SplitMode.EQUAL.labelRes)) },
         )
     }
 }
@@ -584,7 +591,7 @@ private fun DinerSelectorBar(
     val haptics = LocalHapticFeedback.current
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
-            text = "CLAIMING AS DINER",
+            text = stringResource(R.string.split_claiming_as_diner),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.primary,
         )
@@ -617,7 +624,7 @@ private fun ProportionalSplitSummaryCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "PROPORTIONAL SPLIT (LARGEST REMAINDER)",
+                    text = stringResource(R.string.split_proportional_header),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -633,7 +640,7 @@ private fun ProportionalSplitSummaryCard(
                 OutlinedButton(onClick = onAssignAllUnclaimed, modifier = Modifier.heightIn(min = 48.dp)) {
                     Icon(Icons.Outlined.ReceiptLong, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Split Unclaimed")
+                    Text(stringResource(R.string.split_unclaimed_btn))
                 }
             }
         }
@@ -642,7 +649,7 @@ private fun ProportionalSplitSummaryCard(
             val warnColor = if (isSystemInDarkTheme()) SplitAmberDark else SplitAmberTextLight
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Unclaimed items remaining: $unclaimedFmt",
+                text = stringResource(R.string.split_unclaimed_remaining, unclaimedFmt),
                 style = MaterialTheme.typography.bodySmall,
                 color = warnColor,
             )
@@ -666,8 +673,11 @@ private fun ProportionalSplitSummaryCard(
                     Text(member.name, style = MaterialTheme.typography.titleSmall)
                     Text(
                         text =
-                        "Items ${MoneyFormatter.formatMinor(sub, state.currencyCode)} + " +
-                            "Tax/Tip ${MoneyFormatter.formatMinor(extras, state.currencyCode)}",
+                        stringResource(
+                            R.string.split_items_tax_tip_format,
+                            MoneyFormatter.formatMinor(sub, state.currencyCode),
+                            MoneyFormatter.formatMinor(extras, state.currencyCode),
+                        ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

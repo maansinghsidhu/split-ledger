@@ -20,7 +20,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudSync
 import androidx.compose.material.icons.outlined.DeleteForever
@@ -34,6 +37,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -50,10 +54,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.splitledger.R
+import io.appfactory.splitledger.platform.AppLocaleManager
 import io.appfactory.splitledger.platform.AuthState
 import io.appfactory.splitledger.ui.components.SwissLedgerSectionHeader
 import io.appfactory.splitledger.ui.components.TierBadgePill
@@ -80,6 +88,7 @@ fun SettingsScreen(
 
     var showPreviewLoginDialog by rememberSaveable { mutableStateOf(false) }
     var showCurrencyPicker by rememberSaveable { mutableStateOf(false) }
+    var showLanguagePicker by rememberSaveable { mutableStateOf(false) }
     var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
     var showClearCacheDialog by rememberSaveable { mutableStateOf(false) }
     var showLicensesDialog by rememberSaveable { mutableStateOf(false) }
@@ -105,6 +114,8 @@ fun SettingsScreen(
         onDismissPreviewLogin = { showPreviewLoginDialog = false },
         showCurrencyPicker = showCurrencyPicker,
         onDismissCurrencyPicker = { showCurrencyPicker = false },
+        showLanguagePicker = showLanguagePicker,
+        onDismissLanguagePicker = { showLanguagePicker = false },
         showLogoutDialog = showLogoutDialog,
         onDismissLogoutDialog = { showLogoutDialog = false },
         showClearCacheDialog = showClearCacheDialog,
@@ -134,6 +145,7 @@ fun SettingsScreen(
         },
         onOpenPreviewLogin = { showPreviewLoginDialog = true },
         onOpenCurrencyPicker = { showCurrencyPicker = true },
+        onOpenLanguagePicker = { showLanguagePicker = true },
         onOpenLogout = { showLogoutDialog = true },
         onRestoreBackup = { restoreLauncher.launch(arrayOf("application/json", "text/*")) },
         onOpenClearCache = { showClearCacheDialog = true },
@@ -156,6 +168,7 @@ private fun SettingsMainLazyList(
     onOpenTermsOfService: () -> Unit,
     onOpenPreviewLogin: () -> Unit,
     onOpenCurrencyPicker: () -> Unit,
+    onOpenLanguagePicker: () -> Unit,
     onOpenLogout: () -> Unit,
     onRestoreBackup: () -> Unit,
     onOpenClearCache: () -> Unit,
@@ -169,8 +182,8 @@ private fun SettingsMainLazyList(
     ) {
         item {
             SwissLedgerSectionHeader(
-                eyebrow = "Account, Plans & Backups",
-                title = "Settings",
+                eyebrow = stringResource(R.string.settings_eyebrow),
+                title = stringResource(R.string.settings_title),
                 trailing = { TierBadgePill(tier = state.tier) },
             )
         }
@@ -197,6 +210,9 @@ private fun SettingsMainLazyList(
                 onPrefAction = viewModel::onPreferenceAction,
                 onOpenCurrencyPicker = onOpenCurrencyPicker,
             )
+        }
+        item {
+            LanguageSectionCard(onOpenLanguagePicker = onOpenLanguagePicker)
         }
         item {
             DataAndPrivacyCard(
@@ -235,6 +251,8 @@ private fun SettingsDialogsHost(
     onDismissPreviewLogin: () -> Unit,
     showCurrencyPicker: Boolean,
     onDismissCurrencyPicker: () -> Unit,
+    showLanguagePicker: Boolean,
+    onDismissLanguagePicker: () -> Unit,
     showLogoutDialog: Boolean,
     onDismissLogoutDialog: () -> Unit,
     showClearCacheDialog: Boolean,
@@ -259,10 +277,13 @@ private fun SettingsDialogsHost(
     if (showCurrencyPicker) {
         CurrencyPickerDialog(
             selectedCode = state.settings.defaultCurrency,
-            title = "Default Ledger Currency",
+            title = stringResource(R.string.settings_default_currency_title),
             onSelect = { viewModel.onPreferenceAction(SettingsPrefAction.SetDefaultCurrency(it)) },
             onDismiss = onDismissCurrencyPicker,
         )
+    }
+    if (showLanguagePicker) {
+        LanguagePickerDialog(onDismiss = onDismissLanguagePicker)
     }
     if (showLogoutDialog) {
         val email = (state.authState as? AuthState.SignedIn)?.user?.email.orEmpty()
@@ -345,11 +366,13 @@ private fun AccountAndSyncCard(
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text =
-                                if (state.isFossFlavor) {
-                                    "Configure Local Profile"
-                                } else {
-                                    "Sign In or Create Account"
-                                },
+                                stringResource(
+                                    if (state.isFossFlavor) {
+                                        R.string.settings_configure_local_profile
+                                    } else {
+                                        R.string.settings_sign_in_or_create
+                                    },
+                                ),
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -359,7 +382,7 @@ private fun AccountAndSyncCard(
                                 onClick = onQuickGoogleSignIn,
                                 modifier = Modifier.heightIn(min = 48.dp),
                             ) {
-                                Text("Google")
+                                Text(stringResource(R.string.settings_google_btn))
                             }
                         }
                     }
@@ -399,7 +422,7 @@ private fun SignedInAccountBody(
             if (auth.lastSyncedAtMs != null) {
                 val timeStr = SimpleDateFormat("MMM dd HH:mm", Locale.US).format(Date(auth.lastSyncedAtMs))
                 Text(
-                    text = "Last snapshot: $timeStr",
+                    text = stringResource(R.string.settings_last_snapshot, timeStr),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.secondary,
                 )
@@ -410,12 +433,12 @@ private fun SignedInAccountBody(
         Button(onClick = onSyncNow, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
             Icon(Icons.Outlined.CloudSync, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Sync Now", maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.settings_sync_now), maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         OutlinedButton(onClick = onRequestLogout, modifier = Modifier.heightIn(min = 48.dp)) {
             Icon(Icons.Outlined.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(4.dp))
-            Text("Log Out")
+            Text(stringResource(R.string.settings_log_out))
         }
     }
     if (canDeleteAccount) {
@@ -426,7 +449,7 @@ private fun SignedInAccountBody(
         ) {
             Icon(Icons.Outlined.DeleteForever, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Delete Account & Cloud Data")
+            Text(stringResource(R.string.settings_delete_account_data))
         }
     }
 }
@@ -437,30 +460,96 @@ private fun CustomPreviewAccountDialog(
     onDismiss: () -> Unit,
     onConfirm: (String, String) -> Unit,
 ) {
-    var name by rememberSaveable { mutableStateOf(if (isFoss) "Local FOSS User" else "Alex Rivera") }
+    val defaultFossName = stringResource(R.string.settings_local_foss_user_default)
+    var name by rememberSaveable { mutableStateOf(if (isFoss) defaultFossName else "Alex Rivera") }
     var email by rememberSaveable { mutableStateOf(if (isFoss) "offline@device.local" else "alex.rivera@gmail.com") }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (isFoss) "Local FOSS Profile" else "Offline Demo Profile") },
+        title = {
+            Text(
+                stringResource(
+                    if (isFoss) {
+                        R.string.settings_local_foss_profile_title
+                    } else {
+                        R.string.settings_offline_demo_profile_title
+                    },
+                ),
+            )
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Display Name") },
+                    label = { Text(stringResource(R.string.settings_display_name_label)) },
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = email,
                     onValueChange = { email = it },
-                    label = { Text("Email / Identifier") },
+                    label = { Text(stringResource(R.string.settings_email_identifier_label)) },
                     singleLine = true,
                 )
             }
         },
-        confirmButton = { Button(onClick = { onConfirm(name, email) }) { Text("Save Profile") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = {
+            Button(onClick = { onConfirm(name, email) }) {
+                Text(stringResource(R.string.settings_save_profile))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        },
+    )
+}
+
+@Composable
+private fun LanguagePickerDialog(
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val currentTag = AppLocaleManager.getSelectedLocaleTag(context)
+    val options =
+        listOf(AppLocaleManager.SYSTEM_DEFAULT_TAG to stringResource(R.string.language_system_default)) +
+            AppLocaleManager.supportedLocales.map { it.languageTag to it.nativeName }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_language_dialog_title)) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                for ((tag, label) in options) {
+                    val selected = currentTag.equals(tag, ignoreCase = true)
+                    Row(
+                        modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .selectable(
+                                selected = selected,
+                                role = Role.RadioButton,
+                                onClick = {
+                                    onDismiss()
+                                    context.findActivity()?.let { activity ->
+                                        AppLocaleManager.setApplicationLocale(activity, tag)
+                                    }
+                                },
+                            ),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = selected, onClick = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(label, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
     )
 }
 

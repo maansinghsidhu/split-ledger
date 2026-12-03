@@ -1,0 +1,6 @@
+v1.0.0 — Rilis perdana SplitLedger:
+• Buku kas pengeluaran grup & pribadi offline dengan penyederhanaan utang transfer minimum
+• Pembagian sama rata, tidak merata, persentase, porsi & per item dengan pembulatan Largest Remainder
+• Alokasi pajak, biaya layanan & tip proporsional + bilah anggaran kategori bulanan
+• OCR struk di perangkat, overlay visual Ketuk-untuk-Klaim & tabel offline 32 mata uang
+• Target Share Sheet (gambar/PDF), widget Glance, Pintasan Aplikasi & ekspor PNG/MD/CSV/PDF/JSON

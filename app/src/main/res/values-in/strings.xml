@@ -1,0 +1,447 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SplitLedger</string>
+    <string name="widget_description">Ringkasan saldo perjalanan &amp; bulanan dengan pintasan Pindai Struk 1-ketuk</string>
+    <string name="shortcut_scan_short">Pindai Struk</string>
+    <string name="shortcut_scan_long">Pindai &amp; Bagi Struk</string>
+    <string name="shortcut_add_short">Tambah Pengeluaran</string>
+    <string name="shortcut_add_long">Catat Pengeluaran Baru</string>
+    <string name="shortcut_settle_short">Lunasi</string>
+    <string name="shortcut_settle_long">Lihat Saldo &amp; Selesaikan</string>
+
+    <!-- Navigation Destinations -->
+    <string name="nav_ledger">Buku Kas</string>
+    <string name="nav_scan">Pindai</string>
+    <string name="nav_budgets">Anggaran</string>
+    <string name="nav_settings">Pengaturan</string>
+
+    <!-- Common Actions & Labels -->
+    <string name="action_cancel">Batal</string>
+    <string name="action_close">Tutup</string>
+    <string name="action_back">Kembali</string>
+    <string name="action_done">Selesai</string>
+    <string name="action_save">Simpan</string>
+    <string name="action_create">Buat</string>
+    <string name="action_add">Tambah</string>
+    <string name="action_remove">Hapus</string>
+    <string name="action_reset">Atur Ulang</string>
+    <string name="action_continue">Lanjutkan</string>
+    <string name="action_undo">Urungkan</string>
+    <string name="action_restore">Pulihkan</string>
+    <string name="tier_pro_vision">PRO VISION</string>
+    <string name="tier_free">PAKET GRATIS</string>
+    <string name="label_member_fallback">Anggota</string>
+    <string name="label_self_fallback">Saya</string>
+    <string name="label_personal">Pribadi</string>
+    <string name="label_group_fallback">Grup</string>
+    <string name="label_ledger_fallback">Buku Kas</string>
+    <string name="error_shared_receipt_too_large">Struk yang dibagikan terlalu besar (maks. 25 MB) atau tidak dapat dibaca.</string>
+
+    <!-- Domain: Split Modes -->
+    <string name="split_mode_equal">Sama Rata</string>
+    <string name="split_mode_unequal">Nominal Pasti</string>
+    <string name="split_mode_percentage">Persentase</string>
+    <string name="split_mode_shares">Porsi</string>
+    <string name="split_mode_itemized">Per Item</string>
+
+    <!-- Domain: Expense Categories -->
+    <string name="category_dining">Makan &amp; Kopi</string>
+    <string name="category_groceries">Belanja Harian</string>
+    <string name="category_transit">Transportasi &amp; BBM</string>
+    <string name="category_travel_lodging">Perjalanan &amp; Akomodasi</string>
+    <string name="category_utilities">Tagihan &amp; Rumah</string>
+    <string name="category_entertainment">Hiburan</string>
+    <string name="category_health">Kesehatan &amp; Apotek</string>
+    <string name="category_shopping">Belanja</string>
+    <string name="category_business_tax">Bisnis &amp; Pajak</string>
+    <string name="category_other">Lainnya</string>
+
+    <!-- Domain: Demo Receipts -->
+    <string name="demo_bistro_ramen_title">Bistro Ramen &amp; Izakaya</string>
+    <string name="demo_bistro_ramen_subtitle" formatted="false">Makan malam ber-4 • Pajak + Tip 18%</string>
+    <string name="demo_trader_joes_title">Trader Joe\'s #104</string>
+    <string name="demo_trader_joes_subtitle">Belanja Bersama • 7 Item</string>
+    <string name="demo_zurich_cafe_title">Cafe Odeon Zurich</string>
+    <string name="demo_zurich_cafe_subtitle" formatted="false">Makan Siang Perjalanan • CHF + 7.7% MwSt</string>
+    <string name="demo_office_hardware_title">Staples Business #412</string>
+    <string name="demo_office_hardware_subtitle">Perlengkapan Pengurang Pajak</string>
+
+    <!-- Billing Plans -->
+    <string name="plan_monthly_title">Bulanan</string>
+    <string name="plan_monthly_price">$3.99 / bln</string>
+    <string name="plan_monthly_note">Akses fleksibel bulan ke bulan</string>
+    <string name="plan_yearly_title">Tahunan</string>
+    <string name="plan_yearly_price">$26.99 / thn</string>
+    <string name="plan_yearly_note">$2.25/bln ditagih tahunan</string>
+    <string name="plan_yearly_badge" formatted="false">HEMAT 44%</string>
+    <string name="plan_lifetime_title">Seumur Hidup</string>
+    <string name="plan_lifetime_price">$59.99 sekali</string>
+    <string name="plan_lifetime_note">Pembelian satu kali, tanpa perpanjangan</string>
+    <string name="plan_lifetime_badge">SEKALI BAYAR</string>
+
+    <!-- Language Picker -->
+    <string name="language_system_default">Default Sistem</string>
+    <string name="settings_language_title">Bahasa</string>
+    <string name="settings_language_change">Ubah</string>
+    <string name="settings_language_dialog_title">Pilih Bahasa</string>
+
+    <!-- Theme Modes -->
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_dark">Gelap</string>
+
+    <!-- Shared Receipt & Pro Sheet Components -->
+    <string name="pro_sheet_title">SplitLedger Pro Vision</string>
+    <string name="pro_sheet_desc_billing">Buka OCR struk per item di perangkat, overlay Ketuk-untuk-Klaim, dan bundel pajak massal.</string>
+    <string name="pro_sheet_desc_preview">Jelajahi OCR struk per item, kotak batas Ketuk-untuk-Klaim, dan bundel pajak PDF massal dengan pratinjau Pro lokal.</string>
+    <string name="pro_feature_1">OCR Baris Struk Per Item 1-Ketuk &amp; Penguraian Pajak/Tip</string>
+    <string name="pro_feature_2">Kotak Batas Struk Visual Interaktif Ketuk-untuk-Klaim</string>
+    <string name="pro_feature_3">Normalisasi Merchant &amp; Kategorisasi Pajak di Perangkat</string>
+    <string name="pro_feature_4">Pemindai Perjalanan Multi-Struk Massal + Bundel Pajak PDF/CSV</string>
+    <string name="pro_action_keep_pro">Tetap Pro</string>
+    <string name="pro_action_keep_free">Tetap Gratis</string>
+    <string name="pro_action_switch_free">Beralih ke Gratis</string>
+    <string name="pro_action_preview_now">Pratinjau Pro Sekarang</string>
+
+    <!-- Camera Capture Pane -->
+    <string name="camera_align_hint">SEJAJARKAN STRUK DI DALAM BINGKAI</string>
+    <string name="camera_capturing">Memotret...</string>
+    <string name="camera_snap_receipt">Potret Struk</string>
+    <string name="camera_pick_receipt_cd">Pilih foto struk</string>
+    <string name="camera_unavailable_msg">Kamera langsung tidak tersedia di perangkat ini. Impor foto/PDF atau uji dengan Meja Struk Demo.</string>
+    <string name="camera_permission_msg">Berikan akses kamera untuk memotret struk langsung, atau pilih foto/PDF yang ada secara offline.</string>
+    <string name="camera_enable">Aktifkan Kamera</string>
+    <string name="camera_demo_bench">Meja Struk Demo</string>
+    <string name="camera_gallery_pdf">Galeri / PDF</string>
+
+    <!-- Tap-to-Claim Receipt Overlay -->
+    <string name="overlay_title">OVERLAY STRUK KETUK-UNTUK-KLAIM</string>
+    <string name="overlay_subtitle">Pilih peserta di bawah, lalu ketuk kotak hidangan yang disorot langsung pada struk.</string>
+    <string name="overlay_receipt_cd">Struk terpindai dengan kotak klaim interaktif</string>
+    <string name="overlay_active_diner_cd">Peserta aktif %1$s</string>
+    <string name="overlay_claim_item_cd">Klaim item struk %1$d %2$s %3$s</string>
+    <string name="overlay_unclaimed">Belum diklaim</string>
+    <string name="overlay_claimed">Diklaim</string>
+    <string name="overlay_claimed_by">Diklaim oleh %1$s</string>
+    <string name="overlay_tap_badge">KETUK</string>
+    <string name="overlay_claimed_by_active">Diklaim oleh peserta aktif</string>
+    <string name="overlay_unclaimed_tap">Belum diklaim — ketuk untuk menetapkan</string>
+
+    <!-- Ledger Screen -->
+    <string name="ledger_eyebrow">SplitLedger // Buku Kas Swiss Offline</string>
+    <string name="ledger_personal_title">Buku Kas Pribadi</string>
+    <string name="ledger_group_chip_format">%1$s (%2$s)</string>
+    <string name="ledger_personal_only">Hanya Pribadi</string>
+    <string name="ledger_new_group">Grup Baru</string>
+    <string name="ledger_add_diner">Peserta</string>
+    <string name="ledger_scan_split">Pindai &amp; Bagi</string>
+    <string name="ledger_add_expense">Tambah Pengeluaran</string>
+    <string name="ledger_sync_banner_foss_title">Buku kas offline lokal-utama</string>
+    <string name="ledger_sync_banner_play_title">Penyimpanan lokal-utama aktif</string>
+    <string name="ledger_sync_banner_foss_desc">Ekspor cadangan JSON atau CSV portabel kapan saja di Pengaturan.</string>
+    <string name="ledger_sync_banner_play_desc">Cadangan &amp; sinkronisasi cloud opsional tersedia di Pengaturan.</string>
+    <string name="ledger_sync_banner_backup">Cadangkan</string>
+    <string name="ledger_sync_banner_sync">Sinkronkan</string>
+    <string name="ledger_sync_banner_dismiss_cd">Tutup spanduk sinkronisasi</string>
+    <string name="ledger_personal_spend_mo">PENGELUARAN PRIBADI (BLN)</string>
+    <string name="ledger_your_net_position">POSISI BERSIH ANDA</string>
+    <string name="ledger_all_spaces_mo">SEMUA RUANG (BLN)</string>
+    <string name="ledger_group_total">TOTAL GRUP</string>
+    <string name="ledger_simplified_settlements">PENYELESAIAN TERSEDERHANA (%1$d)</string>
+    <string name="ledger_csv_btn">CSV</string>
+    <string name="ledger_all_settled">Semua saldo di %1$s telah lunas.</string>
+    <string name="ledger_transfer_arrow">%1$s → %2$s</string>
+    <string name="ledger_settle_btn">Lunasi</string>
+    <string name="ledger_search_placeholder">Cari merchant, judul, atau kategori...</string>
+    <string name="ledger_no_matches_title">Tidak ada pengeluaran yang cocok</string>
+    <string name="ledger_no_matches_desc">Tidak ada di ruang ini yang cocok dengan \"%1$s\".</string>
+    <string name="ledger_clear_search">Hapus Filter Pencarian</string>
+    <string name="ledger_empty_title">Pita struk offline Anda masih bersih.</string>
+    <string name="ledger_empty_desc">Catat pengeluaran pribadi atau grup tanpa batas harian, potret struk, atau muat Contoh Perjalanan Tokyo untuk mencoba Ketuk-untuk-Klaim &amp; penyederhanaan utang.</string>
+    <string name="ledger_first_expense">+ Pengeluaran Pertama</string>
+    <string name="ledger_scan_receipt">Pindai Struk</string>
+    <string name="ledger_load_sample_trip">Muat Contoh Buku Kas Perjalanan Tokyo</string>
+    <string name="ledger_paid_by">Dibayar oleh %1$s</string>
+    <string name="ledger_items_count">%1$d item</string>
+    <string name="ledger_tax_tag">PAJAK</string>
+    <string name="ledger_tape_header_format">%1$s • %2$s</string>
+    <string name="ledger_tape_header_right">BAGI %1$s</string>
+    <string name="ledger_png_card">Kartu PNG</string>
+    <string name="ledger_md_btn">MD</string>
+    <string name="ledger_delete_cd">Hapus %1$s</string>
+    <string name="ledger_create_group_title">Buat Buku Kas Grup</string>
+    <string name="ledger_group_name_label">Nama Grup / Perjalanan</string>
+    <string name="ledger_base_currency_label">Mata Uang Dasar (mis. USD, EUR, IDR)</string>
+    <string name="ledger_diners_label">Peserta (pisahkan dengan koma)</string>
+    <string name="ledger_default_diners">Anda, Budi, Sari</string>
+    <string name="ledger_err_group_name">Masukkan nama grup atau perjalanan.</string>
+    <string name="ledger_err_currency">Gunakan kode mata uang ISO 3-huruf yang didukung (mis. USD, EUR, IDR).</string>
+    <string name="ledger_add_diner_title">Tambah Peserta ke %1$s</string>
+    <string name="ledger_diner_name_label">Nama Peserta</string>
+
+    <!-- Add Expense Sheet -->
+    <string name="add_expense_title">Catat Pengeluaran</string>
+    <string name="add_expense_err_load_file">Tidak dapat memuat file struk (periksa batas 25 MB).</string>
+    <string name="add_expense_merchant_label">Judul atau Merchant</string>
+    <string name="add_expense_merchant_placeholder">mis. Trader Joe\'s, Makan Malam di Ramen House</string>
+    <string name="add_expense_subtotal_label">Subtotal (%1$s)</string>
+    <string name="add_expense_apply_defaults">Terapkan Default (%1$d%% pajak · %2$d%% tip)</string>
+    <string name="add_expense_total_exact">Total (Pasti)</string>
+    <string name="add_expense_tax_label">Pajak</string>
+    <string name="add_expense_service_label">Layanan</string>
+    <string name="add_expense_tip_label">Tip</string>
+    <string name="add_expense_category_label">Kategori</string>
+    <string name="add_expense_scope_group">Grup: %1$s</string>
+    <string name="add_expense_scope_personal">Hanya Pribadi</string>
+    <string name="add_expense_tax_deductible">Tandai sebagai Pengurang Pajak / Dapat Diklaim</string>
+    <string name="add_expense_paid_by">Dibayar Oleh</string>
+    <string name="add_expense_split_method">Metode Pembagian (Pajak &amp; Tip Proporsional)</string>
+    <string name="add_expense_weight_label">Bobot</string>
+    <string name="add_expense_percent_symbol" formatted="false">%</string>
+    <string name="add_expense_receipt_attached">Struk Terlampir</string>
+    <string name="add_expense_attach_receipt">Lampirkan Struk / PDF (Gratis)</string>
+    <string name="add_expense_save_btn">Simpan Pengeluaran</string>
+    <string name="add_expense_currency_tap">Mata Uang (ketuk)</string>
+    <string name="add_expense_err_title">Masukkan judul pengeluaran atau merchant.</string>
+    <string name="add_expense_err_negative">Jumlah, pajak, biaya layanan, dan tip tidak boleh negatif.</string>
+    <string name="add_expense_err_zero_total">Masukkan jumlah lebih besar dari nol.</string>
+    <string name="add_expense_err_no_participant">Pilih setidaknya satu peserta.</string>
+    <string name="add_expense_err_negative_shares">Porsi peserta tidak boleh negatif.</string>
+    <string name="add_expense_err_shares_mismatch">Porsi peserta harus sama dengan total pengeluaran.</string>
+    <string name="add_expense_err_percent_sum" formatted="false">Total persentase harus 100%.</string>
+    <string name="add_expense_err_positive_weights">Masukkan bobot positif untuk setidaknya satu peserta.</string>
+    <string name="add_expense_err_exact_sum">Jumlah pembagian pasti harus sama dengan subtotal atau total akhir.</string>
+
+    <!-- Scan & Split Screen -->
+    <string name="split_eyebrow">Pembagi Per Item &amp; Lab OCR</string>
+    <string name="split_title">Pindai &amp; Ketuk-untuk-Klaim</string>
+    <string name="split_demo_bench_header">MEJA STRUK DEMO (SAMPEL UJI OFFLINE)</string>
+    <string name="split_run_ocr_btn">Ekstrak Baris Item 1-Ketuk (OCR)</string>
+    <string name="split_upsell_title">Pro Vision: OCR Struk 1-Ketuk &amp; Ketuk-untuk-Klaim</string>
+    <string name="split_upsell_desc" formatted="false">Pembagian per item manual &amp; pajak/tip proporsional 100% gratis. Bandingkan paket Pro atau aktifkan pratinjau Pro lokal kapan saja.</string>
+    <string name="split_upsell_cta">Jelajahi Paket Pro Vision</string>
+    <string name="split_save_to">Simpan ke %1$s</string>
+    <string name="split_export_png_cd">Ekspor kartu struk PNG</string>
+    <string name="split_share_md_cd">Bagikan pembagian Markdown</string>
+    <string name="split_clear_draft">Hapus Draf Pindai</string>
+    <string name="split_visual_overlay_chip">Overlay Struk Visual</string>
+    <string name="split_line_list_chip">Daftar Baris (%1$d)</string>
+    <string name="split_remove_item_cd">Hapus %1$s</string>
+    <string name="split_add_item_header">TAMBAH BARIS ITEM (MANUAL / SESUAIKAN)</string>
+    <string name="split_dish_item_label">Hidangan / Item</string>
+    <string name="split_add_item_cd">Tambah baris item</string>
+    <string name="split_merchant_title_label">Merchant / Judul Struk</string>
+    <string name="split_tip_chip">%1$d%% Tip</string>
+    <string name="split_by_claim">Sesuai Klaim</string>
+    <string name="split_claiming_as_diner">MENGKLAIM SEBAGAI</string>
+    <string name="split_proportional_header">PEMBAGIAN PROPORSIONAL (SISA TERBESAR)</string>
+    <string name="split_unclaimed_btn">Bagi Belum Diklaim</string>
+    <string name="split_unclaimed_remaining">Item belum diklaim tersisa: %1$s</string>
+    <string name="split_items_tax_tip_format">Item %1$s + Pajak/Tip %2$s</string>
+
+    <!-- Budgets & Vault Screen -->
+    <string name="budgets_eyebrow">Anggaran, Pajak &amp; Multi-Mata Uang</string>
+    <string name="budgets_title">Anggaran Bulanan &amp; Brankas</string>
+    <string name="budgets_category_header">ANGGARAN KATEGORI BULANAN (KETUK BILAH UNTUK UBAH BATAS)</string>
+    <string name="budgets_rates_header">TABEL KURS 32 MATA UANG OFFLINE (KETUK UNTUK UBAH LOKAL)</string>
+    <string name="budgets_convert_from_title">Konversi Dari Mata Uang</string>
+    <string name="budgets_convert_to_title">Konversi Ke Mata Uang</string>
+    <string name="budgets_custom_rate_region">%1$s • Kurs kustom</string>
+    <string name="budgets_rate_per_usd">%1$s / USD</string>
+    <string name="budgets_status_over">LEWAT</string>
+    <string name="budgets_status_warn">AWAS</string>
+    <string name="budgets_status_ok">AMAN</string>
+    <string name="budgets_bar_state_desc">%1$s, %2$d persen terpakai</string>
+    <string name="budgets_bar_title_format">%1$s [%2$s]</string>
+    <string name="budgets_tax_folder_header">FOLDER PERJALANAN &amp; PAJAK MASSAL PRO</string>
+    <string name="budgets_tax_receipts_count">%1$d struk pengurang pajak</string>
+    <string name="budgets_unlock_batch_pdf">Buka Massal &amp; PDF</string>
+    <string name="budgets_batch_import">Impor Massal</string>
+    <string name="budgets_batch_demo">Demo Massal</string>
+    <string name="budgets_tax_pdf">PDF Pajak</string>
+    <string name="budgets_tax_csv">CSV Pajak</string>
+    <string name="budgets_converter_header">KONVERTER MULTI-MATA UANG OFFLINE (32 MATA UANG)</string>
+    <string name="budgets_from_code">Dari %1$s</string>
+    <string name="budgets_to_code">Ke %1$s</string>
+    <string name="budgets_swap_currencies_cd">Tukar mata uang</string>
+    <string name="budgets_amount_label">Jumlah (%1$s)</string>
+    <string name="budgets_edit_title">Anggaran %1$s</string>
+    <string name="budgets_monthly_limit_label">Batas Bulanan (%1$s)</string>
+    <string name="budgets_err_non_negative">Masukkan jumlah non-negatif yang valid.</string>
+    <string name="budgets_edit_rate_title">Kurs Offline %1$s</string>
+    <string name="budgets_edit_rate_desc">Unit %1$s per 1 USD (digunakan offline untuk perjalanan &amp; anggaran):</string>
+    <string name="budgets_rate_per_1_usd">%1$s per 1 USD</string>
+    <string name="budgets_err_positive_rate">Masukkan nilai tukar positif.</string>
+    <string name="budgets_save_rate">Simpan Kurs</string>
+
+    <!-- Settings & Legal -->
+    <string name="settings_eyebrow">Akun, Paket &amp; Cadangan</string>
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_configure_local_profile">Atur Profil Lokal</string>
+    <string name="settings_sign_in_or_create">Masuk atau Buat Akun</string>
+    <string name="settings_google_btn">Google</string>
+    <string name="settings_last_snapshot">Snapshot terakhir: %1$s</string>
+    <string name="settings_sync_now">Sinkronkan Sekarang</string>
+    <string name="settings_log_out">Keluar</string>
+    <string name="settings_delete_account_data">Hapus Akun &amp; Data Cloud</string>
+    <string name="settings_default_currency_title">Mata Uang Buku Kas Default</string>
+    <string name="settings_local_foss_user_default">Pengguna FOSS Lokal</string>
+    <string name="settings_local_foss_profile_title">Profil FOSS Lokal</string>
+    <string name="settings_offline_demo_profile_title">Profil Demo Offline</string>
+    <string name="settings_display_name_label">Nama Tampilan</string>
+    <string name="settings_email_identifier_label">Email / Pengenal</string>
+    <string name="settings_save_profile">Simpan Profil</string>
+    <string name="settings_pro_active_title">SplitLedger Pro Vision Aktif</string>
+    <string name="settings_free_active_title">Paket Gratis SplitLedger</string>
+    <string name="settings_pro_active_desc">OCR per item, kotak Ketuk-untuk-Klaim, dan paket pajak PDF terbuka.</string>
+    <string name="settings_free_active_desc">Bandingkan fitur Gratis vs Pro Vision atau jelajahi paket bulanan &amp; seumur hidup.</string>
+    <string name="settings_manage_plan">Kelola Paket</string>
+    <string name="settings_upgrade_compare">Upgrade &amp; Bandingkan</string>
+    <string name="settings_preferences_header">PREFERENSI</string>
+    <string name="settings_haptics_title">Umpan Balik Haptik</string>
+    <string name="settings_haptics_desc">Konfirmasi sentuhan halus saat mengklaim baris struk atau melunasi saldo</string>
+    <string name="settings_dynamic_color_title">Palet Dinamis Material You</string>
+    <string name="settings_dynamic_color_desc">Opsional warna wallpaper Android 12+ di atas warna Swiss Utility</string>
+    <string name="settings_appearance_theme">Tema Tampilan</string>
+    <string name="settings_all_32_currencies">Semua 32…</string>
+    <string name="settings_tip_tax_presets" formatted="false">Preset Default Tip % &amp; Pajak %</string>
+    <string name="settings_tip_chip">Tip %1$d%%</string>
+    <string name="settings_tax_chip">Pajak %1$d%%</string>
+    <string name="settings_data_privacy_header">DATA &amp; PRIVASI</string>
+    <string name="settings_export_json">Ekspor JSON</string>
+    <string name="settings_export_all_csv">Ekspor Semua Pengeluaran (.csv)</string>
+    <string name="settings_clear_cache">Bersihkan Cache Ekspor Sementara</string>
+    <string name="settings_privacy_policy">Kebijakan Privasi</string>
+    <string name="settings_terms_of_service">Ketentuan Layanan</string>
+    <string name="settings_edition_foss">Edisi Sumber Terbuka FOSS</string>
+    <string name="settings_edition_play">Edisi Google Play</string>
+    <string name="settings_about_header">TENTANG &amp; DUKUNGAN</string>
+    <string name="settings_version_edition">SplitLedger %1$s · %2$s</string>
+    <string name="settings_tracked_locally">Tercatat lokal: %1$d grup, %2$d pengeluaran</string>
+    <string name="settings_github_releases">Rilis GitHub</string>
+    <string name="settings_rate_app">Beri Nilai Aplikasi</string>
+    <string name="settings_share_app">Bagikan Aplikasi</string>
+    <string name="settings_share_text">Bagi tagihan &amp; pindai struk secara offline dengan SplitLedger: %1$s</string>
+    <string name="settings_share_subject">SplitLedger — Pembagi Pengeluaran &amp; Struk Offline</string>
+    <string name="settings_share_chooser">Bagikan SplitLedger</string>
+    <string name="settings_feedback">Masukan</string>
+    <string name="settings_open_source_licenses">Lisensi Sumber Terbuka</string>
+    <string name="settings_dev_tools_title">Alat Pengembang / Pratinjau</string>
+    <string name="settings_dev_tools_subtitle">Ketuk untuk membuka kontrol tingkat offline &amp; profil demo</string>
+    <string name="settings_collapse_cd">Ciutkan</string>
+    <string name="settings_expand_cd">Perluas</string>
+    <string name="settings_preview_mode_title">Mode Pratinjau (Free &lt;-&gt; Pro)</string>
+    <string name="settings_preview_mode_subtitle">Beralih secara lokal antara alur kerja Paket Gratis dan Pro Vision</string>
+    <string name="settings_configure_demo_profile">Atur Profil Demo Lokal</string>
+    <string name="settings_err_no_browser">Tidak ada browser yang tersedia untuk membuka tautan.</string>
+    <string name="settings_feedback_subject">Masukan SplitLedger (%1$s)</string>
+    <string name="settings_err_no_email">Aplikasi email tidak ditemukan — kirim masukan di GitHub Issues.</string>
+
+    <!-- Legal & Account Dialogs -->
+    <string name="privacy_heading_storage">Penyimpanan Buku Kas Lokal-Utama</string>
+    <string name="privacy_body_storage">Grup pengeluaran, saldo, riwayat pelunasan, dan pindaian struk Anda disimpan secara lokal di basis data perangkat. SplitLedger berfungsi tanpa membuat akun.</string>
+    <string name="privacy_heading_camera">Kamera, Galeri &amp; Struk yang Dibagikan</string>
+    <string name="privacy_body_camera">Gambar struk dan PDF yang Anda pindai atau bagikan ke SplitLedger diproses secara lokal di perangkat untuk mengekstrak baris item dan total. Salinan berbagi sementara dapat dihapus kapan saja.</string>
+    <string name="privacy_heading_cloud">Cadangan Cloud Opsional &amp; Penghapusan Akun</string>
+    <string name="privacy_body_cloud_foss">Edisi sumber terbuka FOSS ini sama sekali tidak memiliki SDK iklan, analitik, maupun pelacakan jaringan. Gunakan ekspor JSON dan CSV untuk menyimpan cadangan portabel dalam kendali Anda sendiri.</string>
+    <string name="privacy_body_cloud_play">Jika Anda memilih masuk dengan Google atau Email/Kata Sandi, SplitLedger menyimpan snapshot cadangan JSON terisolasi di tenant Firebase dan basis data khusus akun Anda. Anda dapat keluar atau menghapus akun cloud beserta cadangannya secara permanen kapan saja di Pengaturan.</string>
+    <string name="terms_heading_utility">Utilitas Pengeluaran Pribadi &amp; Bersama</string>
+    <string name="terms_body_utility">SplitLedger membantu grup mencatat tagihan, membagi struk secara akurat hingga satuan terkecil, dan menyederhanakan pelunasan. Selalu periksa ulang total hasil pindai sebelum melakukan pembayaran.</string>
+    <string name="terms_heading_rates">Nilai Tukar &amp; Estimasi Pajak</string>
+    <string name="terms_body_rates">Kurs offline merupakan perkiraan bawaan yang dapat Anda sesuaikan secara manual per perjalanan. Paket PDF dan CSV yang diekspor adalah catatan bantu, bukan nasihat pajak resmi.</string>
+    <string name="terms_heading_subs">Langganan &amp; Kode Sumber Terbuka</string>
+    <string name="terms_body_subs">Langganan Pro opsional di Google Play diperpanjang otomatis kecuali dibatalkan melalui Langganan Play minimal 24 jam sebelum perpanjangan. Dilisensikan di bawah Apache 2.0.</string>
+    <string name="licenses_intro">SplitLedger dibangun dengan pustaka sumber terbuka:</string>
+    <string name="licenses_list">• Kotlin, Coroutines &amp; Serialization (Apache 2.0)\n• AndroidX Compose, Material 3, Room, DataStore &amp; CameraX (Apache 2.0)\n• Layanan Google Play &amp; Firebase Android SDK (khusus edisi Play)</string>
+    <string name="currency_search_label">Cari 32 mata uang</string>
+    <string name="currency_active_badge">AKTIF</string>
+    <string name="logout_dialog_title">Keluar dari Sinkronisasi SplitLedger?</string>
+    <string name="logout_dialog_body">Anda akan keluar dari %1$s. Semua grup, pengeluaran, pelunasan, dan file struk tetap aman di perangkat Anda secara offline.</string>
+    <string name="clear_cache_dialog_title">Bersihkan cache sementara?</string>
+    <string name="clear_cache_dialog_body">Ini menghapus file berbagi ekspor JSON/CSV/PDF sementara dan salinan impor bersama. Grup tersimpan, pengeluaran, dan gambar struk tetap utuh.</string>
+    <string name="clear_cache_confirm">Bersihkan Cache</string>
+    <string name="delete_step1_title">Hapus Akun &amp; Cadangan Cloud?</string>
+    <string name="delete_step1_body">Menghapus akun akan menghapus login Firebase dan snapshot cadangan cloud Anda secara permanen. Data buku kas lokal di perangkat ini tetap tersedia untuk penggunaan offline.</string>
+    <string name="delete_step2_title">Hapus Akun Secara Permanen</string>
+    <string name="delete_step2_body">Tindakan ini tidak dapat dibatalkan. Konfirmasi untuk menghapus cadangan cloud dan akun SplitLedger Anda sekarang.</string>
+    <string name="delete_forever_btn">Hapus Selamanya</string>
+    <string name="delete_keep_account_btn">Pertahankan Akun</string>
+    <string name="delete_deleting_title">Menghapus Akun</string>
+    <string name="delete_deleting_body">Menghapus snapshot cadangan cloud dan kredensial akun...</string>
+    <string name="reauth_title">Verifikasi Identitas untuk Menghapus</string>
+    <string name="reauth_body">Demi keamanan, konfirmasi identitas Anda untuk %1$s sebelum menghapus akun.</string>
+    <string name="reauth_password_label">Kata Sandi Saat Ini</string>
+    <string name="password_hide_cd">Sembunyikan kata sandi</string>
+    <string name="password_show_cd">Tampilkan kata sandi</string>
+    <string name="reauth_verify_delete">Verifikasi &amp; Hapus</string>
+    <string name="reauth_verify_google">Verifikasi dengan Google</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_title_local">Profil Lokal</string>
+    <string name="auth_title_cloud">Akun &amp; Sinkronisasi Cloud</string>
+    <string name="auth_hero_title_foss" formatted="false">100% Di Perangkat &amp; Reproducible</string>
+    <string name="auth_hero_title_play">Cadangan Cloud Pribadi Opsional</string>
+    <string name="auth_hero_desc_foss">Edisi FOSS F-Droid ini tidak pernah terhubung ke server eksternal. Ekspor cadangan JSON atau CSV portabel kapan saja.</string>
+    <string name="auth_hero_desc_play">Semua pemindaian struk dan buku kas inti berfungsi offline selamanya. Masuk hanya jika Anda menginginkan cadangan cloud terenkripsi antarperangkat.</string>
+    <string name="auth_return_settings">Kembali ke Pengaturan</string>
+    <string name="auth_continue_offline_no_acct">Lanjut Offline (Tanpa Akun)</string>
+    <string name="auth_or_use_email">ATAU GUNAKAN EMAIL</string>
+    <string name="auth_full_name_label">Nama Lengkap</string>
+    <string name="auth_email_label">Alamat Email</string>
+    <string name="auth_password_label">Kata Sandi</string>
+    <string name="auth_forgot_password">Lupa kata sandi?</string>
+    <string name="auth_create_account">Buat Akun</string>
+    <string name="auth_sign_in_email">Masuk dengan Email</string>
+    <string name="auth_sign_in">Masuk</string>
+    <string name="auth_reset_password_title">Atur Ulang Kata Sandi</string>
+    <string name="auth_reset_password_desc">Masukkan alamat email Anda dan kami akan mengirimkan tautan atur ulang kata sandi.</string>
+    <string name="auth_send_reset_link">Kirim Tautan Atur Ulang</string>
+    <string name="auth_err_valid_email">Masukkan alamat email yang valid.</string>
+    <string name="auth_err_full_name">Masukkan nama lengkap Anda (minimal 2 karakter).</string>
+    <string name="auth_err_password_min">Kata sandi minimal harus %1$d karakter.</string>
+    <string name="auth_offline_identity_header">IDENTITAS PROFIL OFFLINE</string>
+    <string name="auth_offline_identity_desc">Sesuaikan label tampilan lokal yang dilampirkan pada file JSON buku kas yang diekspor.</string>
+    <string name="auth_active_profile_format">Profil aktif: %1$s (%2$s)</string>
+    <string name="auth_clear_local_profile">Hapus Profil Lokal</string>
+    <string name="auth_local_identifier_label">Pengenal Lokal</string>
+    <string name="auth_save_local_profile">Simpan Profil Lokal</string>
+    <string name="auth_continue_offline">Lanjut Offline</string>
+    <string name="auth_continue_google">Lanjutkan dengan Google</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_screen_title">SplitLedger Pro</string>
+    <string name="sub_hero_desc" formatted="false">OCR baris struk otomatis, overlay Ketuk-untuk-Klaim, dan paket pajak PDF massal — 100% diproses offline di perangkat Anda.</string>
+    <string name="sub_current_pro">Paket Saat Ini: SplitLedger Pro Vision</string>
+    <string name="sub_current_free">Paket Saat Ini: SplitLedger Gratis</string>
+    <string name="sub_desc_pro_live">Semua alat Pro Vision &amp; perjalanan massal terbuka.</string>
+    <string name="sub_desc_pro_preview">Pratinjau Pro Vision aktif secara lokal untuk OCR, Ketuk-untuk-Klaim, dan bundel PDF.</string>
+    <string name="sub_desc_free_live">Buku kas offline inti &amp; pembagian manual disertakan gratis selamanya.</string>
+    <string name="sub_desc_free_preview">Jelajahi fitur inti gratis, atau aktifkan pratinjau Pro Vision kapan saja di bawah ini.</string>
+    <string name="sub_choose_plan">PILIH PAKET</string>
+    <string name="sub_matrix_header">PERBANDINGAN GRATIS VS PRO</string>
+    <string name="sub_col_free">Gratis</string>
+    <string name="sub_col_pro">Pro</string>
+    <string name="sub_feat_1">Grup tak terbatas &amp; penyederhanaan utang</string>
+    <string name="sub_feat_2">Bagi struk manual &amp; ekspor JSON/CSV</string>
+    <string name="sub_feat_3">Konverter offline untuk 32 mata uang dunia</string>
+    <string name="sub_feat_4">OCR baris struk per item di perangkat</string>
+    <string name="sub_feat_5">Kotak batas struk Ketuk-untuk-Klaim</string>
+    <string name="sub_feat_6">Pemindai struk perjalanan massal &amp; bundel PDF</string>
+    <string name="sub_included_cd">Termasuk</string>
+    <string name="sub_not_included_cd">Tidak termasuk</string>
+    <string name="sub_cta_upgrade">Upgrade · %1$s (%2$s)</string>
+    <string name="sub_cta_return_free">Kembali ke Paket Gratis</string>
+    <string name="sub_cta_activate_preview">Aktifkan Pratinjau Pro Vision</string>
+    <string name="sub_restore_purchases">Pulihkan Pembelian</string>
+    <string name="sub_legal_foss">Build FOSS sumber terbuka — fitur inti gratis tanpa pelacakan atau SDK berpemilik.</string>
+    <string name="sub_legal_play">Langganan Play Store diperpanjang otomatis kecuali dibatalkan minimal 24 jam sebelum akhir periode penagihan saat ini.</string>
+
+    <!-- Glance Widget -->
+    <string name="widget_ready_offline">Siap offline</string>
+    <string name="widget_owed_to_you">Piutang Anda</string>
+    <string name="widget_you_owe">Utang Anda</string>
+    <string name="widget_all_settled">Semua lunas</string>
+    <string name="widget_month_transfers">Bulan: %1$s  •  %2$d transfer</string>
+    <string name="widget_scan_receipt">Pindai Struk</string>
+    <string name="widget_add_expense">+ Pengeluaran</string>
+</resources>

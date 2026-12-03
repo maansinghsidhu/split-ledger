@@ -1,0 +1,6 @@
+v1.0.0 — SplitLedger ilk sürümü:
+• En az transferle borç sadeleştiren çevrimdışı grup ve kişisel harcama defteri
+• En Büyük Kalan yuvarlamalı eşit, tam tutar, yüzde, pay ve kalem kalem bölüşüm
+• Orantılı vergi, servis ve bahşiş dağıtımı + aylık kategori bütçe çubukları
+• Cihaz içi fiş OCR, Dokun-Seç görsel katmanı ve 32 para birimli çevrimdışı tablo
+• Paylaşım hedefi (görsel/PDF), Glance widget, uygulama kısayolları ve PNG/MD/CSV/PDF/JSON çıktıları

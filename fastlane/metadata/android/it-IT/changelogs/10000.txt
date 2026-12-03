@@ -1,0 +1,6 @@
+v1.0.0 — Rilascio iniziale di SplitLedger:
+• Registro spese di gruppo e personali offline con semplificazione minima dei debiti
+• Divisione equa, esatta, percentuale, a quote e per voci con arrotondamento Largest Remainder
+• Ripartizione proporzionale di tasse, servizio e mancia + barre budget mensili
+• OCR ricevute sul dispositivo, overlay Tocca-e-Assegna e tabella offline 32 valute
+• Share Sheet (immagini/PDF), widget Glance, scorciatoie ed export PNG/MD/CSV/PDF/JSON

@@ -1,0 +1,447 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">스플릿레저</string>
+    <string name="widget_description">여행 및 월간 정산 요약과 원터치 영수증 스캔 바로가기</string>
+    <string name="shortcut_scan_short">영수증 스캔</string>
+    <string name="shortcut_scan_long">영수증 스캔 및 분할</string>
+    <string name="shortcut_add_short">지출 추가</string>
+    <string name="shortcut_add_long">새 지출 기록</string>
+    <string name="shortcut_settle_short">정산하기</string>
+    <string name="shortcut_settle_long">잔액 확인 및 정산</string>
+
+    <!-- Navigation Destinations -->
+    <string name="nav_ledger">장부</string>
+    <string name="nav_scan">스캔</string>
+    <string name="nav_budgets">예산</string>
+    <string name="nav_settings">설정</string>
+
+    <!-- Common Actions & Labels -->
+    <string name="action_cancel">취소</string>
+    <string name="action_close">닫기</string>
+    <string name="action_back">뒤로</string>
+    <string name="action_done">완료</string>
+    <string name="action_save">저장</string>
+    <string name="action_create">만들기</string>
+    <string name="action_add">추가</string>
+    <string name="action_remove">삭제</string>
+    <string name="action_reset">초기화</string>
+    <string name="action_continue">계속</string>
+    <string name="action_undo">실행 취소</string>
+    <string name="action_restore">복원</string>
+    <string name="tier_pro_vision">PRO VISION</string>
+    <string name="tier_free">무료 플랜</string>
+    <string name="label_member_fallback">멤버</string>
+    <string name="label_self_fallback">나</string>
+    <string name="label_personal">개인</string>
+    <string name="label_group_fallback">그룹</string>
+    <string name="label_ledger_fallback">장부</string>
+    <string name="error_shared_receipt_too_large">공유된 영수증이 너무 크거나(최대 25 MB) 읽을 수 없습니다.</string>
+
+    <!-- Domain: Split Modes -->
+    <string name="split_mode_equal">균등 분할</string>
+    <string name="split_mode_unequal">금액 지정</string>
+    <string name="split_mode_percentage">비율</string>
+    <string name="split_mode_shares">지분</string>
+    <string name="split_mode_itemized">품목별</string>
+
+    <!-- Domain: Expense Categories -->
+    <string name="category_dining">외식 및 카페</string>
+    <string name="category_groceries">식료품</string>
+    <string name="category_transit">교통 및 주유</string>
+    <string name="category_travel_lodging">여행 및 숙박</string>
+    <string name="category_utilities">공과금 및 주거</string>
+    <string name="category_entertainment">여가 및 문화</string>
+    <string name="category_health">의료 및 약국</string>
+    <string name="category_shopping">쇼핑</string>
+    <string name="category_business_tax">업무 및 세무</string>
+    <string name="category_other">기타</string>
+
+    <!-- Domain: Demo Receipts -->
+    <string name="demo_bistro_ramen_title">Bistro Ramen &amp; Izakaya</string>
+    <string name="demo_bistro_ramen_subtitle" formatted="false">4인 저녁 식사 • 세금 + 18% 팁</string>
+    <string name="demo_trader_joes_title">Trader Joe\'s #104</string>
+    <string name="demo_trader_joes_subtitle">공유 식료품 • 7개 품목</string>
+    <string name="demo_zurich_cafe_title">Cafe Odeon Zurich</string>
+    <string name="demo_zurich_cafe_subtitle" formatted="false">여행 점심 • CHF + 7.7% 부가세</string>
+    <string name="demo_office_hardware_title">Staples Business #412</string>
+    <string name="demo_office_hardware_subtitle">세금 공제 가능 비품</string>
+
+    <!-- Billing Plans -->
+    <string name="plan_monthly_title">월간</string>
+    <string name="plan_monthly_price">$3.99 / 월</string>
+    <string name="plan_monthly_note">부담 없는 월 단위 구독</string>
+    <string name="plan_yearly_title">연간</string>
+    <string name="plan_yearly_price">$26.99 / 년</string>
+    <string name="plan_yearly_note">연 결제 시 월 $2.25</string>
+    <string name="plan_yearly_badge" formatted="false">44% 할인</string>
+    <string name="plan_lifetime_title">평생 소장</string>
+    <string name="plan_lifetime_price">$59.99 일시불</string>
+    <string name="plan_lifetime_note">1회 결제, 자동 갱신 없음</string>
+    <string name="plan_lifetime_badge">1회 결제</string>
+
+    <!-- Language Picker -->
+    <string name="language_system_default">시스템 기본값</string>
+    <string name="settings_language_title">언어</string>
+    <string name="settings_language_change">변경</string>
+    <string name="settings_language_dialog_title">언어 선택</string>
+
+    <!-- Theme Modes -->
+    <string name="theme_system">시스템</string>
+    <string name="theme_light">라이트</string>
+    <string name="theme_dark">다크</string>
+
+    <!-- Shared Receipt & Pro Sheet Components -->
+    <string name="pro_sheet_title">SplitLedger Pro Vision</string>
+    <string name="pro_sheet_desc_billing">기기 내 품목별 영수증 OCR, 탭하여 선택(Tap-to-Claim) 오버레이, 일괄 세무 번들을 잠금 해제합니다.</string>
+    <string name="pro_sheet_desc_preview">로컬 Pro 미리보기를 통해 품목별 영수증 OCR, 탭하여 선택 박스, 일괄 PDF 세무 번들을 체험해 보세요.</string>
+    <string name="pro_feature_1">원탭 품목별 영수증 OCR 및 세금/팁 자동 분석</string>
+    <string name="pro_feature_2">영수증 위 박스를 직접 탭하여 고르는 비주얼 정산</string>
+    <string name="pro_feature_3">기기 내 가맹점명 정리 및 세금 공제 자동 분류</string>
+    <string name="pro_feature_4">다중 영수증 일괄 여행 스캔 + PDF/CSV 세무 번들</string>
+    <string name="pro_action_keep_pro">Pro 유지</string>
+    <string name="pro_action_keep_free">무료 유지</string>
+    <string name="pro_action_switch_free">무료로 전환</string>
+    <string name="pro_action_preview_now">지금 Pro 미리보기</string>
+
+    <!-- Camera Capture Pane -->
+    <string name="camera_align_hint">프레임 안에 영수증을 맞춰 주세요</string>
+    <string name="camera_capturing">촬영 중…</string>
+    <string name="camera_snap_receipt">영수증 촬영</string>
+    <string name="camera_pick_receipt_cd">영수증 사진 선택</string>
+    <string name="camera_unavailable_msg">이 기기에서는 실시간 카메라를 사용할 수 없습니다. 사진/PDF를 가져오거나 데모 영수증 벤치로 테스트하세요.</string>
+    <string name="camera_permission_msg">영수증을 바로 촬영하려면 카메라 권한을 허용하세요. 기존 사진/PDF를 오프라인으로 불러올 수도 있습니다.</string>
+    <string name="camera_enable">카메라 활성화</string>
+    <string name="camera_demo_bench">데모 영수증 벤치</string>
+    <string name="camera_gallery_pdf">갤러리 / PDF</string>
+
+    <!-- Tap-to-Claim Receipt Overlay -->
+    <string name="overlay_title">탭하여 선택 영수증 오버레이</string>
+    <string name="overlay_subtitle">아래에서 참여자를 선택한 다음, 영수증 위 강조 표시된 품목 상자를 직접 탭하세요.</string>
+    <string name="overlay_receipt_cd">선택 가능한 상자가 표시된 스캔 영수증</string>
+    <string name="overlay_active_diner_cd">선택된 참여자 %1$s</string>
+    <string name="overlay_claim_item_cd">영수증 품목 %1$d %2$s %3$s 선택</string>
+    <string name="overlay_unclaimed">미지정</string>
+    <string name="overlay_claimed">선택됨</string>
+    <string name="overlay_claimed_by">%1$s 선택</string>
+    <string name="overlay_tap_badge">탭</string>
+    <string name="overlay_claimed_by_active">현재 참여자가 선택함</string>
+    <string name="overlay_unclaimed_tap">미지정 — 탭하여 배정</string>
+
+    <!-- Ledger Screen -->
+    <string name="ledger_eyebrow">SplitLedger // 오프라인 스위스 장부</string>
+    <string name="ledger_personal_title">개인 장부</string>
+    <string name="ledger_group_chip_format">%1$s (%2$s)</string>
+    <string name="ledger_personal_only">개인 전용</string>
+    <string name="ledger_new_group">새 그룹</string>
+    <string name="ledger_add_diner">참여자</string>
+    <string name="ledger_scan_split">스캔 및 분할</string>
+    <string name="ledger_add_expense">지출 추가</string>
+    <string name="ledger_sync_banner_foss_title">로컬 우선 오프라인 장부</string>
+    <string name="ledger_sync_banner_play_title">로컬 우선 저장소 활성</string>
+    <string name="ledger_sync_banner_foss_desc">설정에서 언제든 휴대 가능한 JSON 또는 CSV 백업을 내보낼 수 있습니다.</string>
+    <string name="ledger_sync_banner_play_desc">설정에서 선택적 클라우드 백업 및 동기화를 사용할 수 있습니다.</string>
+    <string name="ledger_sync_banner_backup">백업</string>
+    <string name="ledger_sync_banner_sync">동기화</string>
+    <string name="ledger_sync_banner_dismiss_cd">동기화 배너 닫기</string>
+    <string name="ledger_personal_spend_mo">이번 달 개인 지출</string>
+    <string name="ledger_your_net_position">내 순 잔액</string>
+    <string name="ledger_all_spaces_mo">전체 공간 (월간)</string>
+    <string name="ledger_group_total">그룹 합계</string>
+    <string name="ledger_simplified_settlements">최소 이체 정산 안내 (%1$d)</string>
+    <string name="ledger_csv_btn">CSV</string>
+    <string name="ledger_all_settled">%1$s의 모든 잔액이 정산되었습니다.</string>
+    <string name="ledger_transfer_arrow">%1$s → %2$s</string>
+    <string name="ledger_settle_btn">정산</string>
+    <string name="ledger_search_placeholder">가맹점, 제목 또는 카테고리 검색…</string>
+    <string name="ledger_no_matches_title">일치하는 지출 없음</string>
+    <string name="ledger_no_matches_desc">이 공간에서 \"%1$s\"와 일치하는 항목이 없습니다.</string>
+    <string name="ledger_clear_search">검색 필터 지우기</string>
+    <string name="ledger_empty_title">오프라인 영수증 장부가 비어 있습니다.</string>
+    <string name="ledger_empty_desc">일일 한도 없이 개인 또는 그룹 지출을 무제한 기록하고 영수증을 촬영하세요. 도쿄 여행 샘플 장부를 불러와 탭 선택 정산과 부채 간소화를 미리 체험할 수도 있습니다.</string>
+    <string name="ledger_first_expense">+ 첫 지출</string>
+    <string name="ledger_scan_receipt">영수증 스캔</string>
+    <string name="ledger_load_sample_trip">도쿄 여행 샘플 장부 불러오기</string>
+    <string name="ledger_paid_by">결제: %1$s</string>
+    <string name="ledger_items_count">%1$d개 품목</string>
+    <string name="ledger_tax_tag">세무</string>
+    <string name="ledger_tape_header_format">%1$s • %2$s</string>
+    <string name="ledger_tape_header_right">%1$s 분할</string>
+    <string name="ledger_png_card">PNG 카드</string>
+    <string name="ledger_md_btn">MD</string>
+    <string name="ledger_delete_cd">%1$s 삭제</string>
+    <string name="ledger_create_group_title">그룹 장부 만들기</string>
+    <string name="ledger_group_name_label">그룹 / 여행 이름</string>
+    <string name="ledger_base_currency_label">기준 통화 (예: KRW, USD, EUR)</string>
+    <string name="ledger_diners_label">참여자 (쉼표로 구분)</string>
+    <string name="ledger_default_diners">나, 민수, 지은</string>
+    <string name="ledger_err_group_name">그룹 또는 여행 이름을 입력하세요.</string>
+    <string name="ledger_err_currency">지원되는 3자리 ISO 통화 코드를 입력하세요 (예: KRW, USD, EUR).</string>
+    <string name="ledger_add_diner_title">%1$s에 참여자 추가</string>
+    <string name="ledger_diner_name_label">참여자 이름</string>
+
+    <!-- Add Expense Sheet -->
+    <string name="add_expense_title">지출 기록</string>
+    <string name="add_expense_err_load_file">영수증 파일을 불러오지 못했습니다 (25 MB 제한 확인).</string>
+    <string name="add_expense_merchant_label">제목 또는 가맹점</string>
+    <string name="add_expense_merchant_placeholder">예: 마트 장보기, 라멘집 저녁 식사</string>
+    <string name="add_expense_subtotal_label">소계 (%1$s)</string>
+    <string name="add_expense_apply_defaults">기본값 적용 (세금 %1$d%% · 팁 %2$d%%)</string>
+    <string name="add_expense_total_exact">합계 (정확한 금액)</string>
+    <string name="add_expense_tax_label">세금</string>
+    <string name="add_expense_service_label">봉사료</string>
+    <string name="add_expense_tip_label">팁</string>
+    <string name="add_expense_category_label">카테고리</string>
+    <string name="add_expense_scope_group">그룹: %1$s</string>
+    <string name="add_expense_scope_personal">개인 전용</string>
+    <string name="add_expense_tax_deductible">세금 공제 / 경비 청구 대상 표시</string>
+    <string name="add_expense_paid_by">결제한 사람</string>
+    <string name="add_expense_split_method">분할 방식 (세금 및 팁 비례 배분)</string>
+    <string name="add_expense_weight_label">가중치</string>
+    <string name="add_expense_percent_symbol" formatted="false">%</string>
+    <string name="add_expense_receipt_attached">영수증 첨부됨</string>
+    <string name="add_expense_attach_receipt">영수증 / PDF 첨부 (무료)</string>
+    <string name="add_expense_save_btn">지출 저장</string>
+    <string name="add_expense_currency_tap">통화 (탭)</string>
+    <string name="add_expense_err_title">지출 제목 또는 가맹점을 입력하세요.</string>
+    <string name="add_expense_err_negative">금액, 세금, 봉사료, 팁은 음수일 수 없습니다.</string>
+    <string name="add_expense_err_zero_total">0보다 큰 금액을 입력하세요.</string>
+    <string name="add_expense_err_no_participant">참여자를 한 명 이상 선택하세요.</string>
+    <string name="add_expense_err_negative_shares">참여자 분담액은 음수일 수 없습니다.</string>
+    <string name="add_expense_err_shares_mismatch">참여자 분담액 합계가 지출 총액과 일치해야 합니다.</string>
+    <string name="add_expense_err_percent_sum" formatted="false">백분율의 합계는 100%여야 합니다.</string>
+    <string name="add_expense_err_positive_weights">최소 한 명의 참여자에게 양수 가중치를 입력하세요.</string>
+    <string name="add_expense_err_exact_sum">지정 분할 금액 합계는 소계 또는 총합계와 일치해야 합니다.</string>
+
+    <!-- Scan & Split Screen -->
+    <string name="split_eyebrow">품목별 정산 &amp; OCR 랩</string>
+    <string name="split_title">스캔 &amp; 탭하여 선택</string>
+    <string name="split_demo_bench_header">데모 영수증 벤치 (오프라인 테스트 샘플)</string>
+    <string name="split_run_ocr_btn">원탭 품목 추출 (OCR)</string>
+    <string name="split_upsell_title">Pro Vision: 원탭 영수증 OCR &amp; 탭하여 선택</string>
+    <string name="split_upsell_desc" formatted="false">수동 품목 분할 및 세금/팁 비례 계산은 100% 무료입니다. Pro 플랜을 비교하거나 언제든 로컬 Pro 미리보기를 켤 수 있습니다.</string>
+    <string name="split_upsell_cta">Pro Vision 플랜 살펴보기</string>
+    <string name="split_save_to">%1$s에 저장</string>
+    <string name="split_export_png_cd">PNG 영수증 카드 내보내기</string>
+    <string name="split_share_md_cd">Markdown 정산 내역 공유</string>
+    <string name="split_clear_draft">스캔 초안 지우기</string>
+    <string name="split_visual_overlay_chip">비주얼 영수증 오버레이</string>
+    <string name="split_line_list_chip">품목 목록 (%1$d)</string>
+    <string name="split_remove_item_cd">%1$s 삭제</string>
+    <string name="split_add_item_header">품목 추가 (수동 / 조정)</string>
+    <string name="split_dish_item_label">메뉴 / 품목</string>
+    <string name="split_add_item_cd">품목 추가</string>
+    <string name="split_merchant_title_label">가맹점 / 영수증 제목</string>
+    <string name="split_tip_chip">팁 %1$d%%</string>
+    <string name="split_by_claim">선택별</string>
+    <string name="split_claiming_as_diner">선택 중인 참여자</string>
+    <string name="split_proportional_header">비례 분할 (최대 잔여법)</string>
+    <string name="split_unclaimed_btn">미지정 균등 분할</string>
+    <string name="split_unclaimed_remaining">미지정 품목 잔액: %1$s</string>
+    <string name="split_items_tax_tip_format">품목 %1$s + 세금/팁 %2$s</string>
+
+    <!-- Budgets & Vault Screen -->
+    <string name="budgets_eyebrow">예산, 세무 &amp; 다중 통화</string>
+    <string name="budgets_title">월간 예산 &amp; 보관함</string>
+    <string name="budgets_category_header">월간 카테고리 예산 (막대를 탭하여 한도 수정)</string>
+    <string name="budgets_rates_header">오프라인 32개국 환율표 (탭하여 로컬 재정의)</string>
+    <string name="budgets_convert_from_title">변환 기준 통화</string>
+    <string name="budgets_convert_to_title">변환 대상 통화</string>
+    <string name="budgets_custom_rate_region">%1$s • 사용자 지정 환율</string>
+    <string name="budgets_rate_per_usd">%1$s / USD</string>
+    <string name="budgets_status_over">초과</string>
+    <string name="budgets_status_warn">주의</string>
+    <string name="budgets_status_ok">양호</string>
+    <string name="budgets_bar_state_desc">%1$s, %2$d퍼센트 사용</string>
+    <string name="budgets_bar_title_format">%1$s [%2$s]</string>
+    <string name="budgets_tax_folder_header">PRO 일괄 여행 및 세무 폴더</string>
+    <string name="budgets_tax_receipts_count">세금 공제 가능 영수증 %1$d건</string>
+    <string name="budgets_unlock_batch_pdf">일괄 처리 &amp; PDF 잠금 해제</string>
+    <string name="budgets_batch_import">일괄 가져오기</string>
+    <string name="budgets_batch_demo">일괄 데모</string>
+    <string name="budgets_tax_pdf">세무 PDF</string>
+    <string name="budgets_tax_csv">세무 CSV</string>
+    <string name="budgets_converter_header">오프라인 다중 통화 계산기 (32개 통화)</string>
+    <string name="budgets_from_code">원래 통화 %1$s</string>
+    <string name="budgets_to_code">변환 통화 %1$s</string>
+    <string name="budgets_swap_currencies_cd">통화 맞바꾸기</string>
+    <string name="budgets_amount_label">금액 (%1$s)</string>
+    <string name="budgets_edit_title">%1$s 예산</string>
+    <string name="budgets_monthly_limit_label">월간 한도 (%1$s)</string>
+    <string name="budgets_err_non_negative">0 이상의 올바른 금액을 입력하세요.</string>
+    <string name="budgets_edit_rate_title">%1$s 오프라인 환율</string>
+    <string name="budgets_edit_rate_desc">1 USD당 %1$s 단위 (여행 및 예산 오프라인 계산에 사용):</string>
+    <string name="budgets_rate_per_1_usd">1 USD당 %1$s</string>
+    <string name="budgets_err_positive_rate">양수의 환율을 입력하세요.</string>
+    <string name="budgets_save_rate">환율 저장</string>
+
+    <!-- Settings & Legal -->
+    <string name="settings_eyebrow">계정, 플랜 &amp; 백업</string>
+    <string name="settings_title">설정</string>
+    <string name="settings_configure_local_profile">로컬 프로필 설정</string>
+    <string name="settings_sign_in_or_create">로그인 또는 계정 만들기</string>
+    <string name="settings_google_btn">Google</string>
+    <string name="settings_last_snapshot">마지막 스냅샷: %1$s</string>
+    <string name="settings_sync_now">지금 동기화</string>
+    <string name="settings_log_out">로그아웃</string>
+    <string name="settings_delete_account_data">계정 및 클라우드 데이터 삭제</string>
+    <string name="settings_default_currency_title">기본 장부 통화</string>
+    <string name="settings_local_foss_user_default">로컬 FOSS 사용자</string>
+    <string name="settings_local_foss_profile_title">로컬 FOSS 프로필</string>
+    <string name="settings_offline_demo_profile_title">오프라인 데모 프로필</string>
+    <string name="settings_display_name_label">표시 이름</string>
+    <string name="settings_email_identifier_label">이메일 / 식별자</string>
+    <string name="settings_save_profile">프로필 저장</string>
+    <string name="settings_pro_active_title">SplitLedger Pro Vision 활성</string>
+    <string name="settings_free_active_title">SplitLedger 무료 플랜</string>
+    <string name="settings_pro_active_desc">품목별 OCR, 탭하여 선택 박스, PDF 세무 패킷이 모두 잠금 해제되었습니다.</string>
+    <string name="settings_free_active_desc">무료와 Pro Vision 기능을 비교하거나 월간 및 평생 플랜을 살펴보세요.</string>
+    <string name="settings_manage_plan">플랜 관리</string>
+    <string name="settings_upgrade_compare">업그레이드 및 비교</string>
+    <string name="settings_preferences_header">환경 설정</string>
+    <string name="settings_haptics_title">햅틱 피드백</string>
+    <string name="settings_haptics_desc">영수증 품목을 선택하거나 정산할 때 섬세한 진동 피드백 제공</string>
+    <string name="settings_dynamic_color_title">Material You 다이나믹 팔레트</string>
+    <string name="settings_dynamic_color_desc">스위스 유틸리티 색상 위에 Android 12+ 배경화면 색조 선택 적용</string>
+    <string name="settings_appearance_theme">화면 테마</string>
+    <string name="settings_all_32_currencies">전체 32개…</string>
+    <string name="settings_tip_tax_presets" formatted="false">기본 팁 % 및 세금 % 프리셋</string>
+    <string name="settings_tip_chip">팁 %1$d%%</string>
+    <string name="settings_tax_chip">세금 %1$d%%</string>
+    <string name="settings_data_privacy_header">데이터 및 개인정보</string>
+    <string name="settings_export_json">JSON 내보내기</string>
+    <string name="settings_export_all_csv">모든 지출 내보내기 (.csv)</string>
+    <string name="settings_clear_cache">임시 내보내기 캐시 지우기</string>
+    <string name="settings_privacy_policy">개인정보 처리방침</string>
+    <string name="settings_terms_of_service">이용약관</string>
+    <string name="settings_edition_foss">오픈소스 FOSS 에디션</string>
+    <string name="settings_edition_play">Google Play 에디션</string>
+    <string name="settings_about_header">정보 및 지원</string>
+    <string name="settings_version_edition">SplitLedger %1$s · %2$s</string>
+    <string name="settings_tracked_locally">로컬 기록: 그룹 %1$d개, 지출 %2$d건</string>
+    <string name="settings_github_releases">GitHub Releases</string>
+    <string name="settings_rate_app">앱 평가하기</string>
+    <string name="settings_share_app">앱 공유하기</string>
+    <string name="settings_share_text">오프라인으로 영수증을 스캔하고 더치페이를 정산하는 SplitLedger: %1$s</string>
+    <string name="settings_share_subject">SplitLedger — 오프라인 지출 및 영수증 정산 앱</string>
+    <string name="settings_share_chooser">SplitLedger 공유</string>
+    <string name="settings_feedback">의견 보내기</string>
+    <string name="settings_open_source_licenses">오픈소스 라이선스</string>
+    <string name="settings_dev_tools_title">개발자 / 미리보기 도구</string>
+    <string name="settings_dev_tools_subtitle">탭하여 오프라인 등급 전환 및 데모 프로필 설정 열기</string>
+    <string name="settings_collapse_cd">접기</string>
+    <string name="settings_expand_cd">펼치기</string>
+    <string name="settings_preview_mode_title">미리보기 모드 (Free &lt;-&gt; Pro)</string>
+    <string name="settings_preview_mode_subtitle">로컬에서 무료 버전과 Pro Vision 워크플로를 전환합니다</string>
+    <string name="settings_configure_demo_profile">로컬 데모 프로필 설정</string>
+    <string name="settings_err_no_browser">링크를 열 수 있는 브라우저가 없습니다.</string>
+    <string name="settings_feedback_subject">SplitLedger 피드백 (%1$s)</string>
+    <string name="settings_err_no_email">이메일 앱을 찾을 수 없습니다 — GitHub Issues를 통해 의견을 공유해 주세요.</string>
+
+    <!-- Legal & Account Dialogs -->
+    <string name="privacy_heading_storage">로컬 우선 장부 저장</string>
+    <string name="privacy_body_storage">지출 그룹, 잔액, 정산 내역 및 영수증 스캔본은 모두 기기 내 데이터베이스에 로컬로 저장됩니다. 계정을 만들지 않고도 바로 사용할 수 있습니다.</string>
+    <string name="privacy_heading_camera">카메라, 갤러리 및 공유된 영수증</string>
+    <string name="privacy_body_camera">SplitLedger로 스캔하거나 공유한 영수증 이미지와 PDF는 품목과 합계를 추출하기 위해 기기 내에서만 로컬 처리됩니다. 임시 공유 복사본은 언제든지 삭제할 수 있습니다.</string>
+    <string name="privacy_heading_cloud">선택적 클라우드 백업 및 계정 삭제</string>
+    <string name="privacy_body_cloud_foss">이 오픈소스 FOSS 에디션에는 광고 SDK, 분석 도구 또는 네트워크 추적이 전혀 포함되어 있지 않습니다. JSON 및 CSV 내보내기로 백업을 직접 관리할 수 있습니다.</string>
+    <string name="privacy_body_cloud_play">Google 또는 이메일/비밀번호로 선택적 로그인을 하면 SplitLedger는 회원님의 계정 전용 Firebase 테넌트 및 데이터베이스에 독립된 JSON 백업 스냅샷을 저장합니다. 설정에서 언제든지 로그아웃하거나 클라우드 계정 및 백업을 영구 삭제할 수 있습니다.</string>
+    <string name="terms_heading_utility">개인 및 그룹 지출 관리 도구</string>
+    <string name="terms_body_utility">SplitLedger는 그룹 청구서 기록, 최소 통화 단위까지의 정확한 영수증 분할, 정산 간소화를 돕습니다. 송금 전에 스캔된 총액을 항상 확인해 주세요.</string>
+    <string name="terms_heading_rates">환율 및 세무 참고 정보</string>
+    <string name="terms_body_rates">오프라인 환율은 여행마다 수동으로 수정할 수 있는 내장 추정치입니다. 내보낸 PDF 및 CSV 패킷은 정리용 보조 자료이며 공식 세무 자문이 아닙니다.</string>
+    <string name="terms_heading_subs">구독 및 오픈소스 코드</string>
+    <string name="terms_body_subs">Google Play의 선택적 Pro 구독은 갱신 최소 24시간 전에 Play 정기 결제에서 취소하지 않으면 자동 갱신됩니다. Apache 2.0 라이선스로 제공됩니다.</string>
+    <string name="licenses_intro">SplitLedger는 다음 오픈소스 라이브러리로 제작되었습니다:</string>
+    <string name="licenses_list">• Kotlin, Coroutines &amp; Serialization (Apache 2.0)\n• AndroidX Compose, Material 3, Room, DataStore &amp; CameraX (Apache 2.0)\n• Google Play services &amp; Firebase Android SDK (Play 에디션 전용)</string>
+    <string name="currency_search_label">32개 통화 검색</string>
+    <string name="currency_active_badge">사용 중</string>
+    <string name="logout_dialog_title">SplitLedger 동기화에서 로그아웃할까요?</string>
+    <string name="logout_dialog_body">%1$s에서 로그아웃됩니다. 모든 그룹, 지출, 정산 및 영수증 파일은 기기에 오프라인으로 안전하게 유지됩니다.</string>
+    <string name="clear_cache_dialog_title">임시 캐시를 지울까요?</string>
+    <string name="clear_cache_dialog_body">임시로 내보낸 JSON/CSV/PDF 공유 파일과 공유 가져오기 복사본을 삭제합니다. 저장된 그룹, 지출 및 보관된 영수증 이미지는 그대로 유지됩니다.</string>
+    <string name="clear_cache_confirm">캐시 지우기</string>
+    <string name="delete_step1_title">계정 및 클라우드 백업을 삭제할까요?</string>
+    <string name="delete_step1_body">계정을 삭제하면 Firebase 로그인 정보와 클라우드 스냅샷 백업이 영구적으로 삭제됩니다. 이 기기의 로컬 장부 데이터는 오프라인용으로 그대로 남습니다.</string>
+    <string name="delete_step2_title">계정 영구 삭제</string>
+    <string name="delete_step2_body">이 작업은 되돌릴 수 없습니다. 클라우드 백업을 삭제하고 지금 SplitLedger 계정을 영구 삭제할까요?</string>
+    <string name="delete_forever_btn">영구 삭제</string>
+    <string name="delete_keep_account_btn">계정 유지</string>
+    <string name="delete_deleting_title">계정 삭제 중</string>
+    <string name="delete_deleting_body">클라우드 백업 스냅샷과 계정 자격 증명을 삭제하는 중…</string>
+    <string name="reauth_title">삭제를 위한 본인 확인</string>
+    <string name="reauth_body">보안을 위해 계정을 삭제하기 전에 %1$s의 본인 확인을 진행하세요.</string>
+    <string name="reauth_password_label">현재 비밀번호</string>
+    <string name="password_hide_cd">비밀번호 숨기기</string>
+    <string name="password_show_cd">비밀번호 표시</string>
+    <string name="reauth_verify_delete">확인 및 삭제</string>
+    <string name="reauth_verify_google">Google로 확인</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_title_local">로컬 프로필</string>
+    <string name="auth_title_cloud">계정 및 클라우드 동기화</string>
+    <string name="auth_hero_title_foss" formatted="false">100% 기기 내 처리 &amp; 재현 가능 빌드</string>
+    <string name="auth_hero_title_play">선택적 비공개 클라우드 백업</string>
+    <string name="auth_hero_desc_foss">이 F-Droid FOSS 에디션은 외부 서버에 전혀 연결되지 않습니다. 언제든지 휴대 가능한 JSON 또는 CSV 백업을 내보낼 수 있습니다.</string>
+    <string name="auth_hero_desc_play">모든 핵심 영수증 스캔과 장부 기능은 평생 오프라인으로 작동합니다. 여러 기기 간 암호화된 클라우드 백업이 필요할 때만 로그인하세요.</string>
+    <string name="auth_return_settings">설정으로 돌아가기</string>
+    <string name="auth_continue_offline_no_acct">오프라인으로 계속 (계정 불필요)</string>
+    <string name="auth_or_use_email">또는 이메일 사용</string>
+    <string name="auth_full_name_label">이름</string>
+    <string name="auth_email_label">이메일 주소</string>
+    <string name="auth_password_label">비밀번호</string>
+    <string name="auth_forgot_password">비밀번호를 잊으셨나요?</string>
+    <string name="auth_create_account">계정 만들기</string>
+    <string name="auth_sign_in_email">이메일로 로그인</string>
+    <string name="auth_sign_in">로그인</string>
+    <string name="auth_reset_password_title">비밀번호 재설정</string>
+    <string name="auth_reset_password_desc">이메일 주소를 입력하면 비밀번호 재설정 링크를 보내드립니다.</string>
+    <string name="auth_send_reset_link">재설정 링크 보내기</string>
+    <string name="auth_err_valid_email">유효한 이메일 주소를 입력하세요.</string>
+    <string name="auth_err_full_name">이름을 입력하세요 (2자 이상).</string>
+    <string name="auth_err_password_min">비밀번호는 최소 %1$d자 이상이어야 합니다.</string>
+    <string name="auth_offline_identity_header">오프라인 프로필 정보</string>
+    <string name="auth_offline_identity_desc">내보낸 장부 JSON 파일에 포함될 로컬 표시 라벨을 설정합니다.</string>
+    <string name="auth_active_profile_format">활성 프로필: %1$s (%2$s)</string>
+    <string name="auth_clear_local_profile">로컬 프로필 지우기</string>
+    <string name="auth_local_identifier_label">로컬 식별자</string>
+    <string name="auth_save_local_profile">로컬 프로필 저장</string>
+    <string name="auth_continue_offline">오프라인으로 계속</string>
+    <string name="auth_continue_google">Google로 계속하기</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_screen_title">SplitLedger Pro</string>
+    <string name="sub_hero_desc" formatted="false">자동 영수증 품목 OCR, 탭하여 선택 오버레이, 일괄 PDF 세무 패킷 — 기기에서 100% 오프라인으로 처리됩니다.</string>
+    <string name="sub_current_pro">현재 플랜: SplitLedger Pro Vision</string>
+    <string name="sub_current_free">현재 플랜: SplitLedger 무료</string>
+    <string name="sub_desc_pro_live">모든 Pro Vision 및 일괄 여행 도구가 잠금 해제되었습니다.</string>
+    <string name="sub_desc_pro_preview">OCR, 탭하여 선택, PDF 번들 전반에서 Pro Vision 미리보기가 로컬로 활성화되어 있습니다.</string>
+    <string name="sub_desc_free_live">핵심 오프라인 장부와 수동 정산은 영구 무료로 포함됩니다.</string>
+    <string name="sub_desc_free_preview">핵심 기능을 무료로 이용하거나 아래에서 언제든 Pro Vision 미리보기를 활성화하세요.</string>
+    <string name="sub_choose_plan">플랜 선택</string>
+    <string name="sub_matrix_header">무료 VS PRO 비교</string>
+    <string name="sub_col_free">무료</string>
+    <string name="sub_col_pro">Pro</string>
+    <string name="sub_feat_1">무제한 그룹 및 정산 간소화</string>
+    <string name="sub_feat_2">수동 영수증 분할 및 JSON/CSV 내보내기</string>
+    <string name="sub_feat_3">세계 32개 통화 오프라인 환산</string>
+    <string name="sub_feat_4">기기 내 품목별 영수증 줄 OCR</string>
+    <string name="sub_feat_5">영수증 위 탭하여 선택 영역 박스</string>
+    <string name="sub_feat_6">여행 영수증 일괄 스캔 및 PDF 번들</string>
+    <string name="sub_included_cd">포함됨</string>
+    <string name="sub_not_included_cd">미포함</string>
+    <string name="sub_cta_upgrade">업그레이드 · %1$s (%2$s)</string>
+    <string name="sub_cta_return_free">무료 등급으로 돌아가기</string>
+    <string name="sub_cta_activate_preview">Pro Vision 미리보기 활성화</string>
+    <string name="sub_restore_purchases">구매 내역 복원</string>
+    <string name="sub_legal_foss">오픈소스 FOSS 빌드 — 추적이나 독점 SDK 없이 핵심 기능이 무료로 제공됩니다.</string>
+    <string name="sub_legal_play">Play 스토어 구독은 현재 결제 기간 종료 최소 24시간 전에 취소하지 않으면 자동 갱신됩니다.</string>
+
+    <!-- Glance Widget -->
+    <string name="widget_ready_offline">오프라인 준비됨</string>
+    <string name="widget_owed_to_you">받을 금액</string>
+    <string name="widget_you_owe">보낼 금액</string>
+    <string name="widget_all_settled">모두 정산됨</string>
+    <string name="widget_month_transfers">이번 달: %1$s  •  이체 %2$d건</string>
+    <string name="widget_scan_receipt">영수증 스캔</string>
+    <string name="widget_add_expense">+ 지출 추가</string>
+</resources>

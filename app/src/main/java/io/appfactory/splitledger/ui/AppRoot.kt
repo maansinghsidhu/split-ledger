@@ -26,6 +26,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -184,18 +185,19 @@ private fun SplitLedgerBottomBar(
     NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
         SplitLedgerDestination.entries.forEach { dest ->
             val selected = currentRoute == dest.route
+            val label = stringResource(dest.labelRes)
             NavigationBarItem(
                 selected = selected,
                 onClick = { onNavigate(dest) },
                 icon = {
                     Icon(
                         imageVector = if (selected) dest.selectedIcon else dest.icon,
-                        contentDescription = dest.label,
+                        contentDescription = label,
                     )
                 },
                 label = {
                     Text(
-                        text = dest.label,
+                        text = label,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -216,18 +218,19 @@ private fun SplitLedgerNavRail(
     ) {
         SplitLedgerDestination.entries.forEach { dest ->
             val selected = currentRoute == dest.route
+            val label = stringResource(dest.labelRes)
             NavigationRailItem(
                 selected = selected,
                 onClick = { onNavigate(dest) },
                 icon = {
                     Icon(
                         imageVector = if (selected) dest.selectedIcon else dest.icon,
-                        contentDescription = dest.label,
+                        contentDescription = label,
                     )
                 },
                 label = {
                     Text(
-                        text = dest.label,
+                        text = label,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

@@ -1,0 +1,447 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">分账账本</string>
+    <string name="widget_description">旅行与月度结算摘要，含一键扫描收据快捷方式</string>
+    <string name="shortcut_scan_short">扫描收据</string>
+    <string name="shortcut_scan_long">扫描并分摊收据</string>
+    <string name="shortcut_add_short">记一笔</string>
+    <string name="shortcut_add_long">记录新支出</string>
+    <string name="shortcut_settle_short">立即结清</string>
+    <string name="shortcut_settle_long">查看余额并结清</string>
+
+    <!-- Navigation Destinations -->
+    <string name="nav_ledger">账本</string>
+    <string name="nav_scan">扫描</string>
+    <string name="nav_budgets">预算</string>
+    <string name="nav_settings">设置</string>
+
+    <!-- Common Actions & Labels -->
+    <string name="action_cancel">取消</string>
+    <string name="action_close">关闭</string>
+    <string name="action_back">返回</string>
+    <string name="action_done">完成</string>
+    <string name="action_save">保存</string>
+    <string name="action_create">创建</string>
+    <string name="action_add">添加</string>
+    <string name="action_remove">移除</string>
+    <string name="action_reset">重置</string>
+    <string name="action_continue">继续</string>
+    <string name="action_undo">撤销</string>
+    <string name="action_restore">恢复</string>
+    <string name="tier_pro_vision">PRO VISION</string>
+    <string name="tier_free">免费版</string>
+    <string name="label_member_fallback">成员</string>
+    <string name="label_self_fallback">自己</string>
+    <string name="label_personal">个人</string>
+    <string name="label_group_fallback">群组</string>
+    <string name="label_ledger_fallback">账本</string>
+    <string name="error_shared_receipt_too_large">分享的收据过大（上限 25 MB）或无法读取。</string>
+
+    <!-- Domain: Split Modes -->
+    <string name="split_mode_equal">均摊</string>
+    <string name="split_mode_unequal">按金额</string>
+    <string name="split_mode_percentage">按百分比</string>
+    <string name="split_mode_shares">按份数</string>
+    <string name="split_mode_itemized">按明细</string>
+
+    <!-- Domain: Expense Categories -->
+    <string name="category_dining">餐饮与咖啡</string>
+    <string name="category_groceries">生鲜日用</string>
+    <string name="category_transit">交通与加油</string>
+    <string name="category_travel_lodging">旅行与住宿</string>
+    <string name="category_utilities">水电与居家</string>
+    <string name="category_entertainment">休闲娱乐</string>
+    <string name="category_health">医疗与药房</string>
+    <string name="category_shopping">购物消费</string>
+    <string name="category_business_tax">商务与税务</string>
+    <string name="category_other">其他</string>
+
+    <!-- Domain: Demo Receipts -->
+    <string name="demo_bistro_ramen_title">Bistro Ramen &amp; Izakaya</string>
+    <string name="demo_bistro_ramen_subtitle" formatted="false">4人晚餐 • 税费 + 18% 小费</string>
+    <string name="demo_trader_joes_title">Trader Joe\'s #104</string>
+    <string name="demo_trader_joes_subtitle">共同采买 • 7件商品</string>
+    <string name="demo_zurich_cafe_title">Cafe Odeon Zurich</string>
+    <string name="demo_zurich_cafe_subtitle" formatted="false">旅行午餐 • CHF + 7.7% 增值税</string>
+    <string name="demo_office_hardware_title">Staples Business #412</string>
+    <string name="demo_office_hardware_subtitle">可抵税办公用品</string>
+
+    <!-- Billing Plans -->
+    <string name="plan_monthly_title">月度方案</string>
+    <string name="plan_monthly_price">$3.99 / 月</string>
+    <string name="plan_monthly_note">按月灵活订阅</string>
+    <string name="plan_yearly_title">年度方案</string>
+    <string name="plan_yearly_price">$26.99 / 年</string>
+    <string name="plan_yearly_note">按年计费，折合 $2.25/月</string>
+    <string name="plan_yearly_badge" formatted="false">省 44%</string>
+    <string name="plan_lifetime_title">终身买断</string>
+    <string name="plan_lifetime_price">$59.99 买断</string>
+    <string name="plan_lifetime_note">一次性购买，永不续费</string>
+    <string name="plan_lifetime_badge">一次买断</string>
+
+    <!-- Language Picker -->
+    <string name="language_system_default">跟随系统</string>
+    <string name="settings_language_title">语言</string>
+    <string name="settings_language_change">更改</string>
+    <string name="settings_language_dialog_title">选择语言</string>
+
+    <!-- Theme Modes -->
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+
+    <!-- Shared Receipt & Pro Sheet Components -->
+    <string name="pro_sheet_title">SplitLedger Pro Vision</string>
+    <string name="pro_sheet_desc_billing">解锁端侧逐行收据 OCR、点选认领（Tap-to-Claim）交互叠加层及批量税务导出包。</string>
+    <string name="pro_sheet_desc_preview">使用本地 Pro 预览体验逐行收据 OCR、点选认领框线及批量 PDF 税务导出包。</string>
+    <string name="pro_feature_1">一键逐行收据 OCR 及税费/小费智能解析</string>
+    <string name="pro_feature_2">直接在收据图像上点选菜品框的可视化分账</string>
+    <string name="pro_feature_3">端侧商户名称规范化与可抵税自动归类</string>
+    <string name="pro_feature_4">多张旅行收据批量扫描 + PDF/CSV 税务汇总包</string>
+    <string name="pro_action_keep_pro">保留 Pro</string>
+    <string name="pro_action_keep_free">保留免费版</string>
+    <string name="pro_action_switch_free">切换至免费版</string>
+    <string name="pro_action_preview_now">立即预览 Pro</string>
+
+    <!-- Camera Capture Pane -->
+    <string name="camera_align_hint">请将收据对齐取景框</string>
+    <string name="camera_capturing">正在拍摄…</string>
+    <string name="camera_snap_receipt">拍摄收据</string>
+    <string name="camera_pick_receipt_cd">选择收据照片</string>
+    <string name="camera_unavailable_msg">此设备暂不可用实时相机。请导入照片/PDF，或使用演示收据台测试。</string>
+    <string name="camera_permission_msg">授予相机权限以实时拍摄收据，或离线选取现有照片/PDF。</string>
+    <string name="camera_enable">启用相机</string>
+    <string name="camera_demo_bench">演示收据台</string>
+    <string name="camera_gallery_pdf">相册 / PDF</string>
+
+    <!-- Tap-to-Claim Receipt Overlay -->
+    <string name="overlay_title">点选认领 收据叠加层</string>
+    <string name="overlay_subtitle">先在下方选择一位成员，再直接点击收据上高亮显示的菜品框。</string>
+    <string name="overlay_receipt_cd">带有交互式认领框的已扫描收据</string>
+    <string name="overlay_active_diner_cd">当前选定成员 %1$s</string>
+    <string name="overlay_claim_item_cd">认领收据项目 %1$d %2$s %3$s</string>
+    <string name="overlay_unclaimed">未认领</string>
+    <string name="overlay_claimed">已认领</string>
+    <string name="overlay_claimed_by">由 %1$s 认领</string>
+    <string name="overlay_tap_badge">点选</string>
+    <string name="overlay_claimed_by_active">当前成员已认领</string>
+    <string name="overlay_unclaimed_tap">未认领 — 点击分配</string>
+
+    <!-- Ledger Screen -->
+    <string name="ledger_eyebrow">SplitLedger // 离线瑞士账本</string>
+    <string name="ledger_personal_title">个人账本</string>
+    <string name="ledger_group_chip_format">%1$s (%2$s)</string>
+    <string name="ledger_personal_only">仅限个人</string>
+    <string name="ledger_new_group">新建群组</string>
+    <string name="ledger_add_diner">成员</string>
+    <string name="ledger_scan_split">扫描与分账</string>
+    <string name="ledger_add_expense">记一笔</string>
+    <string name="ledger_sync_banner_foss_title">本地优先离线账本</string>
+    <string name="ledger_sync_banner_play_title">本地优先存储已启用</string>
+    <string name="ledger_sync_banner_foss_desc">随时可在设置中导出便携式 JSON 或 CSV 备份。</string>
+    <string name="ledger_sync_banner_play_desc">可在设置中按需开启云端备份与同步。</string>
+    <string name="ledger_sync_banner_backup">备份</string>
+    <string name="ledger_sync_banner_sync">同步</string>
+    <string name="ledger_sync_banner_dismiss_cd">关闭同步横幅</string>
+    <string name="ledger_personal_spend_mo">本月个人支出</string>
+    <string name="ledger_your_net_position">我的净额</string>
+    <string name="ledger_all_spaces_mo">全部空间 (月度)</string>
+    <string name="ledger_group_total">群组总计</string>
+    <string name="ledger_simplified_settlements">最简转账结算方案 (%1$d)</string>
+    <string name="ledger_csv_btn">CSV</string>
+    <string name="ledger_all_settled">%1$s 内的所有账目均已结清。</string>
+    <string name="ledger_transfer_arrow">%1$s → %2$s</string>
+    <string name="ledger_settle_btn">结清</string>
+    <string name="ledger_search_placeholder">搜索商户、标题或分类…</string>
+    <string name="ledger_no_matches_title">未找到匹配支出</string>
+    <string name="ledger_no_matches_desc">当前空间中没有与“%1$s”匹配的记录。</string>
+    <string name="ledger_clear_search">清除搜索筛选</string>
+    <string name="ledger_empty_title">你的离线收据账单还是空的。</string>
+    <string name="ledger_empty_desc">无每日上限记录无限个人或群组支出、拍摄收据，或加载“东京示例旅行”账本体验点选认领与债务简化。</string>
+    <string name="ledger_first_expense">+ 第一笔支出</string>
+    <string name="ledger_scan_receipt">扫描收据</string>
+    <string name="ledger_load_sample_trip">加载东京旅行示例账本</string>
+    <string name="ledger_paid_by">付款人: %1$s</string>
+    <string name="ledger_items_count">%1$d 项</string>
+    <string name="ledger_tax_tag">税务</string>
+    <string name="ledger_tape_header_format">%1$s • %2$s</string>
+    <string name="ledger_tape_header_right">%1$s 分摊</string>
+    <string name="ledger_png_card">PNG 卡片</string>
+    <string name="ledger_md_btn">MD</string>
+    <string name="ledger_delete_cd">删除 %1$s</string>
+    <string name="ledger_create_group_title">创建群组账本</string>
+    <string name="ledger_group_name_label">群组 / 旅行名称</string>
+    <string name="ledger_base_currency_label">基准币种（如 CNY, USD, JPY）</string>
+    <string name="ledger_diners_label">成员（用逗号分隔）</string>
+    <string name="ledger_default_diners">我, 子轩, 雨晴</string>
+    <string name="ledger_err_group_name">请输入群组或旅行名称。</string>
+    <string name="ledger_err_currency">请使用受支持的 3 位 ISO 币种代码（如 CNY, USD, JPY）。</string>
+    <string name="ledger_add_diner_title">向 %1$s 添加成员</string>
+    <string name="ledger_diner_name_label">成员名称</string>
+
+    <!-- Add Expense Sheet -->
+    <string name="add_expense_title">记录支出</string>
+    <string name="add_expense_err_load_file">无法加载收据文件（请检查 25 MB 限制）。</string>
+    <string name="add_expense_merchant_label">标题或商户</string>
+    <string name="add_expense_merchant_placeholder">如：超市采购、拉面馆晚餐</string>
+    <string name="add_expense_subtotal_label">小计 (%1$s)</string>
+    <string name="add_expense_apply_defaults">应用默认值（税 %1$d%% · 小费 %2$d%%）</string>
+    <string name="add_expense_total_exact">总计（精确金额）</string>
+    <string name="add_expense_tax_label">税费</string>
+    <string name="add_expense_service_label">服务费</string>
+    <string name="add_expense_tip_label">小费</string>
+    <string name="add_expense_category_label">分类</string>
+    <string name="add_expense_scope_group">群组: %1$s</string>
+    <string name="add_expense_scope_personal">仅限个人</string>
+    <string name="add_expense_tax_deductible">标记为可抵税 / 可报销</string>
+    <string name="add_expense_paid_by">付款人</string>
+    <string name="add_expense_split_method">分摊方式（税费与小费按比例分摊）</string>
+    <string name="add_expense_weight_label">权重</string>
+    <string name="add_expense_percent_symbol" formatted="false">%</string>
+    <string name="add_expense_receipt_attached">已附加收据</string>
+    <string name="add_expense_attach_receipt">附加收据 / PDF（免费）</string>
+    <string name="add_expense_save_btn">保存支出</string>
+    <string name="add_expense_currency_tap">币种（点击）</string>
+    <string name="add_expense_err_title">请输入支出标题或商户名称。</string>
+    <string name="add_expense_err_negative">金额、税费、服务费和小费不能为负数。</string>
+    <string name="add_expense_err_zero_total">请输入大于零的金额。</string>
+    <string name="add_expense_err_no_participant">请至少选择一位参与者。</string>
+    <string name="add_expense_err_negative_shares">参与者分摊份额不能为负数。</string>
+    <string name="add_expense_err_shares_mismatch">参与者分摊总和必须与支出总额一致。</string>
+    <string name="add_expense_err_percent_sum" formatted="false">百分比总和必须等于 100%。</string>
+    <string name="add_expense_err_positive_weights">请至少为一位成员输入正权重。</string>
+    <string name="add_expense_err_exact_sum">精确分摊金额之和必须等于小计或总计。</string>
+
+    <!-- Scan & Split Screen -->
+    <string name="split_eyebrow">逐项分账 &amp; OCR 实验室</string>
+    <string name="split_title">扫描并点选认领</string>
+    <string name="split_demo_bench_header">演示收据台（离线测试样本）</string>
+    <string name="split_run_ocr_btn">一键提取明细行 (OCR)</string>
+    <string name="split_upsell_title">Pro Vision：一键收据 OCR 与点选认领</string>
+    <string name="split_upsell_desc" formatted="false">手动逐项分账及税费/小费比例分配 100% 免费。可随时对比 Pro 方案或开启本地 Pro 预览。</string>
+    <string name="split_upsell_cta">查看 Pro Vision 方案</string>
+    <string name="split_save_to">保存到 %1$s</string>
+    <string name="split_export_png_cd">导出 PNG 收据卡片</string>
+    <string name="split_share_md_cd">分享 Markdown 分账表</string>
+    <string name="split_clear_draft">清空扫描草稿</string>
+    <string name="split_visual_overlay_chip">可视化收据叠加层</string>
+    <string name="split_line_list_chip">明细列表 (%1$d)</string>
+    <string name="split_remove_item_cd">移除 %1$s</string>
+    <string name="split_add_item_header">添加明细项（手动 / 调整）</string>
+    <string name="split_dish_item_label">菜品 / 项目</string>
+    <string name="split_add_item_cd">添加明细项</string>
+    <string name="split_merchant_title_label">商户 / 收据标题</string>
+    <string name="split_tip_chip">%1$d%% 小费</string>
+    <string name="split_by_claim">按认领</string>
+    <string name="split_claiming_as_diner">当前认领成员</string>
+    <string name="split_proportional_header">按比例分摊（最大余额法）</string>
+    <string name="split_unclaimed_btn">均摊未认领项</string>
+    <string name="split_unclaimed_remaining">剩余未认领项目: %1$s</string>
+    <string name="split_items_tax_tip_format">商品 %1$s + 税/小费 %2$s</string>
+
+    <!-- Budgets & Vault Screen -->
+    <string name="budgets_eyebrow">预算、税务与多币种</string>
+    <string name="budgets_title">月度预算与保险箱</string>
+    <string name="budgets_category_header">月度分类预算（点击进度条编辑上限）</string>
+    <string name="budgets_rates_header">离线 32 币种汇率表（点击本地覆盖）</string>
+    <string name="budgets_convert_from_title">源币种</string>
+    <string name="budgets_convert_to_title">目标币种</string>
+    <string name="budgets_custom_rate_region">%1$s • 自定义汇率</string>
+    <string name="budgets_rate_per_usd">%1$s / USD</string>
+    <string name="budgets_status_over">超支</string>
+    <string name="budgets_status_warn">预警</string>
+    <string name="budgets_status_ok">正常</string>
+    <string name="budgets_bar_state_desc">%1$s，已使用百分之 %2$d</string>
+    <string name="budgets_bar_title_format">%1$s [%2$s]</string>
+    <string name="budgets_tax_folder_header">PRO 批量旅行与税务文件夹</string>
+    <string name="budgets_tax_receipts_count">%1$d 张可抵税收据</string>
+    <string name="budgets_unlock_batch_pdf">解锁批量处理与 PDF</string>
+    <string name="budgets_batch_import">批量导入</string>
+    <string name="budgets_batch_demo">批量演示</string>
+    <string name="budgets_tax_pdf">税务 PDF</string>
+    <string name="budgets_tax_csv">税务 CSV</string>
+    <string name="budgets_converter_header">离线多币种换算器（32 种货币）</string>
+    <string name="budgets_from_code">从 %1$s</string>
+    <string name="budgets_to_code">到 %1$s</string>
+    <string name="budgets_swap_currencies_cd">互换币种</string>
+    <string name="budgets_amount_label">金额 (%1$s)</string>
+    <string name="budgets_edit_title">%1$s 预算</string>
+    <string name="budgets_monthly_limit_label">月度上限 (%1$s)</string>
+    <string name="budgets_err_non_negative">请输入有效的非负金额。</string>
+    <string name="budgets_edit_rate_title">%1$s 离线汇率</string>
+    <string name="budgets_edit_rate_desc">每 1 USD 折合 %1$s 单位（用于离线旅行与预算计算）:</string>
+    <string name="budgets_rate_per_1_usd">每 1 USD 折合 %1$s</string>
+    <string name="budgets_err_positive_rate">请输入大于零的汇率。</string>
+    <string name="budgets_save_rate">保存汇率</string>
+
+    <!-- Settings & Legal -->
+    <string name="settings_eyebrow">账户、方案与备份</string>
+    <string name="settings_title">设置</string>
+    <string name="settings_configure_local_profile">配置本地资料</string>
+    <string name="settings_sign_in_or_create">登录或创建账户</string>
+    <string name="settings_google_btn">Google</string>
+    <string name="settings_last_snapshot">上次快照: %1$s</string>
+    <string name="settings_sync_now">立即同步</string>
+    <string name="settings_log_out">退出登录</string>
+    <string name="settings_delete_account_data">删除账户与云端数据</string>
+    <string name="settings_default_currency_title">默认账本币种</string>
+    <string name="settings_local_foss_user_default">本地 FOSS 用户</string>
+    <string name="settings_local_foss_profile_title">本地 FOSS 资料</string>
+    <string name="settings_offline_demo_profile_title">离线演示资料</string>
+    <string name="settings_display_name_label">显示名称</string>
+    <string name="settings_email_identifier_label">邮箱 / 标识符</string>
+    <string name="settings_save_profile">保存资料</string>
+    <string name="settings_pro_active_title">SplitLedger Pro Vision 已启用</string>
+    <string name="settings_free_active_title">SplitLedger 免费方案</string>
+    <string name="settings_pro_active_desc">逐行 OCR、点选认领框线及 PDF 税务数据包已全部解锁。</string>
+    <string name="settings_free_active_desc">对比免费版与 Pro Vision 功能，或了解月度与终身买断方案。</string>
+    <string name="settings_manage_plan">管理方案</string>
+    <string name="settings_upgrade_compare">升级与对比</string>
+    <string name="settings_preferences_header">偏好设置</string>
+    <string name="settings_haptics_title">触觉反馈</string>
+    <string name="settings_haptics_desc">认领收据项目或结清账目时提供细腻的震动确认</string>
+    <string name="settings_dynamic_color_title">Material You 动态取色</string>
+    <string name="settings_dynamic_color_desc">可选在瑞士实用配色之上应用 Android 12+ 壁纸色调</string>
+    <string name="settings_appearance_theme">外观主题</string>
+    <string name="settings_all_32_currencies">全部 32 种…</string>
+    <string name="settings_tip_tax_presets" formatted="false">默认小费 % 与税率 % 预设</string>
+    <string name="settings_tip_chip">小费 %1$d%%</string>
+    <string name="settings_tax_chip">税率 %1$d%%</string>
+    <string name="settings_data_privacy_header">数据与隐私</string>
+    <string name="settings_export_json">导出 JSON</string>
+    <string name="settings_export_all_csv">导出全部支出 (.csv)</string>
+    <string name="settings_clear_cache">清除临时导出缓存</string>
+    <string name="settings_privacy_policy">隐私政策</string>
+    <string name="settings_terms_of_service">服务条款</string>
+    <string name="settings_edition_foss">开源 FOSS 版</string>
+    <string name="settings_edition_play">Google Play 版</string>
+    <string name="settings_about_header">关于与支持</string>
+    <string name="settings_version_edition">SplitLedger %1$s · %2$s</string>
+    <string name="settings_tracked_locally">本地已记录: %1$d 个群组，%2$d 笔支出</string>
+    <string name="settings_github_releases">GitHub Releases</string>
+    <string name="settings_rate_app">为应用评分</string>
+    <string name="settings_share_app">分享应用</string>
+    <string name="settings_share_text">用 SplitLedger 离线扫描收据并轻松分账: %1$s</string>
+    <string name="settings_share_subject">SplitLedger — 离线支出与收据分账应用</string>
+    <string name="settings_share_chooser">分享 SplitLedger</string>
+    <string name="settings_feedback">意见反馈</string>
+    <string name="settings_open_source_licenses">开源许可</string>
+    <string name="settings_dev_tools_title">开发者 / 预览工具</string>
+    <string name="settings_dev_tools_subtitle">点击展开离线版本切换与演示资料设置</string>
+    <string name="settings_collapse_cd">收起</string>
+    <string name="settings_expand_cd">展开</string>
+    <string name="settings_preview_mode_title">预览模式（Free &lt;-&gt; Pro）</string>
+    <string name="settings_preview_mode_subtitle">在本地自由切换免费版与 Pro Vision 功能体验</string>
+    <string name="settings_configure_demo_profile">配置本地演示资料</string>
+    <string name="settings_err_no_browser">没有可用于打开链接的浏览器。</string>
+    <string name="settings_feedback_subject">SplitLedger 反馈 (%1$s)</string>
+    <string name="settings_err_no_email">未找到邮件应用 — 请前往 GitHub Issues 提交反馈。</string>
+
+    <!-- Legal & Account Dialogs -->
+    <string name="privacy_heading_storage">本地优先账本存储</string>
+    <string name="privacy_body_storage">您的支出群组、余额、结算记录和收据扫描件均保存在设备本地数据库中。SplitLedger 无需注册账户即可直接离线使用。</string>
+    <string name="privacy_heading_camera">相机、相册与分享的收据</string>
+    <string name="privacy_body_camera">您在 SplitLedger 中扫描或分享的收据图片与 PDF 仅在设备端本地处理，用于提取明细项和总额。临时分享副本可随时清除。</string>
+    <string name="privacy_heading_cloud">可选云端备份与账户删除</string>
+    <string name="privacy_body_cloud_foss">此开源 FOSS 版不包含任何广告 SDK、统计分析或网络追踪。您可使用 JSON 和 CSV 导出自主管理便携备份。</string>
+    <string name="privacy_body_cloud_play">如果您选择使用 Google 或邮箱/密码登录，SplitLedger 会在专属的 Firebase 租户及数据库中为您的账户存储隔离的 JSON 备份快照。您随时可在设置中退出登录或永久删除云端账户与备份。</string>
+    <string name="terms_heading_utility">个人与群组支出实用工具</string>
+    <string name="terms_body_utility">SplitLedger 帮助群组记录账单、精确到最小货币单位拆分收据并简化结算。请在转账付款前务必核对扫描识别的总金额。</string>
+    <string name="terms_heading_rates">汇率与税务参考</string>
+    <string name="terms_body_rates">离线汇率为内置参考估值，您可按每次旅行手动覆盖调整。导出的 PDF 与 CSV 数据包仅作为整理辅助记录，不构成正式税务建议。</string>
+    <string name="terms_heading_subs">订阅与开源代码</string>
+    <string name="terms_body_subs">Google Play 上的可选 Pro 订阅会自动续期，除非您在续期前至少 24 小时通过 Play 订阅管理取消。本项目基于 Apache 2.0 协议开源。</string>
+    <string name="licenses_intro">SplitLedger 基于以下开源库构建:</string>
+    <string name="licenses_list">• Kotlin, Coroutines &amp; Serialization (Apache 2.0)\n• AndroidX Compose, Material 3, Room, DataStore &amp; CameraX (Apache 2.0)\n• Google Play services &amp; Firebase Android SDK（仅 Play 版）</string>
+    <string name="currency_search_label">搜索 32 种货币</string>
+    <string name="currency_active_badge">当前使用</string>
+    <string name="logout_dialog_title">退出 SplitLedger 同步登录？</string>
+    <string name="logout_dialog_body">您将退出 %1$s。所有群组、支出、结算记录和收据文件均安全保留在您的设备本地离线存储中。</string>
+    <string name="clear_cache_dialog_title">清除临时缓存？</string>
+    <string name="clear_cache_dialog_body">这将删除临时导出的 JSON/CSV/PDF 分享文件及分享导入副本。已保存的群组、支出和收据图片均不受影响。</string>
+    <string name="clear_cache_confirm">清除缓存</string>
+    <string name="delete_step1_title">删除账户与云端备份？</string>
+    <string name="delete_step1_body">删除账户将永久移除您的 Firebase 登录凭证和云端快照备份。此设备上的本地账本数据仍可继续离线使用。</string>
+    <string name="delete_step2_title">永久删除账户</string>
+    <string name="delete_step2_body">此操作无法撤销。确认立即删除您的云端备份并注销 SplitLedger 账户吗？</string>
+    <string name="delete_forever_btn">永久删除</string>
+    <string name="delete_keep_account_btn">保留账户</string>
+    <string name="delete_deleting_title">正在删除账户</string>
+    <string name="delete_deleting_body">正在移除云端备份快照与账户凭证…</string>
+    <string name="reauth_title">验证身份以删除</string>
+    <string name="reauth_body">为确保安全，请在删除账户前验证 %1$s 的身份。</string>
+    <string name="reauth_password_label">当前密码</string>
+    <string name="password_hide_cd">隐藏密码</string>
+    <string name="password_show_cd">显示密码</string>
+    <string name="reauth_verify_delete">验证并删除</string>
+    <string name="reauth_verify_google">通过 Google 验证</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_title_local">本地资料</string>
+    <string name="auth_title_cloud">账户与云端同步</string>
+    <string name="auth_hero_title_foss" formatted="false">100% 端侧运行与可复现构建</string>
+    <string name="auth_hero_title_play">可选私人云端备份</string>
+    <string name="auth_hero_desc_foss">此 F-Droid FOSS 版永不连接外部服务器。随时导出便携式 JSON 或 CSV 备份。</string>
+    <string name="auth_hero_desc_play">所有核心收据扫描和账本功能永久支持离线运行。仅在需要跨设备加密云端备份时登录。</string>
+    <string name="auth_return_settings">返回设置</string>
+    <string name="auth_continue_offline_no_acct">离线继续（无需账户）</string>
+    <string name="auth_or_use_email">或使用邮箱</string>
+    <string name="auth_full_name_label">姓名</string>
+    <string name="auth_email_label">电子邮箱</string>
+    <string name="auth_password_label">密码</string>
+    <string name="auth_forgot_password">忘记密码？</string>
+    <string name="auth_create_account">创建账户</string>
+    <string name="auth_sign_in_email">使用邮箱登录</string>
+    <string name="auth_sign_in">登录</string>
+    <string name="auth_reset_password_title">重置密码</string>
+    <string name="auth_reset_password_desc">输入您的电子邮箱，我们将发送密码重置链接。</string>
+    <string name="auth_send_reset_link">发送重置链接</string>
+    <string name="auth_err_valid_email">请输入有效的电子邮箱地址。</string>
+    <string name="auth_err_full_name">请输入您的姓名（至少 2 个字符）。</string>
+    <string name="auth_err_password_min">密码长度必须至少为 %1$d 个字符。</string>
+    <string name="auth_offline_identity_header">离线资料身份</string>
+    <string name="auth_offline_identity_desc">自定义附加到导出账本 JSON 文件中的本地显示标签。</string>
+    <string name="auth_active_profile_format">当前资料: %1$s (%2$s)</string>
+    <string name="auth_clear_local_profile">清除本地资料</string>
+    <string name="auth_local_identifier_label">本地标识符</string>
+    <string name="auth_save_local_profile">保存本地资料</string>
+    <string name="auth_continue_offline">离线继续</string>
+    <string name="auth_continue_google">通过 Google 继续</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_screen_title">SplitLedger Pro</string>
+    <string name="sub_hero_desc" formatted="false">自动逐行收据 OCR、点选认领叠加层及批量 PDF 税务导出包 — 100% 在您的设备上离线处理。</string>
+    <string name="sub_current_pro">当前方案: SplitLedger Pro Vision</string>
+    <string name="sub_current_free">当前方案: SplitLedger 免费版</string>
+    <string name="sub_desc_pro_live">所有 Pro Vision 与批量旅行工具已解锁。</string>
+    <string name="sub_desc_pro_preview">Pro Vision 预览已在本地为 OCR、点选认领与 PDF 导出包启用。</string>
+    <string name="sub_desc_free_live">核心离线账本与手动分账永久免费。</string>
+    <string name="sub_desc_free_preview">免费使用核心功能，或随时在下方激活 Pro Vision 预览。</string>
+    <string name="sub_choose_plan">选择方案</string>
+    <string name="sub_matrix_header">免费版 VS PRO 对比</string>
+    <string name="sub_col_free">免费</string>
+    <string name="sub_col_pro">Pro</string>
+    <string name="sub_feat_1">无限群组与最简债务结算</string>
+    <string name="sub_feat_2">手动收据分摊与 JSON/CSV 导出</string>
+    <string name="sub_feat_3">支持全球 32 种货币的离线换算</string>
+    <string name="sub_feat_4">端侧逐行收据明细 OCR 识别</string>
+    <string name="sub_feat_5">收据图像点选认领高亮交互框</string>
+    <string name="sub_feat_6">旅行收据批量扫描与 PDF 汇总包</string>
+    <string name="sub_included_cd">已包含</string>
+    <string name="sub_not_included_cd">未包含</string>
+    <string name="sub_cta_upgrade">升级 · %1$s (%2$s)</string>
+    <string name="sub_cta_return_free">返回免费版</string>
+    <string name="sub_cta_activate_preview">激活 Pro Vision 预览</string>
+    <string name="sub_restore_purchases">恢复购买</string>
+    <string name="sub_legal_foss">开源 FOSS 构建 — 核心功能免费，绝无追踪或专有 SDK。</string>
+    <string name="sub_legal_play">Play 商店订阅会自动续费，除非您在当前计费周期结束前至少 24 小时取消。</string>
+
+    <!-- Glance Widget -->
+    <string name="widget_ready_offline">离线就绪</string>
+    <string name="widget_owed_to_you">应收净额</string>
+    <string name="widget_you_owe">应付净额</string>
+    <string name="widget_all_settled">已全部结清</string>
+    <string name="widget_month_transfers">本月: %1$s  •  %2$d 笔转账</string>
+    <string name="widget_scan_receipt">扫描收据</string>
+    <string name="widget_add_expense">+ 记一笔</string>
+</resources>

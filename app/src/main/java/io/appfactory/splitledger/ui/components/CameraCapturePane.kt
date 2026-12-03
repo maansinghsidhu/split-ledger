@@ -48,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
@@ -56,6 +57,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.appfactory.splitledger.R
 import java.io.File
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -149,7 +151,7 @@ private fun CameraLiveCaptureBody(
             shape = MaterialTheme.shapes.extraSmall,
         ) {
             Text(
-                text = "ALIGN RECEIPT INSIDE FRAME",
+                text = stringResource(R.string.camera_align_hint),
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
@@ -183,13 +185,13 @@ private fun CameraLiveCaptureBody(
         ) {
             Icon(Icons.Outlined.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
-            Text(if (isCapturing) "Capturing..." else "Snap Receipt")
+            Text(stringResource(if (isCapturing) R.string.camera_capturing else R.string.camera_snap_receipt))
         }
         OutlinedButton(
             onClick = onPickFromGallery,
             modifier = Modifier.heightIn(min = 48.dp),
         ) {
-            Icon(Icons.Outlined.PhotoLibrary, contentDescription = "Pick receipt photo")
+            Icon(Icons.Outlined.PhotoLibrary, contentDescription = stringResource(R.string.camera_pick_receipt_cd))
         }
     }
 }
@@ -283,11 +285,13 @@ private fun CameraFallbackContent(
     ) {
         Text(
             text =
-            if (cameraUnavailable) {
-                "Live camera is unavailable on this device. Import a photo/PDF or test with the Demo Receipt Bench."
-            } else {
-                "Grant camera access to snap receipts live, or pick an existing photo/PDF offline."
-            },
+            stringResource(
+                if (cameraUnavailable) {
+                    R.string.camera_unavailable_msg
+                } else {
+                    R.string.camera_permission_msg
+                },
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -299,19 +303,19 @@ private fun CameraFallbackContent(
                 Button(onClick = onRequestPermission, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Icon(Icons.Outlined.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Enable Camera")
+                    Text(stringResource(R.string.camera_enable))
                 }
             } else {
                 Button(onClick = onOpenSampleBench, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Icon(Icons.Outlined.ReceiptLong, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Demo Receipt Bench")
+                    Text(stringResource(R.string.camera_demo_bench))
                 }
             }
             OutlinedButton(onClick = onPickFromGallery, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                 Icon(Icons.Outlined.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Gallery / PDF")
+                Text(stringResource(R.string.camera_gallery_pdf))
             }
         }
     }

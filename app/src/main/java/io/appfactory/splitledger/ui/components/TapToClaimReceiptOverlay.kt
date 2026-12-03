@@ -17,12 +17,13 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -34,6 +35,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,6 +45,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -54,6 +57,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.appfactory.splitledger.R
 import io.appfactory.splitledger.domain.math.MoneyFormatter
 import io.appfactory.splitledger.domain.model.LedgerMember
 import io.appfactory.splitledger.domain.model.ReceiptLineItem
@@ -88,12 +92,12 @@ fun TapToClaimVisualReceiptOverlay(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(
-            text = "TAP-TO-CLAIM RECEIPT OVERLAY",
+            text = stringResource(R.string.overlay_title),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.primary,
         )
         Text(
-            text = "Select a diner below, then tap any highlighted dish box directly on the receipt.",
+            text = stringResource(R.string.overlay_subtitle),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -119,7 +123,7 @@ fun TapToClaimVisualReceiptOverlay(
                     val containerH = constraints.maxHeight.toFloat().coerceAtLeast(1f)
                     Image(
                         bitmap = receiptBitmap.asImageBitmap(),
-                        contentDescription = "Scanned receipt with interactive claim boxes",
+                        contentDescription = stringResource(R.string.overlay_receipt_cd),
                         contentScale = ContentScale.FillBounds,
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -171,6 +175,7 @@ private fun DinerClaimSelectorStrip(
         members.forEach { member ->
             val isSelected = member.id == activeClaimantId
             val dotColor = memberColorMap[member.id] ?: MaterialTheme.colorScheme.primary
+            val activeDinerDesc = stringResource(R.string.overlay_active_diner_cd, member.name)
             Surface(
                 modifier =
                 Modifier
@@ -178,7 +183,7 @@ private fun DinerClaimSelectorStrip(
                     .semantics {
                         role = Role.Tab
                         selected = isSelected
-                        contentDescription = "Active diner ${member.name}"
+                        contentDescription = activeDinerDesc
                     }
                     .clickable {
                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -316,18 +321,19 @@ private fun ReceiptOverlayBoundingBox(
     )
     val strokeColor = if (item.claimedByMemberIds.isNotEmpty()) primaryColor else MaterialTheme.colorScheme.tertiary
     val claimStateText = resolveClaimStateDescription(item.claimedByMemberIds, membersById)
+    val priceText = MoneyFormatter.formatMinor(item.lineTotalMinor, currencyCode)
+    val itemContentDesc = stringResource(R.string.overlay_claim_item_cd, index + 1, item.name, priceText)
 
     Box(
         modifier =
         Modifier
-            .offset { IntOffset(bounds.leftPx, bounds.touchTopPx) }
+            .absoluteOffset { IntOffset(bounds.leftPx, bounds.touchTopPx) }
             .widthIn(min = 48.dp)
             .size(width = bounds.widthDp, height = bounds.touchHeightDp)
             .semantics {
                 role = Role.Button
                 stateDescription = claimStateText
-                val priceText = MoneyFormatter.formatMinor(item.lineTotalMinor, currencyCode)
-                contentDescription = "Claim receipt item ${index + 1} ${item.name} $priceText"
+                contentDescription = itemContentDesc
             }
             .clickable {
                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -344,7 +350,7 @@ private fun ReceiptOverlayBoundingBox(
                 .heightIn(min = bounds.visualHeightDp)
                 .background(fill, RoundedCornerShape(4.dp))
                 .border(borderWidth, strokeColor, RoundedCornerShape(4.dp))
-                .padding(start = 6.dp, end = priceClearanceDp, top = 2.dp, bottom = 2.dp),
+                .absolutePadding(left = 6.dp, top = 2.dp, right = priceClearanceDp, bottom = 2.dp),
             contentAlignment = badgeAlignment,
         ) {
             ClaimBoxBadgeChips(item, memberColorMap, membersById)
@@ -364,7 +370,7 @@ private fun computePriceClearanceDp(bounds: OverlaySlotBounds): androidx.compose
 
 private fun badgeAlignmentFor(bounds: OverlaySlotBounds): Alignment {
     val narrowPriceColumn = bounds.spansPriceColumn && bounds.widthDp <= 120.dp
-    return if (narrowPriceColumn) Alignment.CenterStart else Alignment.CenterEnd
+    return if (narrowPriceColumn) AbsoluteAlignment.CenterLeft else AbsoluteAlignment.CenterRight
 }
 
 @Composable
@@ -378,13 +384,18 @@ private fun resolveBoxFillColor(
     else -> MaterialTheme.colorScheme.tertiary.copy(alpha = 0.08f)
 }
 
+@Composable
 private fun resolveClaimStateDescription(
     claimedIds: Set<Long>,
     membersById: Map<Long, LedgerMember>,
 ): String {
-    if (claimedIds.isEmpty()) return "Unclaimed"
+    if (claimedIds.isEmpty()) return stringResource(R.string.overlay_unclaimed)
     val names = claimedIds.mapNotNull { membersById[it]?.name }
-    return if (names.isEmpty()) "Claimed" else "Claimed by ${names.joinToString(", ")}"
+    return if (names.isEmpty()) {
+        stringResource(R.string.overlay_claimed)
+    } else {
+        stringResource(R.string.overlay_claimed_by, names.joinToString(", "))
+    }
 }
 
 @Composable
@@ -425,7 +436,7 @@ private fun ClaimBoxBadgeChips(
     } else {
         Surface(color = MaterialTheme.colorScheme.tertiaryContainer, shape = RoundedCornerShape(3.dp)) {
             Text(
-                text = "TAP",
+                text = stringResource(R.string.overlay_tap_badge),
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 12.sp),
                 fontWeight = FontWeight.Bold,
@@ -450,18 +461,20 @@ fun ClaimableReceiptItemRow(
     val membersById = members.associateBy { it.id }
     val isClaimedByActive = activeClaimantId != null && activeClaimantId in item.claimedByMemberIds
 
+    val stateDesc =
+        when {
+            isClaimedByActive -> stringResource(R.string.overlay_claimed_by_active)
+            item.claimedByMemberIds.isNotEmpty() -> stringResource(R.string.overlay_claimed)
+            else -> stringResource(R.string.overlay_unclaimed)
+        }
+
     Surface(
         modifier =
         modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .semantics {
-                stateDescription =
-                    when {
-                        isClaimedByActive -> "Claimed by active diner"
-                        item.claimedByMemberIds.isNotEmpty() -> "Claimed"
-                        else -> "Unclaimed"
-                    }
+                stateDescription = stateDesc
             }
             .clickable {
                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -520,19 +533,20 @@ private fun ClaimantNamePills(
     if (claimedIds.isEmpty()) {
         val unclaimedColor = if (isSystemInDarkTheme()) SplitAmberDark else SplitAmberTextLight
         Text(
-            text = "Unclaimed — tap to assign",
+            text = stringResource(R.string.overlay_unclaimed_tap),
             style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.Medium,
             color = unclaimedColor,
         )
     } else {
+        val fallbackMember = stringResource(R.string.label_member_fallback)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             claimedIds.forEach { claimantId ->
                 val dotColor = memberColorMap[claimantId] ?: MaterialTheme.colorScheme.primary
-                val name = membersById[claimantId]?.name ?: "Member"
+                val name = membersById[claimantId]?.name ?: fallbackMember
                 Surface(
                     color = dotColor.copy(alpha = 0.14f),
                     border = BorderStroke(1.dp, dotColor.copy(alpha = 0.65f)),

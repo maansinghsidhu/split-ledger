@@ -1,0 +1,447 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">سبليت ليدجر</string>
+    <string name="widget_description">ملخص أرصدة الرحلات والشهر مع اختصار مسح الإيصال بنقرة واحدة</string>
+    <string name="shortcut_scan_short">مسح إيصال</string>
+    <string name="shortcut_scan_long">مسح وتقسيم الإيصال</string>
+    <string name="shortcut_add_short">إضافة مصروف</string>
+    <string name="shortcut_add_long">تسجيل مصروف جديد</string>
+    <string name="shortcut_settle_short">تسوية</string>
+    <string name="shortcut_settle_long">عرض الأرصدة والتسوية</string>
+
+    <!-- Navigation Destinations -->
+    <string name="nav_ledger">السجل</string>
+    <string name="nav_scan">مسح</string>
+    <string name="nav_budgets">الميزانيات</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <!-- Common Actions & Labels -->
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_close">إغلاق</string>
+    <string name="action_back">رجوع</string>
+    <string name="action_done">تم</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_create">إنشاء</string>
+    <string name="action_add">إضافة</string>
+    <string name="action_remove">إزالة</string>
+    <string name="action_reset">إعادة تعيين</string>
+    <string name="action_continue">متابعة</string>
+    <string name="action_undo">تراجع</string>
+    <string name="action_restore">استعادة</string>
+    <string name="tier_pro_vision">PRO VISION</string>
+    <string name="tier_free">الخطة المجانية</string>
+    <string name="label_member_fallback">عضو</string>
+    <string name="label_self_fallback">أنا</string>
+    <string name="label_personal">شخصي</string>
+    <string name="label_group_fallback">مجموعة</string>
+    <string name="label_ledger_fallback">السجل</string>
+    <string name="error_shared_receipt_too_large">الإيصال المشترك كبير جدًا (الحد الأقصى 25 ميجابايت) أو تعذرت قراءته.</string>
+
+    <!-- Domain: Split Modes -->
+    <string name="split_mode_equal">بالتساوي</string>
+    <string name="split_mode_unequal">مبلغ محدد</string>
+    <string name="split_mode_percentage">نسبة مئوية</string>
+    <string name="split_mode_shares">حصص</string>
+    <string name="split_mode_itemized">بالأصناف</string>
+
+    <!-- Domain: Expense Categories -->
+    <string name="category_dining">الطعام والقهوة</string>
+    <string name="category_groceries">البقالة</string>
+    <string name="category_transit">المواصلات والوقود</string>
+    <string name="category_travel_lodging">السفر والإقامة</string>
+    <string name="category_utilities">الفواتير والمنزل</string>
+    <string name="category_entertainment">الترفيه</string>
+    <string name="category_health">الصحة والصيدلية</string>
+    <string name="category_shopping">التسوق</string>
+    <string name="category_business_tax">الأعمال والضرائب</string>
+    <string name="category_other">أخرى</string>
+
+    <!-- Domain: Demo Receipts -->
+    <string name="demo_bistro_ramen_title">Bistro Ramen &amp; Izakaya</string>
+    <string name="demo_bistro_ramen_subtitle" formatted="false">عشاء لـ 4 أشخاص • ضريبة + إكرامية 18%</string>
+    <string name="demo_trader_joes_title">Trader Joe\'s #104</string>
+    <string name="demo_trader_joes_subtitle">بقالة مشتركة • 7 أصناف</string>
+    <string name="demo_zurich_cafe_title">Cafe Odeon Zurich</string>
+    <string name="demo_zurich_cafe_subtitle" formatted="false">غداء سفر • CHF + 7.7% MwSt</string>
+    <string name="demo_office_hardware_title">Staples Business #412</string>
+    <string name="demo_office_hardware_subtitle">مستلزمات قابلة للخصم الضريبي</string>
+
+    <!-- Billing Plans -->
+    <string name="plan_monthly_title">شهري</string>
+    <string name="plan_monthly_price">$3.99 / شهر</string>
+    <string name="plan_monthly_note">وصول شهري مرن</string>
+    <string name="plan_yearly_title">سنوي</string>
+    <string name="plan_yearly_price">$26.99 / سنة</string>
+    <string name="plan_yearly_note">$2.25/شهر تُدفع سنويًا</string>
+    <string name="plan_yearly_badge" formatted="false">وفّر 44%</string>
+    <string name="plan_lifetime_title">مدى الحياة</string>
+    <string name="plan_lifetime_price">$59.99 مرة واحدة</string>
+    <string name="plan_lifetime_note">شراء لمرة واحدة دون تجديد</string>
+    <string name="plan_lifetime_badge">مرة واحدة</string>
+
+    <!-- Language Picker -->
+    <string name="language_system_default">لغة النظام الافتراضية</string>
+    <string name="settings_language_title">اللغة</string>
+    <string name="settings_language_change">تغيير</string>
+    <string name="settings_language_dialog_title">اختر اللغة</string>
+
+    <!-- Theme Modes -->
+    <string name="theme_system">النظام</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+
+    <!-- Shared Receipt & Pro Sheet Components -->
+    <string name="pro_sheet_title">SplitLedger Pro Vision</string>
+    <string name="pro_sheet_desc_billing">افتح التعرّف الضوئي على بنود الإيصالات على الجهاز، وتراكب «انقر للمطالبة»، وحزم الضرائب المجمعة.</string>
+    <string name="pro_sheet_desc_preview">استكشف التعرّف الضوئي على بنود الإيصالات ومربعات «انقر للمطالبة» وحزم الضرائب PDF المجمعة عبر معاينة Pro المحلية.</string>
+    <string name="pro_feature_1">التعرّف الضوئي الفوري على أسطر الإيصال وتحليل الضريبة والإكرامية</string>
+    <string name="pro_feature_2">مربعات تحديد تفاعلية على الإيصال بتقنية انقر للمطالبة</string>
+    <string name="pro_feature_3">تنظيف أسماء المتاجر وتصنيف الضرائب على الجهاز</string>
+    <string name="pro_feature_4">ماسح دفعات إيصالات السفر + حزمة ضرائب PDF/CSV</string>
+    <string name="pro_action_keep_pro">الاستمرار في Pro</string>
+    <string name="pro_action_keep_free">البقاء مجانًا</string>
+    <string name="pro_action_switch_free">التبديل إلى المجاني</string>
+    <string name="pro_action_preview_now">معاينة Pro الآن</string>
+
+    <!-- Camera Capture Pane -->
+    <string name="camera_align_hint">ضع الإيصال داخل الإطار</string>
+    <string name="camera_capturing">جارٍ الالتقاط...</string>
+    <string name="camera_snap_receipt">التقاط الإيصال</string>
+    <string name="camera_pick_receipt_cd">اختر صورة إيصال</string>
+    <string name="camera_unavailable_msg">الكاميرا المباشرة غير متاحة على هذا الجهاز. استورد صورة أو ملف PDF أو اختبر عبر منصة الإيصالات التجريبية.</string>
+    <string name="camera_permission_msg">امنح إذن الكاميرا لالتقاط الإيصالات مباشرة، أو اختر صورة/ملف PDF موجودًا دون اتصال.</string>
+    <string name="camera_enable">تفعيل الكاميرا</string>
+    <string name="camera_demo_bench">منصة الإيصالات التجريبية</string>
+    <string name="camera_gallery_pdf">المعرض / PDF</string>
+
+    <!-- Tap-to-Claim Receipt Overlay -->
+    <string name="overlay_title">تراكب الإيصال — انقر للمطالبة</string>
+    <string name="overlay_subtitle">اختر شخصًا أدناه، ثم انقر مباشرة على أي مربع طبق مظلّل فوق الإيصال.</string>
+    <string name="overlay_receipt_cd">إيصال ممسوح مع مربعات مطالبة تفاعلية</string>
+    <string name="overlay_active_diner_cd">الشخص النشط %1$s</string>
+    <string name="overlay_claim_item_cd">تخصيص صنف الإيصال %1$d %2$s %3$s</string>
+    <string name="overlay_unclaimed">غير مخصص</string>
+    <string name="overlay_claimed">مخصص</string>
+    <string name="overlay_claimed_by">مخصص لـ %1$s</string>
+    <string name="overlay_tap_badge">انقر</string>
+    <string name="overlay_claimed_by_active">مخصص للشخص النشط</string>
+    <string name="overlay_unclaimed_tap">غير مخصص — انقر للتعيين</string>
+
+    <!-- Ledger Screen -->
+    <string name="ledger_eyebrow">SplitLedger // سجل سويسري بلا اتصال</string>
+    <string name="ledger_personal_title">السجل الشخصي</string>
+    <string name="ledger_group_chip_format">%1$s (%2$s)</string>
+    <string name="ledger_personal_only">شخصي فقط</string>
+    <string name="ledger_new_group">مجموعة جديدة</string>
+    <string name="ledger_add_diner">عضو</string>
+    <string name="ledger_scan_split">مسح وتقسيم</string>
+    <string name="ledger_add_expense">إضافة مصروف</string>
+    <string name="ledger_sync_banner_foss_title">سجل محلي بالكامل بلا اتصال</string>
+    <string name="ledger_sync_banner_play_title">التخزين المحلي أولًا مفعّل</string>
+    <string name="ledger_sync_banner_foss_desc">صدّر نسخًا احتياطية محمولة بصيغة JSON أو CSV في أي وقت من الإعدادات.</string>
+    <string name="ledger_sync_banner_play_desc">النسخ الاحتياطي والمزامنة السحابية الاختيارية متاحان في الإعدادات.</string>
+    <string name="ledger_sync_banner_backup">نسخ احتياطي</string>
+    <string name="ledger_sync_banner_sync">مزامنة</string>
+    <string name="ledger_sync_banner_dismiss_cd">إخفاء شريط المزامنة</string>
+    <string name="ledger_personal_spend_mo">الإنفاق الشخصي (شهري)</string>
+    <string name="ledger_your_net_position">صافي رصيدك</string>
+    <string name="ledger_all_spaces_mo">كل المساحات (شهري)</string>
+    <string name="ledger_group_total">إجمالي المجموعة</string>
+    <string name="ledger_simplified_settlements">التسويات المبسّطة (%1$d)</string>
+    <string name="ledger_csv_btn">CSV</string>
+    <string name="ledger_all_settled">تمت تسوية جميع الأرصدة في %1$s.</string>
+    <string name="ledger_transfer_arrow">%1$s ← %2$s</string>
+    <string name="ledger_settle_btn">تسوية</string>
+    <string name="ledger_search_placeholder">ابحث عن متجر أو عنوان أو فئة...</string>
+    <string name="ledger_no_matches_title">لا توجد مصاريف مطابقة</string>
+    <string name="ledger_no_matches_desc">لا يوجد شيء في هذه المساحة يطابق \"%1$s\".</string>
+    <string name="ledger_clear_search">مسح فلتر البحث</string>
+    <string name="ledger_empty_title">شريط إيصالاتك بلا اتصال فارغ.</string>
+    <string name="ledger_empty_desc">سجّل مصاريف شخصية أو جماعية بلا حدود يومية، أو التقط إيصالًا، أو حمّل رحلة طوكيو التجريبية لمعاينة «انقر للمطالبة» وتبسيط الديون.</string>
+    <string name="ledger_first_expense">+ أول مصروف</string>
+    <string name="ledger_scan_receipt">مسح إيصال</string>
+    <string name="ledger_load_sample_trip">تحميل سجل رحلة طوكيو التجريبي</string>
+    <string name="ledger_paid_by">دفعه %1$s</string>
+    <string name="ledger_items_count">%1$d أصناف</string>
+    <string name="ledger_tax_tag">ضريبة</string>
+    <string name="ledger_tape_header_format">%1$s • %2$s</string>
+    <string name="ledger_tape_header_right">تقسيم %1$s</string>
+    <string name="ledger_png_card">بطاقة PNG</string>
+    <string name="ledger_md_btn">MD</string>
+    <string name="ledger_delete_cd">حذف %1$s</string>
+    <string name="ledger_create_group_title">إنشاء سجل مجموعة</string>
+    <string name="ledger_group_name_label">اسم المجموعة / الرحلة</string>
+    <string name="ledger_base_currency_label">العملة الأساسية (مثل USD وEUR وSAR)</string>
+    <string name="ledger_diners_label">الأعضاء (مفصولون بفاصلة)</string>
+    <string name="ledger_default_diners">أنت، عمر، سارة</string>
+    <string name="ledger_err_group_name">أدخل اسم المجموعة أو الرحلة.</string>
+    <string name="ledger_err_currency">استخدم رمز عملة ISO مدعومًا من 3 أحرف (مثل USD وEUR وSAR).</string>
+    <string name="ledger_add_diner_title">إضافة عضو إلى %1$s</string>
+    <string name="ledger_diner_name_label">اسم العضو</string>
+
+    <!-- Add Expense Sheet -->
+    <string name="add_expense_title">تسجيل مصروف</string>
+    <string name="add_expense_err_load_file">تعذّر تحميل ملف الإيصال (تحقق من حد 25 ميجابايت).</string>
+    <string name="add_expense_merchant_label">العنوان أو المتجر</string>
+    <string name="add_expense_merchant_placeholder">مثل Trader Joe\'s أو عشاء في مطعم رامن</string>
+    <string name="add_expense_subtotal_label">المجموع الفرعي (%1$s)</string>
+    <string name="add_expense_apply_defaults">تطبيق الافتراضي (%1$d%% ضريبة · %2$d%% إكرامية)</string>
+    <string name="add_expense_total_exact">الإجمالي (دقيق)</string>
+    <string name="add_expense_tax_label">الضريبة</string>
+    <string name="add_expense_service_label">الخدمة</string>
+    <string name="add_expense_tip_label">الإكرامية</string>
+    <string name="add_expense_category_label">الفئة</string>
+    <string name="add_expense_scope_group">المجموعة: %1$s</string>
+    <string name="add_expense_scope_personal">شخصي فقط</string>
+    <string name="add_expense_tax_deductible">تحديد كقابل للخصم الضريبي / الاسترداد</string>
+    <string name="add_expense_paid_by">دفع بواسطة</string>
+    <string name="add_expense_split_method">طريقة التقسيم (ضريبة وإكرامية تناسبية)</string>
+    <string name="add_expense_weight_label">وزن</string>
+    <string name="add_expense_percent_symbol" formatted="false">%</string>
+    <string name="add_expense_receipt_attached">تم إرفاق الإيصال</string>
+    <string name="add_expense_attach_receipt">إرفاق إيصال / PDF (مجاني)</string>
+    <string name="add_expense_save_btn">حفظ المصروف</string>
+    <string name="add_expense_currency_tap">العملة (انقر)</string>
+    <string name="add_expense_err_title">أدخل عنوان المصروف أو اسم المتجر.</string>
+    <string name="add_expense_err_negative">لا يمكن أن تكون المبالغ والضريبة والخدمة والإكرامية سالبة.</string>
+    <string name="add_expense_err_zero_total">أدخل مبلغًا أكبر من الصفر.</string>
+    <string name="add_expense_err_no_participant">اختر مشاركًا واحدًا على الأقل.</string>
+    <string name="add_expense_err_negative_shares">لا يمكن أن تكون حصص المشاركين سالبة.</string>
+    <string name="add_expense_err_shares_mismatch">يجب أن تطابق حصص المشاركين إجمالي المصروف.</string>
+    <string name="add_expense_err_percent_sum" formatted="false">يجب أن يكون مجموع النسب 100%.</string>
+    <string name="add_expense_err_positive_weights">أدخل أوزانًا موجبة لشخص واحد على الأقل.</string>
+    <string name="add_expense_err_exact_sum">يجب أن يساوي مجموع المبالغ المحددة المجموع الفرعي أو الإجمالي الكلي.</string>
+
+    <!-- Scan & Split Screen -->
+    <string name="split_eyebrow">مقسّم البنود ومختبر OCR</string>
+    <string name="split_title">مسح وانقر للمطالبة</string>
+    <string name="split_demo_bench_header">منصة الإيصالات التجريبية (عينات اختبار بلا اتصال)</string>
+    <string name="split_run_ocr_btn">استخراج بنود السطور بنقرة (OCR)</string>
+    <string name="split_upsell_title">Pro Vision: استخراج OCR بنقرة وانقر للمطالبة</string>
+    <string name="split_upsell_desc" formatted="false">التقسيم اليدوي للبنود وتوزيع الضريبة/الإكرامية التناسبي مجاني 100%. قارن خطط Pro أو فعّل معاينة Pro المحلية في أي وقت.</string>
+    <string name="split_upsell_cta">استكشف خطط Pro Vision</string>
+    <string name="split_save_to">حفظ في %1$s</string>
+    <string name="split_export_png_cd">تصدير بطاقة إيصال PNG</string>
+    <string name="split_share_md_cd">مشاركة تقسيم Markdown</string>
+    <string name="split_clear_draft">مسح مسودة المسح</string>
+    <string name="split_visual_overlay_chip">تراكب الإيصال المرئي</string>
+    <string name="split_line_list_chip">قائمة البنود (%1$d)</string>
+    <string name="split_remove_item_cd">إزالة %1$s</string>
+    <string name="split_add_item_header">إضافة بند سطر (يدوي / تعديل)</string>
+    <string name="split_dish_item_label">الطبق / الصنف</string>
+    <string name="split_add_item_cd">إضافة بند سطر</string>
+    <string name="split_merchant_title_label">المتجر / عنوان الإيصال</string>
+    <string name="split_tip_chip">إكرامية %1$d%%</string>
+    <string name="split_by_claim">حسب التخصيص</string>
+    <string name="split_claiming_as_diner">التخصيص باسم</string>
+    <string name="split_proportional_header">التقسيم التناسبي (أكبر باقٍ)</string>
+    <string name="split_unclaimed_btn">تقسيم غير المخصص</string>
+    <string name="split_unclaimed_remaining">الأصناف غير المخصصة المتبقية: %1$s</string>
+    <string name="split_items_tax_tip_format">الأصناف %1$s + الضريبة/الإكرامية %2$s</string>
+
+    <!-- Budgets & Vault Screen -->
+    <string name="budgets_eyebrow">الميزانيات والضرائب وتعدد العملات</string>
+    <string name="budgets_title">الميزانيات الشهرية والخزنة</string>
+    <string name="budgets_category_header">ميزانيات الفئات الشهرية (انقر على أي شريط لتعديل الحد)</string>
+    <string name="budgets_rates_header">جدول أسعار 32 عملة بلا اتصال (انقر للتعديل محليًا)</string>
+    <string name="budgets_convert_from_title">التحويل من عملة</string>
+    <string name="budgets_convert_to_title">التحويل إلى عملة</string>
+    <string name="budgets_custom_rate_region">%1$s • سعر مخصص</string>
+    <string name="budgets_rate_per_usd">%1$s / USD</string>
+    <string name="budgets_status_over">تجاوز</string>
+    <string name="budgets_status_warn">تنبيه</string>
+    <string name="budgets_status_ok">جيد</string>
+    <string name="budgets_bar_state_desc">%1$s، تم استخدام %2$d بالمئة</string>
+    <string name="budgets_bar_title_format">%1$s [%2$s]</string>
+    <string name="budgets_tax_folder_header">مجلد السفر والضرائب المجمع PRO</string>
+    <string name="budgets_tax_receipts_count">%1$d إيصالًا قابلاً للخصم الضريبي</string>
+    <string name="budgets_unlock_batch_pdf">فتح الدفعات وPDF</string>
+    <string name="budgets_batch_import">استيراد مجمع</string>
+    <string name="budgets_batch_demo">تجربة مجمعة</string>
+    <string name="budgets_tax_pdf">ضرائب PDF</string>
+    <string name="budgets_tax_csv">ضرائب CSV</string>
+    <string name="budgets_converter_header">محول العملات المتعددة بلا اتصال (32 عملة)</string>
+    <string name="budgets_from_code">من %1$s</string>
+    <string name="budgets_to_code">إلى %1$s</string>
+    <string name="budgets_swap_currencies_cd">تبديل العملات</string>
+    <string name="budgets_amount_label">المبلغ (%1$s)</string>
+    <string name="budgets_edit_title">ميزانية %1$s</string>
+    <string name="budgets_monthly_limit_label">الحد الشهري (%1$s)</string>
+    <string name="budgets_err_non_negative">أدخل مبلغًا صحيحًا غير سالب.</string>
+    <string name="budgets_edit_rate_title">سعر الصرف بلا اتصال لـ %1$s</string>
+    <string name="budgets_edit_rate_desc">وحدات %1$s لكل 1 USD (تُستخدم بلا اتصال للرحلات والميزانيات):</string>
+    <string name="budgets_rate_per_1_usd">%1$s لكل 1 USD</string>
+    <string name="budgets_err_positive_rate">أدخل سعر صرف موجبًا.</string>
+    <string name="budgets_save_rate">حفظ السعر</string>
+
+    <!-- Settings & Legal -->
+    <string name="settings_eyebrow">الحساب والخطط والنسخ الاحتياطي</string>
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_configure_local_profile">إعداد الملف الشخصي المحلي</string>
+    <string name="settings_sign_in_or_create">تسجيل الدخول أو إنشاء حساب</string>
+    <string name="settings_google_btn">Google</string>
+    <string name="settings_last_snapshot">آخر لقطة: %1$s</string>
+    <string name="settings_sync_now">مزامنة الآن</string>
+    <string name="settings_log_out">تسجيل الخروج</string>
+    <string name="settings_delete_account_data">حذف الحساب والبيانات السحابية</string>
+    <string name="settings_default_currency_title">عملة السجل الافتراضية</string>
+    <string name="settings_local_foss_user_default">مستخدم FOSS محلي</string>
+    <string name="settings_local_foss_profile_title">ملف FOSS المحلي</string>
+    <string name="settings_offline_demo_profile_title">الملف التجريبي بلا اتصال</string>
+    <string name="settings_display_name_label">الاسم الظاهر</string>
+    <string name="settings_email_identifier_label">البريد / المعرّف</string>
+    <string name="settings_save_profile">حفظ الملف الشخصي</string>
+    <string name="settings_pro_active_title">SplitLedger Pro Vision مفعّل</string>
+    <string name="settings_free_active_title">خطة SplitLedger المجانية</string>
+    <string name="settings_pro_active_desc">التعرّف الضوئي على البنود ومربعات انقر للمطالبة وحزم الضرائب PDF مفتوحة.</string>
+    <string name="settings_free_active_desc">قارن بين المزايا المجانية وPro Vision أو استكشف الخطط الشهرية ومدى الحياة.</string>
+    <string name="settings_manage_plan">إدارة الخطة</string>
+    <string name="settings_upgrade_compare">الترقية والمقارنة</string>
+    <string name="settings_preferences_header">التفضيلات</string>
+    <string name="settings_haptics_title">الاهتزاز اللمسي</string>
+    <string name="settings_haptics_desc">تأكيد لمسي لطيف عند تخصيص بنود الإيصال أو تسوية الأرصدة</string>
+    <string name="settings_dynamic_color_title">لوحة ألوان Material You الديناميكية</string>
+    <string name="settings_dynamic_color_desc">تلوين اختياري من خلفية Android 12+ فوق ألوان Swiss Utility</string>
+    <string name="settings_appearance_theme">مظهر الواجهة</string>
+    <string name="settings_all_32_currencies">كل الـ 32…</string>
+    <string name="settings_tip_tax_presets" formatted="false">الإعدادات الافتراضية للإكرامية % والضريبة %</string>
+    <string name="settings_tip_chip">إكرامية %1$d%%</string>
+    <string name="settings_tax_chip">ضريبة %1$d%%</string>
+    <string name="settings_data_privacy_header">البيانات والخصوصية</string>
+    <string name="settings_export_json">تصدير JSON</string>
+    <string name="settings_export_all_csv">تصدير كل المصاريف (.csv)</string>
+    <string name="settings_clear_cache">مسح ذاكرة التصدير المؤقتة</string>
+    <string name="settings_privacy_policy">سياسة الخصوصية</string>
+    <string name="settings_terms_of_service">شروط الخدمة</string>
+    <string name="settings_edition_foss">إصدار FOSS مفتوح المصدر</string>
+    <string name="settings_edition_play">إصدار Google Play</string>
+    <string name="settings_about_header">حول التطبيق والدعم</string>
+    <string name="settings_version_edition">SplitLedger %1$s · %2$s</string>
+    <string name="settings_tracked_locally">محفوظ محليًا: %1$d مجموعة، %2$d مصروف</string>
+    <string name="settings_github_releases">إصدارات GitHub</string>
+    <string name="settings_rate_app">تقييم التطبيق</string>
+    <string name="settings_share_app">مشاركة التطبيق</string>
+    <string name="settings_share_text">قسّم الفواتير وامسح الإيصالات بلا اتصال مع SplitLedger: %1$s</string>
+    <string name="settings_share_subject">SplitLedger — مقسّم المصاريف والإيصالات بلا اتصال</string>
+    <string name="settings_share_chooser">مشاركة SplitLedger</string>
+    <string name="settings_feedback">الملاحظات</string>
+    <string name="settings_open_source_licenses">التراخيص مفتوحة المصدر</string>
+    <string name="settings_dev_tools_title">أدوات المطوّر / المعاينة</string>
+    <string name="settings_dev_tools_subtitle">انقر لتوسيع عناصر التحكم في المستوى والملف التجريبي</string>
+    <string name="settings_collapse_cd">طي</string>
+    <string name="settings_expand_cd">توسيع</string>
+    <string name="settings_preview_mode_title">وضع المعاينة (Free &lt;-&gt; Pro)</string>
+    <string name="settings_preview_mode_subtitle">التبديل محليًا بين مسارات الخطة المجانية وPro Vision</string>
+    <string name="settings_configure_demo_profile">إعداد الملف التجريبي المحلي</string>
+    <string name="settings_err_no_browser">لا يوجد متصفح متاح لفتح الرابط.</string>
+    <string name="settings_feedback_subject">ملاحظات SplitLedger (%1$s)</string>
+    <string name="settings_err_no_email">لم يتم العثور على تطبيق بريد إلكتروني — شارك ملاحظاتك عبر GitHub Issues.</string>
+
+    <!-- Legal & Account Dialogs -->
+    <string name="privacy_heading_storage">تخزين السجل محليًا أولًا</string>
+    <string name="privacy_body_storage">تُحفظ مجموعات المصاريف والأرصدة وسجل التسويات ومسوحات الإيصالات محليًا في قاعدة بيانات جهازك. يعمل SplitLedger دون إنشاء حساب.</string>
+    <string name="privacy_heading_camera">الكاميرا والمعرض والإيصالات المشتركة</string>
+    <string name="privacy_body_camera">تُعالج صور الإيصالات وملفات PDF التي تمسحها أو تشاركها مع SplitLedger محليًا على جهازك لاستخراج البنود والإجماليات. يمكن مسح النسخ المشتركة المؤقتة في أي وقت.</string>
+    <string name="privacy_heading_cloud">النسخ الاحتياطي السحابي الاختياري وحذف الحساب</string>
+    <string name="privacy_body_cloud_foss">لا يحتوي إصدار FOSS مفتوح المصدر هذا على أي حزم إعلانات أو تحليلات أو تتبّع شبكي. استخدم تصدير JSON وCSV للاحتفاظ بنسخ احتياطية محمولة تحت سيطرتك.</string>
+    <string name="privacy_body_cloud_play">إذا اخترت تسجيل الدخول عبر Google أو البريد/كلمة المرور، يحفظ SplitLedger لقطة نسخ احتياطي JSON معزولة في مستأجر وقاعدة بيانات Firebase المخصّصين لحسابك. يمكنك تسجيل الخروج أو حذف حسابك السحابي ونسختك الاحتياطية نهائيًا في أي وقت من الإعدادات.</string>
+    <string name="terms_heading_utility">أداة للمصاريف الشخصية والمشتركة</string>
+    <string name="terms_body_utility">يساعد SplitLedger المجموعات على تسجيل الفواتير وتقسيم الإيصالات بدقة حتى أصغر وحدة وتبسيط التسويات. راجع دائمًا الإجماليات الممسوحة قبل سداد المدفوعات.</string>
+    <string name="terms_heading_rates">أسعار الصرف وتقديرات الضرائب</string>
+    <string name="terms_body_rates">أسعار الصرف بلا اتصال هي تقديرات مضمّنة يمكنك تخصيصها يدويًا لكل رحلة. حزم PDF وCSV المصدّرة هي سجلات مساعدة وليست استشارة ضريبية رسمية.</string>
+    <string name="terms_heading_subs">الاشتراكات والشفرة مفتوحة المصدر</string>
+    <string name="terms_body_subs">تتجدد اشتراكات Pro الاختيارية على Google Play تلقائيًا ما لم يتم إلغاؤها عبر اشتراكات Play قبل 24 ساعة على الأقل من التجديد. مرخّص بموجب Apache 2.0.</string>
+    <string name="licenses_intro">تم بناء SplitLedger باستخدام مكتبات مفتوحة المصدر:</string>
+    <string name="licenses_list">• Kotlin وCoroutines وSerialization (Apache 2.0)\n• AndroidX Compose وMaterial 3 وRoom وDataStore وCameraX (Apache 2.0)\n• خدمات Google Play وFirebase Android SDK (إصدار Play فقط)</string>
+    <string name="currency_search_label">ابحث في 32 عملة</string>
+    <string name="currency_active_badge">نشط</string>
+    <string name="logout_dialog_title">تسجيل الخروج من مزامنة SplitLedger؟</string>
+    <string name="logout_dialog_body">سيتم تسجيل خروجك من %1$s. تبقى جميع المجموعات والمصاريف والتسويات وملفات الإيصالات آمنة على جهازك بلا اتصال.</string>
+    <string name="clear_cache_dialog_title">مسح الذاكرة المؤقتة؟</string>
+    <string name="clear_cache_dialog_body">يزيل هذا ملفات مشاركة JSON/CSV/PDF المصدّرة المؤقتة ونسخ الاستيراد المشتركة. تبقى المجموعات المحفوظة والمصاريف وصور الإيصالات سليمة.</string>
+    <string name="clear_cache_confirm">مسح الذاكرة المؤقتة</string>
+    <string name="delete_step1_title">حذف الحساب والنسخة الاحتياطية السحابية؟</string>
+    <string name="delete_step1_body">حذف حسابك يزيل نهائيًا تسجيل دخول Firebase ونسخة اللقطة السحابية الاحتياطية. تبقى بيانات السجل المحلية على هذا الجهاز متاحة للاستخدام بلا اتصال.</string>
+    <string name="delete_step2_title">حذف الحساب نهائيًا</string>
+    <string name="delete_step2_body">لا يمكن التراجع عن هذا الإجراء. أكّد لحذف نسختك الاحتياطية السحابية وإزالة حساب SplitLedger الآن.</string>
+    <string name="delete_forever_btn">حذف نهائيًا</string>
+    <string name="delete_keep_account_btn">الإبقاء على الحساب</string>
+    <string name="delete_deleting_title">جارٍ حذف الحساب</string>
+    <string name="delete_deleting_body">جارٍ إزالة لقطة النسخ الاحتياطي السحابية وبيانات اعتماد الحساب...</string>
+    <string name="reauth_title">تحقق من الهوية للحذف</string>
+    <string name="reauth_body">لأغراض الأمان، أكّد هويتك لـ %1$s قبل حذف حسابك.</string>
+    <string name="reauth_password_label">كلمة المرور الحالية</string>
+    <string name="password_hide_cd">إخفاء كلمة المرور</string>
+    <string name="password_show_cd">إظهار كلمة المرور</string>
+    <string name="reauth_verify_delete">تحقق واحذف</string>
+    <string name="reauth_verify_google">التحقق عبر Google</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_title_local">الملف الشخصي المحلي</string>
+    <string name="auth_title_cloud">الحساب والمزامنة السحابية</string>
+    <string name="auth_hero_title_foss" formatted="false">100% على الجهاز وقابل لإعادة البناء</string>
+    <string name="auth_hero_title_play">نسخ احتياطي سحابي خاص اختياري</string>
+    <string name="auth_hero_desc_foss">إصدار F-Droid FOSS هذا لا يتصل أبدًا بخوادم خارجية. صدّر نسخًا احتياطية محمولة بصيغة JSON أو CSV في أي وقت.</string>
+    <string name="auth_hero_desc_play">تعمل جميع مسوحات الإيصالات والسجلات الأساسية بلا اتصال للأبد. سجّل الدخول فقط إذا كنت تريد نسخًا احتياطيًا سحابيًا مشفرًا بين الأجهزة.</string>
+    <string name="auth_return_settings">العودة إلى الإعدادات</string>
+    <string name="auth_continue_offline_no_acct">المتابعة بلا اتصال (دون حساب)</string>
+    <string name="auth_or_use_email">أو استخدم البريد الإلكتروني</string>
+    <string name="auth_full_name_label">الاسم الكامل</string>
+    <string name="auth_email_label">البريد الإلكتروني</string>
+    <string name="auth_password_label">كلمة المرور</string>
+    <string name="auth_forgot_password">هل نسيت كلمة المرور؟</string>
+    <string name="auth_create_account">إنشاء حساب</string>
+    <string name="auth_sign_in_email">تسجيل الدخول بالبريد الإلكتروني</string>
+    <string name="auth_sign_in">تسجيل الدخول</string>
+    <string name="auth_reset_password_title">إعادة تعيين كلمة المرور</string>
+    <string name="auth_reset_password_desc">أدخل بريدك الإلكتروني وسنرسل رابط إعادة تعيين كلمة المرور.</string>
+    <string name="auth_send_reset_link">إرسال رابط إعادة التعيين</string>
+    <string name="auth_err_valid_email">أدخل عنوان بريد إلكتروني صحيحًا.</string>
+    <string name="auth_err_full_name">أدخل اسمك الكامل (حرفان على الأقل).</string>
+    <string name="auth_err_password_min">يجب أن تتكون كلمة المرور من %1$d أحرف على الأقل.</string>
+    <string name="auth_offline_identity_header">هوية الملف المحلي بلا اتصال</string>
+    <string name="auth_offline_identity_desc">خصّص اسم العرض المحلي المرفق بملفات JSON المصدّرة من السجل.</string>
+    <string name="auth_active_profile_format">الملف النشط: %1$s (%2$s)</string>
+    <string name="auth_clear_local_profile">مسح الملف المحلي</string>
+    <string name="auth_local_identifier_label">المعرّف المحلي</string>
+    <string name="auth_save_local_profile">حفظ الملف المحلي</string>
+    <string name="auth_continue_offline">المتابعة بلا اتصال</string>
+    <string name="auth_continue_google">المتابعة عبر Google</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_screen_title">SplitLedger Pro</string>
+    <string name="sub_hero_desc" formatted="false">تعرّف ضوئي تلقائي على بنود الإيصالات، وتراكب انقر للمطالبة، وحزم ضرائب PDF مجمعة — تتم معالجتها 100% بلا اتصال على جهازك.</string>
+    <string name="sub_current_pro">الخطة الحالية: SplitLedger Pro Vision</string>
+    <string name="sub_current_free">الخطة الحالية: SplitLedger المجانية</string>
+    <string name="sub_desc_pro_live">جميع أدوات Pro Vision والسفر المجمعة مفتوحة.</string>
+    <string name="sub_desc_pro_preview">معاينة Pro Vision مفعّلة محليًا عبر OCR وانقر للمطالبة وحزم PDF.</string>
+    <string name="sub_desc_free_live">السجل الأساسي بلا اتصال والتقسيم اليدوي مشمولان مجانًا للأبد.</string>
+    <string name="sub_desc_free_preview">استكشف المزايا الأساسية مجانًا، أو فعّل معاينة Pro Vision في أي وقت أدناه.</string>
+    <string name="sub_choose_plan">اختر خطة</string>
+    <string name="sub_matrix_header">مقارنة المجاني مقابل PRO</string>
+    <string name="sub_col_free">مجاني</string>
+    <string name="sub_col_pro">Pro</string>
+    <string name="sub_feat_1">مجموعات غير محدودة وتبسيط الديون</string>
+    <string name="sub_feat_2">تقسيم يدوي للإيصالات وتصدير JSON/CSV</string>
+    <string name="sub_feat_3">محوّل بلا اتصال لـ 32 عملة عالمية</string>
+    <string name="sub_feat_4">تعرّف ضوئي على بنود الإيصالات على الجهاز</string>
+    <string name="sub_feat_5">مربعات تحديد الإيصال بتقنية انقر للمطالبة</string>
+    <string name="sub_feat_6">ماسح دفعات إيصالات السفر وحزمة PDF</string>
+    <string name="sub_included_cd">مشمول</string>
+    <string name="sub_not_included_cd">غير مشمول</string>
+    <string name="sub_cta_upgrade">ترقية · %1$s (%2$s)</string>
+    <string name="sub_cta_return_free">العودة إلى الخطة المجانية</string>
+    <string name="sub_cta_activate_preview">تفعيل معاينة Pro Vision</string>
+    <string name="sub_restore_purchases">استعادة المشتريات</string>
+    <string name="sub_legal_foss">بناء FOSS مفتوح المصدر — المزايا الأساسية مجانية دون أي تتبّع أو حزم احتكارية.</string>
+    <string name="sub_legal_play">تتجدد اشتراكات Play Store تلقائيًا ما لم تُلغَ قبل 24 ساعة على الأقل من نهاية فترة الفوترة الحالية.</string>
+
+    <!-- Glance Widget -->
+    <string name="widget_ready_offline">جاهز بلا اتصال</string>
+    <string name="widget_owed_to_you">لك</string>
+    <string name="widget_you_owe">عليك</string>
+    <string name="widget_all_settled">الكل مسوّى</string>
+    <string name="widget_month_transfers">الشهر: %1$s  •  %2$d تحويل(ات)</string>
+    <string name="widget_scan_receipt">مسح إيصال</string>
+    <string name="widget_add_expense">+ مصروف</string>
+</resources>

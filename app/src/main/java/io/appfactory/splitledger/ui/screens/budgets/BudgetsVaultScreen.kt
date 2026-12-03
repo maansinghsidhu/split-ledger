@@ -48,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
@@ -55,6 +56,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.splitledger.R
 import io.appfactory.splitledger.domain.currency.CurrencyCatalog
 import io.appfactory.splitledger.domain.math.MoneyFormatter
 import io.appfactory.splitledger.domain.model.BudgetProgress
@@ -98,7 +100,7 @@ fun BudgetsVaultScreen(
     if (showFromCurrencyPicker) {
         CurrencyPickerDialog(
             selectedCode = state.converterFrom,
-            title = "Convert From Currency",
+            title = stringResource(R.string.budgets_convert_from_title),
             onSelect = { code ->
                 viewModel.updateConverter(state.converterAmountInput, code, state.converterTo)
             },
@@ -108,7 +110,7 @@ fun BudgetsVaultScreen(
     if (showToCurrencyPicker) {
         CurrencyPickerDialog(
             selectedCode = state.converterTo,
-            title = "Convert To Currency",
+            title = stringResource(R.string.budgets_convert_to_title),
             onSelect = { code ->
                 viewModel.updateConverter(state.converterAmountInput, state.converterFrom, code)
             },
@@ -174,14 +176,14 @@ private fun BudgetsVaultList(
     ) {
         item {
             SwissLedgerSectionHeader(
-                eyebrow = "Budgets, Tax & Multi-Currency",
-                title = "Monthly Budgets & Vault",
+                eyebrow = stringResource(R.string.budgets_eyebrow),
+                title = stringResource(R.string.budgets_title),
                 trailing = { TierBadgePill(tier = state.tier) },
             )
         }
         item {
             Text(
-                text = "MONTHLY CATEGORY BUDGETS (TAP ANY BAR TO EDIT LIMIT)",
+                text = stringResource(R.string.budgets_category_header),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -209,7 +211,7 @@ private fun BudgetsVaultList(
         }
         item {
             Text(
-                text = "OFFLINE 32-CURRENCY RATE TABLE (TAP TO OVERRIDE LOCALLY)",
+                text = stringResource(R.string.budgets_rates_header),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -277,7 +279,12 @@ private fun CurrencyRateListRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text("${spec.code} • ${spec.name}", style = MaterialTheme.typography.titleSmall)
                 Text(
-                    text = if (isOverridden) "${spec.region} • Custom rate" else spec.region,
+                    text =
+                    if (isOverridden) {
+                        stringResource(R.string.budgets_custom_rate_region, spec.region)
+                    } else {
+                        spec.region
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color =
                     if (isOverridden) {
@@ -289,7 +296,7 @@ private fun CurrencyRateListRow(
             }
             Spacer(modifier = Modifier.width(12.dp))
             TabularAmountText(
-                text = String.format(Locale.US, "%.4f / USD", effectiveRate),
+                text = stringResource(R.string.budgets_rate_per_usd, String.format(Locale.US, "%.4f", effectiveRate)),
                 style = MaterialTheme.typography.labelLarge,
             )
         }
@@ -308,13 +315,17 @@ private fun BudgetBarCard(
             else -> MaterialTheme.colorScheme.secondary
         }
     val statusGlyph =
-        when {
-            bar.utilizationRatio >= 1f -> "OVER"
-            bar.utilizationRatio >= 0.8f -> "WARN"
-            else -> "OK"
-        }
+        stringResource(
+            when {
+                bar.utilizationRatio >= 1f -> R.string.budgets_status_over
+                bar.utilizationRatio >= 0.8f -> R.string.budgets_status_warn
+                else -> R.string.budgets_status_ok
+            },
+        )
     val progressClamped = bar.utilizationRatio.coerceIn(0f, 1f)
     val percentInt = (bar.utilizationRatio * 100f).toInt().coerceAtLeast(0)
+    val stateDesc = stringResource(R.string.budgets_bar_state_desc, statusGlyph, percentInt)
+    val categoryName = stringResource(bar.category.displayNameRes)
 
     Surface(
         modifier =
@@ -323,7 +334,7 @@ private fun BudgetBarCard(
             .heightIn(min = 48.dp)
             .semantics(mergeDescendants = true) {
                 progressBarRangeInfo = ProgressBarRangeInfo(progressClamped, 0f..1f)
-                stateDescription = "$statusGlyph, $percentInt percent used"
+                stateDescription = stateDesc
             }
             .clickable(onClick = onClick),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -337,7 +348,7 @@ private fun BudgetBarCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "${bar.category.displayName} [$statusGlyph]",
+                    text = stringResource(R.string.budgets_bar_title_format, categoryName, statusGlyph),
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.weight(1f),
                 )
@@ -382,9 +393,12 @@ private fun TaxTravelBatchCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("PRO BATCH TRAVEL & TAX FOLDER", style = MaterialTheme.typography.labelSmall)
                     Text(
-                        text = "${state.taxDeductibleExpenses.size} tax-deductible receipts",
+                        text = stringResource(R.string.budgets_tax_folder_header),
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                    Text(
+                        text = stringResource(R.string.budgets_tax_receipts_count, state.taxDeductibleExpenses.size),
                         style = MaterialTheme.typography.titleMedium,
                     )
                 }
@@ -424,7 +438,7 @@ private fun TaxTravelBatchCard(
                 Button(onClick = onOpenProSheet, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                     Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Unlock Batch & PDF")
+                    Text(stringResource(R.string.budgets_unlock_batch_pdf))
                 }
             }
         }
@@ -442,22 +456,22 @@ private fun TaxTravelProActions(
         Button(onClick = onPickBatchFiles, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
             Icon(Icons.Outlined.FolderCopy, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Batch Import")
+            Text(stringResource(R.string.budgets_batch_import))
         }
         OutlinedButton(onClick = onRunBatchDemo, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-            Text("Batch Demo")
+            Text(stringResource(R.string.budgets_batch_demo))
         }
     }
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(onClick = onExportPdf, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
             Icon(Icons.Outlined.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Tax PDF")
+            Text(stringResource(R.string.budgets_tax_pdf))
         }
         OutlinedButton(onClick = onExportCsv, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
             Icon(Icons.Outlined.TableChart, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Tax CSV")
+            Text(stringResource(R.string.budgets_tax_csv))
         }
     }
 }
@@ -477,14 +491,14 @@ private fun OfflineCurrencyConverterCard(
         shape = MaterialTheme.shapes.medium,
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("OFFLINE MULTI-CURRENCY CONVERTER (32 CURRENCIES)", style = MaterialTheme.typography.labelSmall)
+            Text(stringResource(R.string.budgets_converter_header), style = MaterialTheme.typography.labelSmall)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 OutlinedButton(onClick = onOpenFromPicker, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Text("From ${state.converterFrom}")
+                    Text(stringResource(R.string.budgets_from_code, state.converterFrom))
                 }
                 IconButton(
                     onClick = {
@@ -493,10 +507,13 @@ private fun OfflineCurrencyConverterCard(
                     },
                     modifier = Modifier.size(48.dp),
                 ) {
-                    Icon(Icons.Outlined.SwapHoriz, contentDescription = "Swap currencies")
+                    Icon(
+                        Icons.Outlined.SwapHoriz,
+                        contentDescription = stringResource(R.string.budgets_swap_currencies_cd),
+                    )
                 }
                 OutlinedButton(onClick = onOpenToPicker, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Text("To ${state.converterTo}")
+                    Text(stringResource(R.string.budgets_to_code, state.converterTo))
                 }
             }
             Row(
@@ -507,7 +524,7 @@ private fun OfflineCurrencyConverterCard(
                 OutlinedTextField(
                     value = state.converterAmountInput,
                     onValueChange = { onUpdateConverter(it, state.converterFrom, state.converterTo) },
-                    label = { Text("Amount (${state.converterFrom})") },
+                    label = { Text(stringResource(R.string.budgets_amount_label, state.converterFrom)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.weight(1f),
@@ -528,14 +545,16 @@ private fun EditBudgetLimitDialog(
     onDismiss: () -> Unit,
     onSave: (String) -> Unit,
 ) {
+    val context = LocalContext.current
     var limitInput by rememberSaveable(item.category.name) {
         mutableStateOf(MoneyFormatter.formatEditableAmount(item.limitMinor, item.currencyCode))
     }
     var errorMsg by rememberSaveable(item.category.name) { mutableStateOf<String?>(null) }
+    val categoryName = stringResource(item.category.displayNameRes)
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("${item.category.displayName} Budget") },
+        title = { Text(stringResource(R.string.budgets_edit_title, categoryName)) },
         text = {
             OutlinedTextField(
                 value = limitInput,
@@ -543,7 +562,7 @@ private fun EditBudgetLimitDialog(
                     limitInput = it.replace("-", "")
                     errorMsg = null
                 },
-                label = { Text("Monthly Limit (${item.currencyCode})") },
+                label = { Text(stringResource(R.string.budgets_monthly_limit_label, item.currencyCode)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
                 isError = errorMsg != null,
@@ -555,16 +574,16 @@ private fun EditBudgetLimitDialog(
                 onClick = {
                     val minor = MoneyFormatter.parseToMinor(limitInput, item.currencyCode)
                     if (minor == null || minor < 0L) {
-                        errorMsg = "Enter a valid non-negative amount."
+                        errorMsg = context.getString(R.string.budgets_err_non_negative)
                     } else {
                         onSave(limitInput)
                     }
                 },
             ) {
-                Text("Save")
+                Text(stringResource(R.string.action_save))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -577,22 +596,23 @@ private fun EditCurrencyRateDialog(
     onSave: (String) -> Unit,
     onReset: () -> Unit,
 ) {
+    val context = LocalContext.current
     var rateText by rememberSaveable(spec.code) { mutableStateOf(currentRate.toString()) }
     var errorMsg by rememberSaveable(spec.code) { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("${spec.code} Offline Exchange Rate") },
+        title = { Text(stringResource(R.string.budgets_edit_rate_title, spec.code)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Units of ${spec.code} per 1 USD (used offline for trips & budgets):")
+                Text(stringResource(R.string.budgets_edit_rate_desc, spec.code))
                 OutlinedTextField(
                     value = rateText,
                     onValueChange = {
                         rateText = it.replace("-", "")
                         errorMsg = null
                     },
-                    label = { Text("${spec.code} per 1 USD") },
+                    label = { Text(stringResource(R.string.budgets_rate_per_1_usd, spec.code)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     isError = errorMsg != null,
@@ -605,19 +625,19 @@ private fun EditCurrencyRateDialog(
                 onClick = {
                     val rate = rateText.toDoubleOrNull()
                     if (rate == null || !rate.isFinite() || rate <= 0.0) {
-                        errorMsg = "Enter a positive exchange rate."
+                        errorMsg = context.getString(R.string.budgets_err_positive_rate)
                     } else {
                         onSave(rateText)
                     }
                 },
             ) {
-                Text("Save Rate")
+                Text(stringResource(R.string.budgets_save_rate))
             }
         },
         dismissButton = {
             Row {
-                if (hasCustomOverride) TextButton(onClick = onReset) { Text("Reset") }
-                TextButton(onClick = onDismiss) { Text("Cancel") }
+                if (hasCustomOverride) TextButton(onClick = onReset) { Text(stringResource(R.string.action_reset)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
             }
         },
     )

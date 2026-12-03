@@ -1,5 +1,7 @@
 package io.appfactory.splitledger.domain.model
 
+import androidx.annotation.StringRes
+import io.appfactory.splitledger.R
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -9,6 +11,18 @@ enum class SplitMode(val label: String, val badgeCode: String) {
     PERCENTAGE("Percent", "%"),
     SHARES("Shares", "SH"),
     ITEMIZED("Itemized", "IT"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                EQUAL -> R.string.split_mode_equal
+                UNEQUAL -> R.string.split_mode_unequal
+                PERCENTAGE -> R.string.split_mode_percentage
+                SHARES -> R.string.split_mode_shares
+                ITEMIZED -> R.string.split_mode_itemized
+            }
 }
 
 @Serializable
@@ -27,6 +41,23 @@ enum class ExpenseCategory(
     SHOPPING("Shopping", "SHP", false),
     BUSINESS_TAX("Business & Tax", "TAX", true),
     OTHER("Other", "OTH", false),
+    ;
+
+    @get:StringRes
+    val displayNameRes: Int
+        get() =
+            when (this) {
+                DINING -> R.string.category_dining
+                GROCERIES -> R.string.category_groceries
+                TRANSIT -> R.string.category_transit
+                TRAVEL_LODGING -> R.string.category_travel_lodging
+                UTILITIES -> R.string.category_utilities
+                ENTERTAINMENT -> R.string.category_entertainment
+                HEALTH -> R.string.category_health
+                SHOPPING -> R.string.category_shopping
+                BUSINESS_TAX -> R.string.category_business_tax
+                OTHER -> R.string.category_other
+            }
 }
 
 @Serializable

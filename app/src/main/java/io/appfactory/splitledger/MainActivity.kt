@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import io.appfactory.splitledger.data.preferences.AppThemeMode
 import io.appfactory.splitledger.data.preferences.UserSettings
+import io.appfactory.splitledger.platform.AppLocaleManager
 import io.appfactory.splitledger.platform.ReceiptBitmapUtils
 import io.appfactory.splitledger.ui.AppRoot
 import io.appfactory.splitledger.ui.SplitLedgerDestination
@@ -41,6 +42,10 @@ class MainActivity : ComponentActivity() {
     private var addExpenseEventToken by mutableIntStateOf(0)
     private var pendingSharedUri by mutableStateOf<Uri?>(null)
     private var pendingSharedError by mutableStateOf<String?>(null)
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocaleManager.wrapContext(newBase))
+    }
 
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -153,8 +158,7 @@ class MainActivity : ComponentActivity() {
                         launchDestination = SplitLedgerDestination.SCAN_SPLIT
                         launchEventToken++
                     } else {
-                        pendingSharedError =
-                            "Shared receipt is too large (max 25 MB) or cannot be read."
+                        pendingSharedError = getString(R.string.error_shared_receipt_too_large)
                     }
                 }
                 intent.action = Intent.ACTION_MAIN

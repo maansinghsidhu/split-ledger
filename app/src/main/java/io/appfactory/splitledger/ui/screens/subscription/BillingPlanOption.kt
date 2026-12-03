@@ -1,5 +1,8 @@
 package io.appfactory.splitledger.ui.screens.subscription
 
+import androidx.annotation.StringRes
+import io.appfactory.splitledger.R
+
 enum class BillingPlanOption(
     val id: String,
     val title: String,
@@ -28,4 +31,41 @@ enum class BillingPlanOption(
         periodNote = "One-time purchase, zero renewals",
         badge = "ONE-TIME",
     ),
+    ;
+
+    @get:StringRes
+    val titleRes: Int
+        get() =
+            when (this) {
+                MONTHLY -> R.string.plan_monthly_title
+                YEARLY -> R.string.plan_yearly_title
+                LIFETIME -> R.string.plan_lifetime_title
+            }
+
+    @get:StringRes
+    val priceLabelRes: Int
+        get() =
+            when (this) {
+                MONTHLY -> R.string.plan_monthly_price
+                YEARLY -> R.string.plan_yearly_price
+                LIFETIME -> R.string.plan_lifetime_price
+            }
+
+    @get:StringRes
+    val periodNoteRes: Int
+        get() =
+            when (this) {
+                MONTHLY -> R.string.plan_monthly_note
+                YEARLY -> R.string.plan_yearly_note
+                LIFETIME -> R.string.plan_lifetime_note
+            }
+
+    @get:StringRes
+    val badgeRes: Int?
+        get() =
+            when (this) {
+                MONTHLY -> null
+                YEARLY -> R.string.plan_yearly_badge
+                LIFETIME -> R.string.plan_lifetime_badge
+            }
 }

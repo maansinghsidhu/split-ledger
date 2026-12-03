@@ -1,0 +1,32 @@
+Potret struk apa saja, ketuk hidangan untuk klaim, dan selesaikan tagihan grup dalam hitungan detik — 100% offline.
+SplitLedger adalah pemindai struk dan pembagi tagihan offline yang cepat, privat, dan bebas iklan, dibangun sebagai alternatif Splitwise sumber terbuka tanpa koneksi internet.
+Baik saat membagi makan malam bersama teman maupun mencatat pengeluaran perjalanan, nikmati pembagian struk per item tanpa iklan, andal secara offline, dan tanpa akun wajib.
+
+FITUR GRATIS (TAK TERBATAS — NOL BATAS HARIAN)
+• Pengeluaran Grup & Pribadi Offline Tak Terbatas: Catat perjalanan, tagihan teman serumah, makan malam, dan pengeluaran pribadi tanpa batas harian, tanpa paywall, dan tanpa iklan.
+• Penyederhanaan Utang Cerdas: Otomatis menyederhanakan saldo grup multi-orang menjadi jumlah transfer penyelesaian paling sedikit dengan konfirmasi Lunasi 1-ketuk.
+• Semua Mode Pembagian Lengkap: Bagi sama rata, nominal pasti tidak merata, persentase, atau porsi pecahan.
+• Hitungan Pajak, Layanan & Tip Proporsional Akurat: Mendistribusikan pajak, biaya layanan, dan tip secara proporsional ke setiap peserta menggunakan pembulatan Largest Remainder (Hamilton) agar total selalu pas.
+• Lampiran Foto Struk & Meja Sampel: Lampirkan foto struk secara manual atau uji alur pembagian langsung dengan 4 struk contoh realistis bawaan.
+• Bilah Anggaran Kategori Bulanan: Pantau pengeluaran Makan, Belanja Harian, Transportasi, Perjalanan, Rumah, dan Pengurang Pajak dengan indikator ambang 80% dan 100%.
+• Ekspor & Cadangan Instan: Buat kartu ringkasan PNG yang tajam, tabel Markdown, spreadsheet CSV, dan cadangan JSON lokal lengkap.
+
+FITUR PRO VISION (100% DI PERANGKAT — DAPAT DIPRATINJAU KAPAN SAJA)
+• OCR Struk Per Item di Perangkat 1-Ketuk: Mengekstrak merchant, tanggal, mata uang, baris item, jumlah, harga, pajak, biaya layanan, dan tip secara otomatis pada 4 Struk Demo bawaan dan foto asli di build Google Play (ML Kit Text Recognition v2); build FOSS menggunakan segmentasi baris lokal 100% sumber terbuka tanpa biner berpemilik.
+• Overlay Struk Visual Interaktif "Ketuk-untuk-Klaim": Pilih chip peserta dan ketuk langsung kotak item yang disorot pada foto struk untuk mengklaim atau membagi hidangan dengan pembaruan pajak & tip proporsional langsung.
+• Normalisasi Merchant & Penandaan Pajak di Perangkat: Membersihkan string POS yang berantakan dan menandai struk yang berpotensi mengurangi pajak.
+• Pemindai Perjalanan & Pajak Multi-Struk Massal: Antrekan beberapa struk perjalanan atau bisnis sekaligus dan rekonsiliasi total dalam mata uang asal Anda.
+• Tabel Kurs Offline 32 Mata Uang: Nilai tukar offline bawaan untuk 32 mata uang utama dengan penggantian kustom yang dapat diedit secara lokal.
+• Bundel PDF/CSV Pajak & Perjalanan Siap Cetak: Ekspor laporan PDF multi-halaman dan bundel CSV terpadu untuk klaim penggantian biaya atau pembukuan.
+• Toggle Pratinjau Gratis <-> Pro Instan: Uji setiap alat Pro Vision secara lokal langsung dari Pengaturan (penagihan dinonaktifkan; tanpa jebakan langganan).
+
+SUPERPOWER ANDROID ASLI
+• Target Share Sheet Android: Bagikan foto struk, tangkapan layar obrolan, atau struk PDF langsung ke pembagi SplitLedger.
+• Widget Layar Utama Jetpack Glance Fleksibel: Lihat saldo bersih grup aktif, jumlah belum lunas, dan laju anggaran bulanan dengan pintasan 1-ketuk Pindai Struk dan + Pengeluaran.
+• Pintasan Aplikasi: Tekan lama ikon peluncur untuk langsung melompat ke Pindai Struk, Tambah Pengeluaran, atau Lunasi.
+
+JAMINAN PRIVASI & SUMBER TERBUKA
+• Nol iklan, nol SDK pelacak, nol analitik, nol dinding daftar wajib.
+• Build FOSS: Nol izin INTERNET di manifes Android — 100% offline secara mutlak.
+• Varian Play: Login Google opsional (Credential Manager) dan sinkronisasi snapshot Firebase hanya ada di Pengaturan — tidak pernah diwajibkan untuk fitur apa pun.
+• Sumber terbuka di bawah Lisensi Apache 2.0.

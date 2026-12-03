@@ -8,4 +8,440 @@
     <string name="shortcut_add_long">Log New Expense</string>
     <string name="shortcut_settle_short">Settle Up</string>
     <string name="shortcut_settle_long">View Balances &amp; Settle</string>
+
+    <!-- Navigation Destinations -->
+    <string name="nav_ledger">Ledger</string>
+    <string name="nav_scan">Scan</string>
+    <string name="nav_budgets">Budgets</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Common Actions & Labels -->
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_back">Back</string>
+    <string name="action_done">Done</string>
+    <string name="action_save">Save</string>
+    <string name="action_create">Create</string>
+    <string name="action_add">Add</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_restore">Restore</string>
+    <string name="tier_pro_vision">PRO VISION</string>
+    <string name="tier_free">FREE TIER</string>
+    <string name="label_member_fallback">Member</string>
+    <string name="label_self_fallback">Self</string>
+    <string name="label_personal">Personal</string>
+    <string name="label_group_fallback">Group</string>
+    <string name="label_ledger_fallback">Ledger</string>
+    <string name="error_shared_receipt_too_large">Shared receipt is too large (max 25 MB) or cannot be read.</string>
+
+    <!-- Domain: Split Modes -->
+    <string name="split_mode_equal">Equal</string>
+    <string name="split_mode_unequal">Exact</string>
+    <string name="split_mode_percentage">Percent</string>
+    <string name="split_mode_shares">Shares</string>
+    <string name="split_mode_itemized">Itemized</string>
+
+    <!-- Domain: Expense Categories -->
+    <string name="category_dining">Dining &amp; Coffee</string>
+    <string name="category_groceries">Groceries</string>
+    <string name="category_transit">Transit &amp; Fuel</string>
+    <string name="category_travel_lodging">Travel &amp; Lodging</string>
+    <string name="category_utilities">Utilities &amp; Home</string>
+    <string name="category_entertainment">Entertainment</string>
+    <string name="category_health">Health &amp; Pharmacy</string>
+    <string name="category_shopping">Shopping</string>
+    <string name="category_business_tax">Business &amp; Tax</string>
+    <string name="category_other">Other</string>
+
+    <!-- Domain: Demo Receipts -->
+    <string name="demo_bistro_ramen_title">Bistro Ramen &amp; Izakaya</string>
+    <string name="demo_bistro_ramen_subtitle" formatted="false">Dinner for 4 • Tax + 18% Tip</string>
+    <string name="demo_trader_joes_title">Trader Joe\'s #104</string>
+    <string name="demo_trader_joes_subtitle">Shared Groceries • 7 Items</string>
+    <string name="demo_zurich_cafe_title">Cafe Odeon Zurich</string>
+    <string name="demo_zurich_cafe_subtitle" formatted="false">Travel Lunch • CHF + 7.7% MwSt</string>
+    <string name="demo_office_hardware_title">Staples Business #412</string>
+    <string name="demo_office_hardware_subtitle">Tax-Deductible Supplies</string>
+
+    <!-- Billing Plans -->
+    <string name="plan_monthly_title">Monthly</string>
+    <string name="plan_monthly_price">$3.99 / mo</string>
+    <string name="plan_monthly_note">Flexible month-to-month access</string>
+    <string name="plan_yearly_title">Yearly</string>
+    <string name="plan_yearly_price">$26.99 / yr</string>
+    <string name="plan_yearly_note">$2.25/mo billed annually</string>
+    <string name="plan_yearly_badge" formatted="false">SAVE 44%</string>
+    <string name="plan_lifetime_title">Lifetime</string>
+    <string name="plan_lifetime_price">$59.99 once</string>
+    <string name="plan_lifetime_note">One-time purchase, zero renewals</string>
+    <string name="plan_lifetime_badge">ONE-TIME</string>
+
+    <!-- Language Picker -->
+    <string name="language_system_default">System Default</string>
+    <string name="settings_language_title">Language</string>
+    <string name="settings_language_change">Change</string>
+    <string name="settings_language_dialog_title">Choose Language</string>
+
+    <!-- Theme Modes -->
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+
+    <!-- Shared Receipt & Pro Sheet Components -->
+    <string name="pro_sheet_title">SplitLedger Pro Vision</string>
+    <string name="pro_sheet_desc_billing">Unlock on-device itemized receipt OCR, Tap-to-Claim overlays, and batch tax bundles.</string>
+    <string name="pro_sheet_desc_preview">Explore itemized receipt OCR, Tap-to-Claim bounding boxes, and batch PDF tax bundles using local Pro preview.</string>
+    <string name="pro_feature_1">1-Tap Itemized Receipt Line OCR &amp; Tax/Tip Parsing</string>
+    <string name="pro_feature_2">Interactive Tap-to-Claim Visual Receipt Bounding Boxes</string>
+    <string name="pro_feature_3">On-Device Merchant Normalization &amp; Tax Categorizer</string>
+    <string name="pro_feature_4">Batch Multi-Receipt Travel Scanner + PDF/CSV Tax Bundle</string>
+    <string name="pro_action_keep_pro">Keep Pro</string>
+    <string name="pro_action_keep_free">Keep Free</string>
+    <string name="pro_action_switch_free">Switch to Free</string>
+    <string name="pro_action_preview_now">Preview Pro Now</string>
+
+    <!-- Camera Capture Pane -->
+    <string name="camera_align_hint">ALIGN RECEIPT INSIDE FRAME</string>
+    <string name="camera_capturing">Capturing...</string>
+    <string name="camera_snap_receipt">Snap Receipt</string>
+    <string name="camera_pick_receipt_cd">Pick receipt photo</string>
+    <string name="camera_unavailable_msg">Live camera is unavailable on this device. Import a photo/PDF or test with the Demo Receipt Bench.</string>
+    <string name="camera_permission_msg">Grant camera access to snap receipts live, or pick an existing photo/PDF offline.</string>
+    <string name="camera_enable">Enable Camera</string>
+    <string name="camera_demo_bench">Demo Receipt Bench</string>
+    <string name="camera_gallery_pdf">Gallery / PDF</string>
+
+    <!-- Tap-to-Claim Receipt Overlay -->
+    <string name="overlay_title">TAP-TO-CLAIM RECEIPT OVERLAY</string>
+    <string name="overlay_subtitle">Select a diner below, then tap any highlighted dish box directly on the receipt.</string>
+    <string name="overlay_receipt_cd">Scanned receipt with interactive claim boxes</string>
+    <string name="overlay_active_diner_cd">Active diner %1$s</string>
+    <string name="overlay_claim_item_cd">Claim receipt item %1$d %2$s %3$s</string>
+    <string name="overlay_unclaimed">Unclaimed</string>
+    <string name="overlay_claimed">Claimed</string>
+    <string name="overlay_claimed_by">Claimed by %1$s</string>
+    <string name="overlay_tap_badge">TAP</string>
+    <string name="overlay_claimed_by_active">Claimed by active diner</string>
+    <string name="overlay_unclaimed_tap">Unclaimed — tap to assign</string>
+
+    <!-- Ledger Screen -->
+    <string name="ledger_eyebrow">SplitLedger // Offline Swiss Ledger</string>
+    <string name="ledger_personal_title">Personal Ledger</string>
+    <string name="ledger_group_chip_format">%1$s (%2$s)</string>
+    <string name="ledger_personal_only">Personal Only</string>
+    <string name="ledger_new_group">New Group</string>
+    <string name="ledger_add_diner">Diner</string>
+    <string name="ledger_scan_split">Scan &amp; Split</string>
+    <string name="ledger_add_expense">Add Expense</string>
+    <string name="ledger_sync_banner_foss_title">Local-first offline ledger</string>
+    <string name="ledger_sync_banner_play_title">Local-first storage active</string>
+    <string name="ledger_sync_banner_foss_desc">Export portable JSON or CSV backups anytime in Settings.</string>
+    <string name="ledger_sync_banner_play_desc">Optional cloud backup &amp; sync available in Settings.</string>
+    <string name="ledger_sync_banner_backup">Backup</string>
+    <string name="ledger_sync_banner_sync">Sync</string>
+    <string name="ledger_sync_banner_dismiss_cd">Dismiss sync banner</string>
+    <string name="ledger_personal_spend_mo">PERSONAL SPEND (MO)</string>
+    <string name="ledger_your_net_position">YOUR NET POSITION</string>
+    <string name="ledger_all_spaces_mo">ALL SPACES (MO)</string>
+    <string name="ledger_group_total">GROUP TOTAL</string>
+    <string name="ledger_simplified_settlements">SIMPLIFIED SETTLEMENTS (%1$d)</string>
+    <string name="ledger_csv_btn">CSV</string>
+    <string name="ledger_all_settled">All balances in %1$s are settled.</string>
+    <string name="ledger_transfer_arrow">%1$s → %2$s</string>
+    <string name="ledger_settle_btn">Settle</string>
+    <string name="ledger_search_placeholder">Search merchant, title, or category...</string>
+    <string name="ledger_no_matches_title">No matching expenses</string>
+    <string name="ledger_no_matches_desc">Nothing in this space matches \"%1$s\".</string>
+    <string name="ledger_clear_search">Clear Search Filter</string>
+    <string name="ledger_empty_title">Your offline receipt tape is clean.</string>
+    <string name="ledger_empty_desc">Log unlimited personal or group expenses with zero daily caps, snap a receipt, or load the Tokyo Sample Trip to preview Tap-to-Claim &amp; debt simplification.</string>
+    <string name="ledger_first_expense">+ First Expense</string>
+    <string name="ledger_scan_receipt">Scan Receipt</string>
+    <string name="ledger_load_sample_trip">Load Sample Tokyo Trip Ledger</string>
+    <string name="ledger_paid_by">Paid by %1$s</string>
+    <string name="ledger_items_count">%1$d items</string>
+    <string name="ledger_tax_tag">TAX</string>
+    <string name="ledger_tape_header_format">%1$s • %2$s</string>
+    <string name="ledger_tape_header_right">%1$s SPLIT</string>
+    <string name="ledger_png_card">PNG Card</string>
+    <string name="ledger_md_btn">MD</string>
+    <string name="ledger_delete_cd">Delete %1$s</string>
+    <string name="ledger_create_group_title">Create Group Ledger</string>
+    <string name="ledger_group_name_label">Group / Trip Name</string>
+    <string name="ledger_base_currency_label">Base Currency (e.g. USD, EUR, JPY)</string>
+    <string name="ledger_diners_label">Diners (comma-separated)</string>
+    <string name="ledger_default_diners">You, Alex, Maya</string>
+    <string name="ledger_err_group_name">Enter a group or trip name.</string>
+    <string name="ledger_err_currency">Use a supported 3-letter ISO currency (e.g. USD, EUR, JPY).</string>
+    <string name="ledger_add_diner_title">Add Diner to %1$s</string>
+    <string name="ledger_diner_name_label">Diner Name</string>
+
+    <!-- Add Expense Sheet -->
+    <string name="add_expense_title">Log Expense</string>
+    <string name="add_expense_err_load_file">Could not load receipt file (check 25 MB limit).</string>
+    <string name="add_expense_merchant_label">Title or Merchant</string>
+    <string name="add_expense_merchant_placeholder">e.g. Trader Joe\'s, Dinner at Ramen House</string>
+    <string name="add_expense_subtotal_label">Subtotal (%1$s)</string>
+    <string name="add_expense_apply_defaults">Apply Defaults (%1$d%% tax · %2$d%% tip)</string>
+    <string name="add_expense_total_exact">Total (Exact)</string>
+    <string name="add_expense_tax_label">Tax</string>
+    <string name="add_expense_service_label">Service</string>
+    <string name="add_expense_tip_label">Tip</string>
+    <string name="add_expense_category_label">Category</string>
+    <string name="add_expense_scope_group">Group: %1$s</string>
+    <string name="add_expense_scope_personal">Personal Only</string>
+    <string name="add_expense_tax_deductible">Mark as Tax-Deductible / Reimbursable</string>
+    <string name="add_expense_paid_by">Paid By</string>
+    <string name="add_expense_split_method">Split Method (Proportional Tax &amp; Tip)</string>
+    <string name="add_expense_weight_label">Wt</string>
+    <string name="add_expense_percent_symbol" formatted="false">%</string>
+    <string name="add_expense_receipt_attached">Receipt Attached</string>
+    <string name="add_expense_attach_receipt">Attach Receipt / PDF (Free)</string>
+    <string name="add_expense_save_btn">Save Expense</string>
+    <string name="add_expense_currency_tap">Currency (tap)</string>
+    <string name="add_expense_err_title">Enter an expense title or merchant.</string>
+    <string name="add_expense_err_negative">Amounts, tax, service, and tip cannot be negative.</string>
+    <string name="add_expense_err_zero_total">Enter an amount greater than zero.</string>
+    <string name="add_expense_err_no_participant">Select at least one participant.</string>
+    <string name="add_expense_err_negative_shares">Participant shares cannot be negative.</string>
+    <string name="add_expense_err_shares_mismatch">Participant shares must match the expense total.</string>
+    <string name="add_expense_err_percent_sum" formatted="false">Percentages must sum to 100%.</string>
+    <string name="add_expense_err_positive_weights">Enter positive weights for at least one diner.</string>
+    <string name="add_expense_err_exact_sum">Exact split amounts must sum to subtotal or grand total.</string>
+
+    <!-- Scan & Split Screen -->
+    <string name="split_eyebrow">Itemized Splitter &amp; OCR Lab</string>
+    <string name="split_title">Scan &amp; Tap-to-Claim</string>
+    <string name="split_demo_bench_header">DEMO RECEIPT BENCH (OFFLINE TEST SAMPLES)</string>
+    <string name="split_run_ocr_btn">1-Tap Extract Line Items (OCR)</string>
+    <string name="split_upsell_title">Pro Vision: 1-Tap Receipt OCR &amp; Tap-to-Claim</string>
+    <string name="split_upsell_desc" formatted="false">Manual itemized &amp; proportional tax/tip splitting is 100% free. Compare Pro plans or enable local Pro preview anytime.</string>
+    <string name="split_upsell_cta">Explore Pro Vision Plans</string>
+    <string name="split_save_to">Save to %1$s</string>
+    <string name="split_export_png_cd">Export PNG receipt card</string>
+    <string name="split_share_md_cd">Share Markdown split</string>
+    <string name="split_clear_draft">Clear Scan Draft</string>
+    <string name="split_visual_overlay_chip">Visual Receipt Overlay</string>
+    <string name="split_line_list_chip">Line List (%1$d)</string>
+    <string name="split_remove_item_cd">Remove %1$s</string>
+    <string name="split_add_item_header">ADD LINE ITEM (MANUAL / ADJUST)</string>
+    <string name="split_dish_item_label">Dish / Item</string>
+    <string name="split_add_item_cd">Add line item</string>
+    <string name="split_merchant_title_label">Merchant / Receipt Title</string>
+    <string name="split_tip_chip">%1$d%% Tip</string>
+    <string name="split_by_claim">By Claim</string>
+    <string name="split_claiming_as_diner">CLAIMING AS DINER</string>
+    <string name="split_proportional_header">PROPORTIONAL SPLIT (LARGEST REMAINDER)</string>
+    <string name="split_unclaimed_btn">Split Unclaimed</string>
+    <string name="split_unclaimed_remaining">Unclaimed items remaining: %1$s</string>
+    <string name="split_items_tax_tip_format">Items %1$s + Tax/Tip %2$s</string>
+
+    <!-- Budgets & Vault Screen -->
+    <string name="budgets_eyebrow">Budgets, Tax &amp; Multi-Currency</string>
+    <string name="budgets_title">Monthly Budgets &amp; Vault</string>
+    <string name="budgets_category_header">MONTHLY CATEGORY BUDGETS (TAP ANY BAR TO EDIT LIMIT)</string>
+    <string name="budgets_rates_header">OFFLINE 32-CURRENCY RATE TABLE (TAP TO OVERRIDE LOCALLY)</string>
+    <string name="budgets_convert_from_title">Convert From Currency</string>
+    <string name="budgets_convert_to_title">Convert To Currency</string>
+    <string name="budgets_custom_rate_region">%1$s • Custom rate</string>
+    <string name="budgets_rate_per_usd">%1$s / USD</string>
+    <string name="budgets_status_over">OVER</string>
+    <string name="budgets_status_warn">WARN</string>
+    <string name="budgets_status_ok">OK</string>
+    <string name="budgets_bar_state_desc">%1$s, %2$d percent used</string>
+    <string name="budgets_bar_title_format">%1$s [%2$s]</string>
+    <string name="budgets_tax_folder_header">PRO BATCH TRAVEL &amp; TAX FOLDER</string>
+    <string name="budgets_tax_receipts_count">%1$d tax-deductible receipts</string>
+    <string name="budgets_unlock_batch_pdf">Unlock Batch &amp; PDF</string>
+    <string name="budgets_batch_import">Batch Import</string>
+    <string name="budgets_batch_demo">Batch Demo</string>
+    <string name="budgets_tax_pdf">Tax PDF</string>
+    <string name="budgets_tax_csv">Tax CSV</string>
+    <string name="budgets_converter_header">OFFLINE MULTI-CURRENCY CONVERTER (32 CURRENCIES)</string>
+    <string name="budgets_from_code">From %1$s</string>
+    <string name="budgets_to_code">To %1$s</string>
+    <string name="budgets_swap_currencies_cd">Swap currencies</string>
+    <string name="budgets_amount_label">Amount (%1$s)</string>
+    <string name="budgets_edit_title">%1$s Budget</string>
+    <string name="budgets_monthly_limit_label">Monthly Limit (%1$s)</string>
+    <string name="budgets_err_non_negative">Enter a valid non-negative amount.</string>
+    <string name="budgets_edit_rate_title">%1$s Offline Exchange Rate</string>
+    <string name="budgets_edit_rate_desc">Units of %1$s per 1 USD (used offline for trips &amp; budgets):</string>
+    <string name="budgets_rate_per_1_usd">%1$s per 1 USD</string>
+    <string name="budgets_err_positive_rate">Enter a positive exchange rate.</string>
+    <string name="budgets_save_rate">Save Rate</string>
+
+    <!-- Settings & Legal -->
+    <string name="settings_eyebrow">Account, Plans &amp; Backups</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_configure_local_profile">Configure Local Profile</string>
+    <string name="settings_sign_in_or_create">Sign In or Create Account</string>
+    <string name="settings_google_btn">Google</string>
+    <string name="settings_last_snapshot">Last snapshot: %1$s</string>
+    <string name="settings_sync_now">Sync Now</string>
+    <string name="settings_log_out">Log Out</string>
+    <string name="settings_delete_account_data">Delete Account &amp; Cloud Data</string>
+    <string name="settings_default_currency_title">Default Ledger Currency</string>
+    <string name="settings_local_foss_user_default">Local FOSS User</string>
+    <string name="settings_local_foss_profile_title">Local FOSS Profile</string>
+    <string name="settings_offline_demo_profile_title">Offline Demo Profile</string>
+    <string name="settings_display_name_label">Display Name</string>
+    <string name="settings_email_identifier_label">Email / Identifier</string>
+    <string name="settings_save_profile">Save Profile</string>
+    <string name="settings_pro_active_title">SplitLedger Pro Vision Active</string>
+    <string name="settings_free_active_title">SplitLedger Free Plan</string>
+    <string name="settings_pro_active_desc">Itemized OCR, Tap-to-Claim boxes, and PDF tax packets unlocked.</string>
+    <string name="settings_free_active_desc">Compare Free vs Pro Vision features or explore monthly &amp; lifetime plans.</string>
+    <string name="settings_manage_plan">Manage Plan</string>
+    <string name="settings_upgrade_compare">Upgrade &amp; Compare</string>
+    <string name="settings_preferences_header">PREFERENCES</string>
+    <string name="settings_haptics_title">Haptic Feedback</string>
+    <string name="settings_haptics_desc">Subtle tactile confirmation when claiming receipt lines or settling</string>
+    <string name="settings_dynamic_color_title">Material You Dynamic Palette</string>
+    <string name="settings_dynamic_color_desc">Optional Android 12+ wallpaper tint over Swiss Utility colors</string>
+    <string name="settings_appearance_theme">Appearance Theme</string>
+    <string name="settings_all_32_currencies">All 32…</string>
+    <string name="settings_tip_tax_presets" formatted="false">Default Tip % &amp; Tax % Presets</string>
+    <string name="settings_tip_chip">Tip %1$d%%</string>
+    <string name="settings_tax_chip">Tax %1$d%%</string>
+    <string name="settings_data_privacy_header">DATA &amp; PRIVACY</string>
+    <string name="settings_export_json">Export JSON</string>
+    <string name="settings_export_all_csv">Export All Expenses (.csv)</string>
+    <string name="settings_clear_cache">Clear Temporary Export Cache</string>
+    <string name="settings_privacy_policy">Privacy Policy</string>
+    <string name="settings_terms_of_service">Terms of Service</string>
+    <string name="settings_edition_foss">Open-Source FOSS Edition</string>
+    <string name="settings_edition_play">Google Play Edition</string>
+    <string name="settings_about_header">ABOUT &amp; SUPPORT</string>
+    <string name="settings_version_edition">SplitLedger %1$s · %2$s</string>
+    <string name="settings_tracked_locally">Tracked locally: %1$d group(s), %2$d expense(s)</string>
+    <string name="settings_github_releases">GitHub Releases</string>
+    <string name="settings_rate_app">Rate App</string>
+    <string name="settings_share_app">Share App</string>
+    <string name="settings_share_text">Split bills &amp; scan receipts offline with SplitLedger: %1$s</string>
+    <string name="settings_share_subject">SplitLedger — Offline Expense &amp; Receipt Splitter</string>
+    <string name="settings_share_chooser">Share SplitLedger</string>
+    <string name="settings_feedback">Feedback</string>
+    <string name="settings_open_source_licenses">Open-Source Licenses</string>
+    <string name="settings_dev_tools_title">Developer / Preview Tools</string>
+    <string name="settings_dev_tools_subtitle">Tap to expand offline tier &amp; demo profile controls</string>
+    <string name="settings_collapse_cd">Collapse</string>
+    <string name="settings_expand_cd">Expand</string>
+    <string name="settings_preview_mode_title">Preview Mode (Free &lt;-&gt; Pro)</string>
+    <string name="settings_preview_mode_subtitle">Switch locally between Free Tier and Pro Vision workflows</string>
+    <string name="settings_configure_demo_profile">Configure Local Demo Profile</string>
+    <string name="settings_err_no_browser">No browser available to open link.</string>
+    <string name="settings_feedback_subject">SplitLedger Feedback (%1$s)</string>
+    <string name="settings_err_no_email">No email app found — share feedback on GitHub Issues.</string>
+
+    <!-- Legal & Account Dialogs -->
+    <string name="privacy_heading_storage">Local-First Ledger Storage</string>
+    <string name="privacy_body_storage">Your expense groups, balances, settlement history, and receipt scans are stored locally in your device database. SplitLedger works without creating an account.</string>
+    <string name="privacy_heading_camera">Camera, Gallery &amp; Shared Receipts</string>
+    <string name="privacy_body_camera">Receipt images and PDFs you scan or share into SplitLedger are processed locally on device to extract line items and totals. Temporary shared copies can be cleared anytime.</string>
+    <string name="privacy_heading_cloud">Optional Cloud Backup &amp; Account Deletion</string>
+    <string name="privacy_body_cloud_foss">This open-source FOSS edition contains zero advertising SDKs, analytics, or network tracking. Use JSON and CSV exports to keep portable backups under your own control.</string>
+    <string name="privacy_body_cloud_play">If you optionally sign in with Google or Email/Password, SplitLedger stores an isolated JSON backup snapshot in your dedicated Firebase tenant and database for your account. You can log out or permanently delete your cloud account and backup anytime in Settings.</string>
+    <string name="terms_heading_utility">Personal &amp; Shared Expense Utility</string>
+    <string name="terms_body_utility">SplitLedger helps groups log bills, split receipts accurately to the smallest minor unit, and simplify settlements. Always review scanned totals before settling payments.</string>
+    <string name="terms_heading_rates">Exchange Rates &amp; Tax Estimates</string>
+    <string name="terms_body_rates">Offline exchange rates are bundled estimates that you can customize manually per trip. Exported PDF and CSV packets are helper records and not formal tax advice.</string>
+    <string name="terms_heading_subs">Subscriptions &amp; Open-Source Code</string>
+    <string name="terms_body_subs">Optional Pro subscriptions on Google Play renew automatically unless cancelled through Play Subscriptions at least 24 hours before renewal. Licensed under Apache 2.0.</string>
+    <string name="licenses_intro">SplitLedger is built with open-source libraries:</string>
+    <string name="licenses_list">• Kotlin, Coroutines &amp; Serialization (Apache 2.0)\n• AndroidX Compose, Material 3, Room, DataStore &amp; CameraX (Apache 2.0)\n• Google Play services &amp; Firebase Android SDK (Play edition only)</string>
+    <string name="currency_search_label">Search 32 currencies</string>
+    <string name="currency_active_badge">ACTIVE</string>
+    <string name="logout_dialog_title">Log out of SplitLedger Sync?</string>
+    <string name="logout_dialog_body">You will be signed out of %1$s. All groups, expenses, settlements, and receipt files stay safe on your device offline.</string>
+    <string name="clear_cache_dialog_title">Clear temporary cache?</string>
+    <string name="clear_cache_dialog_body">This removes temporary exported JSON/CSV/PDF share files and shared-import copies. Saved groups, expenses, and stored receipt images remain intact.</string>
+    <string name="clear_cache_confirm">Clear Cache</string>
+    <string name="delete_step1_title">Delete Account &amp; Cloud Backup?</string>
+    <string name="delete_step1_body">Deleting your account permanently removes your Firebase sign-in and your cloud snapshot backup. Local ledger data on this device stays available for offline use.</string>
+    <string name="delete_step2_title">Permanently Delete Account</string>
+    <string name="delete_step2_body">This action cannot be undone. Confirm to delete your cloud backup and remove your SplitLedger account now.</string>
+    <string name="delete_forever_btn">Delete Forever</string>
+    <string name="delete_keep_account_btn">Keep Account</string>
+    <string name="delete_deleting_title">Deleting Account</string>
+    <string name="delete_deleting_body">Removing cloud backup snapshot and account credentials...</string>
+    <string name="reauth_title">Verify Identity to Delete</string>
+    <string name="reauth_body">For security, confirm your identity for %1$s before deleting your account.</string>
+    <string name="reauth_password_label">Current Password</string>
+    <string name="password_hide_cd">Hide password</string>
+    <string name="password_show_cd">Show password</string>
+    <string name="reauth_verify_delete">Verify &amp; Delete</string>
+    <string name="reauth_verify_google">Verify with Google</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_title_local">Local Profile</string>
+    <string name="auth_title_cloud">Account &amp; Cloud Sync</string>
+    <string name="auth_hero_title_foss" formatted="false">100% On-Device &amp; Reproducible</string>
+    <string name="auth_hero_title_play">Optional Private Cloud Backup</string>
+    <string name="auth_hero_desc_foss">This F-Droid FOSS edition never connects to external servers. Export portable JSON or CSV backups anytime.</string>
+    <string name="auth_hero_desc_play">All core receipt scans and ledgers work offline forever. Sign in only if you want encrypted cloud backup across devices.</string>
+    <string name="auth_return_settings">Return to Settings</string>
+    <string name="auth_continue_offline_no_acct">Continue Offline (No Account Needed)</string>
+    <string name="auth_or_use_email">OR USE EMAIL</string>
+    <string name="auth_full_name_label">Full Name</string>
+    <string name="auth_email_label">Email Address</string>
+    <string name="auth_password_label">Password</string>
+    <string name="auth_forgot_password">Forgot password?</string>
+    <string name="auth_create_account">Create Account</string>
+    <string name="auth_sign_in_email">Sign In with Email</string>
+    <string name="auth_sign_in">Sign In</string>
+    <string name="auth_reset_password_title">Reset Password</string>
+    <string name="auth_reset_password_desc">Enter your email address and we will send a password reset link.</string>
+    <string name="auth_send_reset_link">Send Reset Link</string>
+    <string name="auth_err_valid_email">Enter a valid email address.</string>
+    <string name="auth_err_full_name">Enter your full name (at least 2 characters).</string>
+    <string name="auth_err_password_min">Password must be at least %1$d characters.</string>
+    <string name="auth_offline_identity_header">OFFLINE PROFILE IDENTITY</string>
+    <string name="auth_offline_identity_desc">Personalize the local display label attached to exported ledger JSON files.</string>
+    <string name="auth_active_profile_format">Active profile: %1$s (%2$s)</string>
+    <string name="auth_clear_local_profile">Clear Local Profile</string>
+    <string name="auth_local_identifier_label">Local Identifier</string>
+    <string name="auth_save_local_profile">Save Local Profile</string>
+    <string name="auth_continue_offline">Continue Offline</string>
+    <string name="auth_continue_google">Continue with Google</string>
+
+    <!-- Subscription Screen -->
+    <string name="sub_screen_title">SplitLedger Pro</string>
+    <string name="sub_hero_desc" formatted="false">Automated receipt line OCR, Tap-to-Claim overlays, and batch PDF tax packets — 100% processed offline on your device.</string>
+    <string name="sub_current_pro">Current Plan: SplitLedger Pro Vision</string>
+    <string name="sub_current_free">Current Plan: SplitLedger Free</string>
+    <string name="sub_desc_pro_live">All Pro Vision &amp; batch travel tools unlocked.</string>
+    <string name="sub_desc_pro_preview">Pro Vision preview active locally across OCR, Tap-to-Claim, and PDF bundles.</string>
+    <string name="sub_desc_free_live">Core offline ledger &amp; manual splitting included free forever.</string>
+    <string name="sub_desc_free_preview">Explore core features free, or activate Pro Vision preview anytime below.</string>
+    <string name="sub_choose_plan">CHOOSE A PLAN</string>
+    <string name="sub_matrix_header">FREE VS PRO COMPARISON</string>
+    <string name="sub_col_free">Free</string>
+    <string name="sub_col_pro">Pro</string>
+    <string name="sub_feat_1">Unlimited groups &amp; debt simplification</string>
+    <string name="sub_feat_2">Manual receipt splits &amp; JSON/CSV export</string>
+    <string name="sub_feat_3">Offline converter for 32 world currencies</string>
+    <string name="sub_feat_4">On-device itemized receipt line OCR</string>
+    <string name="sub_feat_5">Tap-to-Claim receipt bounding boxes</string>
+    <string name="sub_feat_6">Batch trip receipt scanner &amp; PDF bundle</string>
+    <string name="sub_included_cd">Included</string>
+    <string name="sub_not_included_cd">Not included</string>
+    <string name="sub_cta_upgrade">Upgrade · %1$s (%2$s)</string>
+    <string name="sub_cta_return_free">Return to Free Tier</string>
+    <string name="sub_cta_activate_preview">Activate Pro Vision Preview</string>
+    <string name="sub_restore_purchases">Restore Purchases</string>
+    <string name="sub_legal_foss">Open-source FOSS build — core features are free with zero tracking or proprietary SDKs.</string>
+    <string name="sub_legal_play">Play Store subscriptions auto-renew unless cancelled at least 24 hours before the end of the current billing period.</string>
+
+    <!-- Glance Widget -->
+    <string name="widget_ready_offline">Ready offline</string>
+    <string name="widget_owed_to_you">Owed to you</string>
+    <string name="widget_you_owe">You owe</string>
+    <string name="widget_all_settled">All settled</string>
+    <string name="widget_month_transfers">Month: %1$s  •  %2$d transfer(s)</string>
+    <string name="widget_scan_receipt">Scan Receipt</string>
+    <string name="widget_add_expense">+ Expense</string>
 </resources>

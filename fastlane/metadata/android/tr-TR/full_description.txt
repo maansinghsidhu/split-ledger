@@ -1,0 +1,32 @@
+Fişinizi çekin, kalemlere dokunarak paylaşın ve grup hesaplarını saniyeler içinde kapatın — %100 çevrimdışı.
+SplitLedger; reklamsız, hızlı, gizlilik odaklı bir çevrimdışı fiş tarayıcı ve hesap bölüşme uygulamasıdır — internetsiz çalışan açık kaynaklı bir Splitwise alternatifi olarak tasarlandı.
+Arkadaşlarınızla akşam yemeğini bölüşürken veya seyahat masraflarını kaydederken sıfır reklam, tam çevrimdışı güvenilirlik ve zorunlu hesap olmadan kalem kalem bölüşümün tadını çıkarın.
+
+ÜCRETSİZ ÖZELLİKLER (SINIRSIZ — GÜNLÜK LİMİT YOK)
+• Sınırsız Çevrimdışı Grup ve Kişisel Harcamalar: Seyahatleri, ev arkadaşı masraflarını, yemekleri ve kişisel harcamaları günlük sınır, ödeme duvarı veya reklam olmadan kaydedin.
+• Akıllı Borç Sadeleştirme: Çok kişili grup bakiyelerini otomatik olarak en az sayıda tam ödeme transferine indirger; tek dokunuşla kapatma onayı sunar.
+• Tüm Bölüşüm Yöntemleri Dahil: Eşit, tam tutar, yüzde veya kesirli paylarla bölüşün.
+• Kusursuz Orantılı Vergi, Servis ve Bahşiş Hesabı: Vergi, kuver ve bahşişleri En Büyük Kalan (Hamilton) kuruş yuvarlamasıyla orantılı dağıtır; paylar her zaman tam genel toplama eşittir.
+• Fiş Fotoğrafı Ekleme ve Örnek Tezgah: Fiş fotoğraflarını elle ekleyin veya yerleşik 4 gerçekçi örnek fişle hemen test edin.
+• Aylık Kategori Bütçe Çubukları: Yeme İçme, Market, Ulaşım, Seyahat, Ev ve Vergiden Düşülebilir harcamaları %80 ve %100 uyarı eşikleriyle takip edin.
+• Anında Dışa Aktarma ve Yedekler: Net PNG özet kartları, Markdown tabloları, CSV elektronik tabloları ve tam yerel JSON yedekleri oluşturun.
+
+PRO VISION ÖZELLİKLERİ (%100 CİHAZ İÇİNDE — HER AN DENENEBİLİR)
+• Tek Dokunuşta Cihaz İçi Kalem Bazlı OCR: 4 yerleşik Demo Fişte ve Play sürümünde gerçek fotoğraflarda (ML Kit Text Recognition v2) işyeri, tarih, para birimi, kalemler, adet, fiyat, vergi, servis ve bahşişi otomatik çıkarır; FOSS sürümü ise sıfır özel bileşenle %100 açık kaynak yerel satır bölümleme kullanır.
+• Etkileşimli "Dokun-Seç" Görsel Fiş Katmanı: Bir kişi seçip doğrudan fiş fotoğrafındaki vurgulanmış kutulara dokunun; canlı orantılı vergi ve bahşiş anında güncellenir.
+• Cihaz İçi İşyeri Düzenleme ve Vergi Etiketleme: Karmaşık POS metinlerini temizler ve vergiden düşülebilecek fişleri otomatik işaretler.
+• Toplu Çoklu Fiş Seyahat ve Vergi Tarayıcı: Tek seferde birden fazla seyahat veya iş fişini sıraya alın ve toplamları kendi para biriminizde denkleştirin.
+• 32 Para Birimli Çevrimdışı Kur Tablosu: 32 ana para birimi için yerel olarak düzenlenebilir özel kurlarla yerleşik çevrimdışı dönüşüm.
+• Yazdırılabilir Vergi & Seyahat PDF/CSV Paketi: Masraf beyanı veya muhasebe için çok sayfalı PDF raporları ve CSV paketleri dışa aktarın.
+• Anında Ücretsiz <-> Pro Önizleme Anahtarı: Tüm Pro Vision araçlarını doğrudan Ayarlar'dan yerel olarak test edin (faturalandırma kapalı; abonelik tuzağı yok).
+
+YEREL ANDROID SÜPER GÜÇLERİ
+• Android Paylaşım Hedefi: Galeri, sohbet veya dosya yöneticisinden herhangi bir fiş fotoğrafını ya da PDF'i doğrudan SplitLedger'a gönderin.
+• Boyutlandırılabilir Jetpack Glance Ana Ekran Widget'ı: Aktif grup net bakiyesini, kapanmamış transfer sayısını ve aylık bütçe hızını tek dokunuş kısayollarıyla görün.
+• Uygulama Kısayolları: Başlatıcı simgesine uzun basarak doğrudan Fiş Tara, Harcama Ekle veya Hesaplaş ekranına atlayın.
+
+GİZLİLİK VE AÇIK KAYNAK GARANTİSİ
+• Sıfır reklam, sıfır izleme SDK'sı, sıfır analiz, sıfır zorunlu kayıt duvarı.
+• FOSS Sürümü: Android manifestinde INTERNET izni yoktur — teknik olarak %100 çevrimdışı.
+• Play Sürümü: İsteğe bağlı Google ile Giriş (Credential Manager) ve Firebase yedekleme yalnızca Ayarlar'dadır — hiçbir özellik için zorunlu değildir.
+• Apache Lisansı 2.0 altında açık kaynaklıdır.

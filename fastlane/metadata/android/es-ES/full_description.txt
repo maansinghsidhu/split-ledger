@@ -1,0 +1,32 @@
+Fotografía cualquier recibo, toca platos para reclamar y salda cuentas grupales en segundos — 100 % sin conexión.
+SplitLedger es el escáner de recibos y divisor de cuentas rápido, privado y sin anuncios diseñado como una alternativa de código abierto y sin conexión a Splitwise.
+Ya sea dividiendo una cena con amigos o registrando gastos de viaje, disfruta de un divisor de recibos por artículo y cuentas sin anuncios, con fiabilidad total sin conexión y sin cuentas obligatorias.
+
+FUNCIONES GRATIS (ILIMITADAS — CERO TOPES DIARIOS)
+• Gastos grupales y personales ilimitados sin conexión: Registra viajes, cuentas de piso compartido, cenas y gastos personales sin límites diarios, muros de pago ni anuncios.
+• Simplificación inteligente de deudas: Reduce automáticamente los saldos grupales de varias personas al número mínimo de transferencias exactas con confirmación de 1 toque.
+• Todos los modos de división integrados: Divide a partes iguales, por importes exactos desiguales, por porcentajes o por partes fraccionarias.
+• Cálculo proporcional exacto de impuestos, servicio y propina: Distribuye impuestos, cargos de servicio y propinas proporcionalmente con redondeo de Resto Mayor (Hamilton) al céntimo para que las partes siempre sumen el total exacto.
+• Fotos de recibos y banco de muestras: Adjunta fotos manualmente o prueba flujos al instante con 4 recibos de muestra realistas integrados.
+• Barras de presupuesto mensual por categoría: Controla gastos en Restaurantes, Supermercado, Transporte, Viajes, Hogar y Deducibles con alertas al 80 % y 100 %.
+• Exportaciones y respaldos al instante: Genera tarjetas PNG nítidas, tablas Markdown, hojas CSV y copias de seguridad JSON locales completas.
+
+FUNCIONES PRO VISION (100 % EN EL DISPOSITIVO — VISTA PREVIA SIEMPRE DISPONIBLE)
+• OCR de recibos por artículo en 1 toque en el dispositivo: Extrae comercio, fecha, divisa, artículos, cantidades, precios, impuestos, servicio y propina automáticamente en los 4 recibos de muestra y en fotos reales en la edición Google Play (ML Kit Text Recognition v2); la edición FOSS usa segmentación local de filas 100 % código abierto sin binarios propietarios.
+• Capa visual interactiva «Tocar para reclamar»: Selecciona un comensal y toca directamente los recuadros resaltados de cada plato en la foto del recibo con actualización en vivo de impuestos y propinas proporcionales.
+• Normalización de comercios y etiquetado fiscal en el dispositivo: Limpia códigos de TPV desordenados y marca recibos potencialmente deducibles de impuestos.
+• Escáner por lotes para viajes e impuestos: Procesa varios recibos de viaje o trabajo de una sola pasada y concilia totales en tu moneda base.
+• Tabla de cambio sin conexión de 32 divisas: Tipos de cambio integrados sin conexión para 32 divisas principales con ajustes locales editables.
+• Paquete imprimible de viajes e impuestos en PDF/CSV: Exporta informes PDF multipágina y lotes CSV para reembolsos o contabilidad.
+• Selector instantáneo Gratis <-> Vista previa Pro: Prueba todas las herramientas Pro Vision localmente en Ajustes (sin facturación).
+
+SUPERPODERES NATIVOS DE ANDROID
+• Destino de Compartir de Android: Comparte cualquier foto de recibo, captura de chat o recibo PDF directo al divisor de SplitLedger.
+• Widget redimensionable Jetpack Glance: Consulta tu saldo neto del grupo activo, transferencias pendientes y ritmo mensual con accesos de 1 toque a Escanear recibo y + Gasto.
+• Accesos directos de app: Mantén pulsado el icono del lanzador para ir directo a Escanear recibo, Añadir gasto o Saldar cuentas.
+
+PRIVACIDAD Y GARANTÍA DE CÓDIGO ABIERTO
+• Cero anuncios, cero SDK de rastreo, cero analíticas, cero registro obligatorio.
+• Compilación FOSS: Cero permiso INTERNET en el manifiesto Android — 100 % sin conexión por diseño.
+• Variante Play: Inicio de sesión con Google (Credential Manager) y sincronización Firebase opcionales en Ajustes — nunca obligatorios.
+• Código abierto bajo licencia Apache 2.0.

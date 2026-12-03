@@ -32,6 +32,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import io.appfactory.splitledger.MainActivity
+import io.appfactory.splitledger.R
 import io.appfactory.splitledger.data.local.ExpenseWithRelations
 import io.appfactory.splitledger.data.local.GroupEntity
 import io.appfactory.splitledger.data.local.MemberEntity
@@ -56,8 +57,9 @@ data class SplitWidgetState(
     val netLabel: String,
     val netFormatted: String,
     val isPositive: Boolean,
-    val monthSpendFormatted: String,
-    val pendingTransfersCount: Int,
+    val monthTransfersLabel: String,
+    val scanReceiptLabel: String,
+    val addExpenseLabel: String,
 )
 
 /**
@@ -100,16 +102,19 @@ class SplitLedgerWidget : GlanceAppWidget() {
         val monthSpend = computeMonthSpend(expensesWithRel, baseCurrency, customRates)
 
         return if (activeGroup == null) {
+            val monthSpendFormatted = MoneyFormatter.formatMinor(monthSpend, baseCurrency)
             SplitWidgetState(
-                groupName = "SplitLedger",
-                netLabel = "Ready offline",
+                groupName = context.getString(R.string.app_name),
+                netLabel = context.getString(R.string.widget_ready_offline),
                 netFormatted = MoneyFormatter.formatMinor(0L, baseCurrency),
                 isPositive = true,
-                monthSpendFormatted = MoneyFormatter.formatMinor(monthSpend, baseCurrency),
-                pendingTransfersCount = 0,
+                monthTransfersLabel = context.getString(R.string.widget_month_transfers, monthSpendFormatted, 0),
+                scanReceiptLabel = context.getString(R.string.widget_scan_receipt),
+                addExpenseLabel = context.getString(R.string.widget_add_expense),
             )
         } else {
             summarizeGroupWidgetState(
+                context = context,
                 activeGroup = activeGroup,
                 members = dao.getMembersSync(),
                 expensesWithRel = expensesWithRel,
@@ -140,6 +145,7 @@ class SplitLedgerWidget : GlanceAppWidget() {
 
     @Suppress("LongParameterList")
     private fun summarizeGroupWidgetState(
+        context: Context,
         activeGroup: GroupEntity,
         members: List<MemberEntity>,
         expensesWithRel: List<ExpenseWithRelations>,
@@ -190,17 +196,20 @@ class SplitLedgerWidget : GlanceAppWidget() {
         val selfNet = summary.balances.firstOrNull { it.memberId == selfId }?.netMinor ?: 0L
         val netLabel =
             when {
-                selfNet > 0L -> "Owed to you"
-                selfNet < 0L -> "You owe"
-                else -> "All settled"
+                selfNet > 0L -> context.getString(R.string.widget_owed_to_you)
+                selfNet < 0L -> context.getString(R.string.widget_you_owe)
+                else -> context.getString(R.string.widget_all_settled)
             }
+        val monthSpendFormatted = MoneyFormatter.formatMinor(monthSpend, activeGroup.baseCurrency)
+        val pendingCount = summary.simplifiedTransfers.size
         return SplitWidgetState(
             groupName = activeGroup.name,
             netLabel = netLabel,
             netFormatted = MoneyFormatter.formatMinor(selfNet, activeGroup.baseCurrency, showPlusSign = true),
             isPositive = selfNet >= 0L,
-            monthSpendFormatted = MoneyFormatter.formatMinor(monthSpend, activeGroup.baseCurrency),
-            pendingTransfersCount = summary.simplifiedTransfers.size,
+            monthTransfersLabel = context.getString(R.string.widget_month_transfers, monthSpendFormatted, pendingCount),
+            scanReceiptLabel = context.getString(R.string.widget_scan_receipt),
+            addExpenseLabel = context.getString(R.string.widget_add_expense),
         )
     }
 }
@@ -255,13 +264,20 @@ private fun WidgetCard(
                 .padding(horizontal = 8.dp, vertical = 5.dp),
         ) {
             Text(
-                text = "Month: ${state.monthSpendFormatted}  •  ${state.pendingTransfersCount} transfer(s)",
+                text = state.monthTransfersLabel,
                 style = TextStyle(color = muted, fontSize = 11.sp),
                 maxLines = 1,
             )
         }
         Spacer(modifier = GlanceModifier.height(8.dp))
-        WidgetActionsRow(tray = tray, ink = ink, scanIntent = scanIntent, addIntent = addIntent)
+        WidgetActionsRow(
+            tray = tray,
+            ink = ink,
+            scanReceiptLabel = state.scanReceiptLabel,
+            addExpenseLabel = state.addExpenseLabel,
+            scanIntent = scanIntent,
+            addIntent = addIntent,
+        )
     }
 }
 
@@ -269,6 +285,8 @@ private fun WidgetCard(
 private fun WidgetActionsRow(
     tray: ColorProvider,
     ink: ColorProvider,
+    scanReceiptLabel: String,
+    addExpenseLabel: String,
     scanIntent: Intent,
     addIntent: Intent,
 ) {
@@ -287,7 +305,7 @@ private fun WidgetActionsRow(
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                "Scan Receipt",
+                scanReceiptLabel,
                 style = TextStyle(color = onCobalt, fontSize = 12.sp, fontWeight = FontWeight.Bold),
                 maxLines = 1,
             )
@@ -304,7 +322,7 @@ private fun WidgetActionsRow(
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                "+ Expense",
+                addExpenseLabel,
                 style = TextStyle(color = ink, fontSize = 12.sp, fontWeight = FontWeight.Bold),
                 maxLines = 1,
             )

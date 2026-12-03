@@ -23,6 +23,7 @@ import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Feedback
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Policy
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Share
@@ -43,12 +44,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.splitledger.R
 import io.appfactory.splitledger.data.preferences.AppThemeMode
+import io.appfactory.splitledger.platform.AppLocaleManager
 import io.appfactory.splitledger.platform.AppTier
 import io.appfactory.splitledger.platform.ShareFileHelper
 
@@ -81,17 +87,18 @@ internal fun SubscriptionPlanSummaryCard(
                 Spacer(modifier = Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = if (isPro) "SplitLedger Pro Vision Active" else "SplitLedger Free Plan",
+                        text =
+                        stringResource(
+                            if (isPro) R.string.settings_pro_active_title else R.string.settings_free_active_title,
+                        ),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
                         text =
-                        if (isPro) {
-                            "Itemized OCR, Tap-to-Claim boxes, and PDF tax packets unlocked."
-                        } else {
-                            "Compare Free vs Pro Vision features or explore monthly & lifetime plans."
-                        },
+                        stringResource(
+                            if (isPro) R.string.settings_pro_active_desc else R.string.settings_free_active_desc,
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -100,13 +107,16 @@ internal fun SubscriptionPlanSummaryCard(
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = onOpenSubscription, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Text(
-                        text = if (isPro) "Manage Plan" else "Upgrade & Compare",
+                        text =
+                        stringResource(
+                            if (isPro) R.string.settings_manage_plan else R.string.settings_upgrade_compare,
+                        ),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
                 OutlinedButton(onClick = onRestorePurchases, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text("Restore")
+                    Text(stringResource(R.string.action_restore))
                 }
             }
         }
@@ -127,7 +137,7 @@ internal fun PreferencesCard(
         shape = MaterialTheme.shapes.medium,
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("PREFERENCES", style = MaterialTheme.typography.labelSmall)
+            Text(stringResource(R.string.settings_preferences_header), style = MaterialTheme.typography.labelSmall)
             ThemeAndCurrencySelectors(
                 themeMode = state.settings.themeMode,
                 defaultCurrency = state.settings.defaultCurrency,
@@ -140,14 +150,14 @@ internal fun PreferencesCard(
                 onPrefAction = onPrefAction,
             )
             PreferenceSwitchRow(
-                title = "Haptic Feedback",
-                subtitle = "Subtle tactile confirmation when claiming receipt lines or settling",
+                title = stringResource(R.string.settings_haptics_title),
+                subtitle = stringResource(R.string.settings_haptics_desc),
                 checked = state.settings.hapticsEnabled,
                 onCheckedChange = { onPrefAction(SettingsPrefAction.SetHapticsEnabled(it)) },
             )
             PreferenceSwitchRow(
-                title = "Material You Dynamic Palette",
-                subtitle = "Optional Android 12+ wallpaper tint over Swiss Utility colors",
+                title = stringResource(R.string.settings_dynamic_color_title),
+                subtitle = stringResource(R.string.settings_dynamic_color_desc),
                 checked = state.settings.dynamicColor,
                 onCheckedChange = { onPrefAction(SettingsPrefAction.SetDynamicColor(it)) },
             )
@@ -163,27 +173,27 @@ private fun ThemeAndCurrencySelectors(
     onPrefAction: (SettingsPrefAction) -> Unit,
     onOpenCurrencyPicker: () -> Unit,
 ) {
-    Text("Appearance Theme", style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.settings_appearance_theme), style = MaterialTheme.typography.titleSmall)
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         AppThemeMode.entries.forEach { mode ->
-            val label =
+            val labelRes =
                 when (mode) {
-                    AppThemeMode.SYSTEM -> "System"
-                    AppThemeMode.LIGHT -> "Light"
-                    AppThemeMode.DARK -> "Dark"
+                    AppThemeMode.SYSTEM -> R.string.theme_system
+                    AppThemeMode.LIGHT -> R.string.theme_light
+                    AppThemeMode.DARK -> R.string.theme_dark
                 }
             FilterChip(
                 selected = themeMode == mode,
                 onClick = { onPrefAction(SettingsPrefAction.SetThemeMode(mode)) },
-                label = { Text(label) },
+                label = { Text(stringResource(labelRes)) },
             )
         }
     }
 
-    Text("Default Ledger Currency", style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.settings_default_currency_title), style = MaterialTheme.typography.titleSmall)
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -204,7 +214,7 @@ private fun ThemeAndCurrencySelectors(
         FilterChip(
             selected = false,
             onClick = onOpenCurrencyPicker,
-            label = { Text("All 32…") },
+            label = { Text(stringResource(R.string.settings_all_32_currencies)) },
         )
     }
 }
@@ -216,7 +226,7 @@ private fun TipAndTaxPresetSelectors(
     defaultTaxPercent: Int,
     onPrefAction: (SettingsPrefAction) -> Unit,
 ) {
-    Text("Default Tip % & Tax % Presets", style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.settings_tip_tax_presets), style = MaterialTheme.typography.titleSmall)
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -225,14 +235,64 @@ private fun TipAndTaxPresetSelectors(
             FilterChip(
                 selected = defaultTipPercent == pct,
                 onClick = { onPrefAction(SettingsPrefAction.SetDefaultTipPercent(pct)) },
-                label = { Text("Tip $pct%") },
+                label = { Text(stringResource(R.string.settings_tip_chip, pct)) },
             )
         }
         DEFAULT_TAX_OPTIONS.forEach { pct ->
             FilterChip(
                 selected = defaultTaxPercent == pct,
                 onClick = { onPrefAction(SettingsPrefAction.SetDefaultTaxPercent(pct)) },
-                label = { Text("Tax $pct%") },
+                label = { Text(stringResource(R.string.settings_tax_chip, pct)) },
+            )
+        }
+    }
+}
+
+@Composable
+internal fun LanguageSectionCard(
+    onOpenLanguagePicker: () -> Unit,
+) {
+    val context = LocalContext.current
+    val currentLanguage =
+        AppLocaleManager.displayNameForTag(
+            AppLocaleManager.getSelectedLocaleTag(context),
+            stringResource(R.string.language_system_default),
+        )
+    Surface(
+        onClick = onOpenLanguagePicker,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Icon(Icons.Outlined.Language, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = stringResource(R.string.settings_language_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Text(
+                        text = currentLanguage,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Text(
+                text = stringResource(R.string.settings_language_change),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
             )
         }
     }
@@ -288,35 +348,43 @@ internal fun DataAndPrivacyCard(
         shape = MaterialTheme.shapes.medium,
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("DATA & PRIVACY", style = MaterialTheme.typography.labelSmall)
+            Text(stringResource(R.string.settings_data_privacy_header), style = MaterialTheme.typography.labelSmall)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = onExportJson, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Export JSON", maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.settings_export_json), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 OutlinedButton(onClick = onRestoreJson, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Icon(Icons.Outlined.Restore, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Restore")
+                    Text(stringResource(R.string.action_restore))
                 }
             }
             OutlinedButton(onClick = onExportCsv, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text("Export All Expenses (.csv)")
+                Text(stringResource(R.string.settings_export_all_csv))
             }
             OutlinedButton(onClick = onClearCache, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Icon(Icons.Outlined.CleaningServices, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Clear Temporary Export Cache")
+                Text(stringResource(R.string.settings_clear_cache))
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = onOpenPrivacyPolicy, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Icon(Icons.Outlined.Policy, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Privacy Policy", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.settings_privacy_policy),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 TextButton(onClick = onOpenTerms, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Text("Terms of Service", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.settings_terms_of_service),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }
@@ -332,7 +400,10 @@ internal fun AboutAndGrowthCard(
     onNotify: (String) -> Unit,
 ) {
     val storeUrl = if (state.isFossFlavor) REPO_RELEASES_URL else PLAY_LISTING_URL
-    val editionLabel = if (state.isFossFlavor) "Open-Source FOSS Edition" else "Google Play Edition"
+    val editionLabel =
+        stringResource(
+            if (state.isFossFlavor) R.string.settings_edition_foss else R.string.settings_edition_play,
+        )
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -341,13 +412,13 @@ internal fun AboutAndGrowthCard(
         shape = MaterialTheme.shapes.medium,
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("ABOUT & SUPPORT", style = MaterialTheme.typography.labelSmall)
+            Text(stringResource(R.string.settings_about_header), style = MaterialTheme.typography.labelSmall)
             Text(
-                text = "SplitLedger ${state.appVersionLabel} · $editionLabel",
+                text = stringResource(R.string.settings_version_edition, state.appVersionLabel, editionLabel),
                 style = MaterialTheme.typography.titleSmall,
             )
             Text(
-                text = "Tracked locally: ${state.groupCount} group(s), ${state.expenseCount} expense(s)",
+                text = stringResource(R.string.settings_tracked_locally, state.groupCount, state.expenseCount),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -361,22 +432,26 @@ internal fun AboutAndGrowthCard(
                 ) {
                     Icon(Icons.Outlined.StarOutline, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text(if (state.isFossFlavor) "GitHub Releases" else "Rate App")
+                    Text(
+                        stringResource(
+                            if (state.isFossFlavor) R.string.settings_github_releases else R.string.settings_rate_app,
+                        ),
+                    )
                 }
                 OutlinedButton(
                     onClick = {
                         ShareFileHelper.sharePlainText(
                             context = context,
-                            text = "Split bills & scan receipts offline with SplitLedger: $storeUrl",
-                            subject = "SplitLedger — Offline Expense & Receipt Splitter",
-                            chooserTitle = "Share SplitLedger",
+                            text = context.getString(R.string.settings_share_text, storeUrl),
+                            subject = context.getString(R.string.settings_share_subject),
+                            chooserTitle = context.getString(R.string.settings_share_chooser),
                         )
                     },
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) {
                     Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Share App")
+                    Text(stringResource(R.string.settings_share_app))
                 }
                 OutlinedButton(
                     onClick = { sendFeedbackEmail(context, state.appVersionLabel, onNotify) },
@@ -384,10 +459,10 @@ internal fun AboutAndGrowthCard(
                 ) {
                     Icon(Icons.Outlined.Feedback, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Feedback")
+                    Text(stringResource(R.string.settings_feedback))
                 }
                 TextButton(onClick = onOpenLicenses, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text("Open-Source Licenses")
+                    Text(stringResource(R.string.settings_open_source_licenses))
                 }
             }
         }
@@ -421,24 +496,30 @@ internal fun DeveloperPreviewAccordionCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Developer / Preview Tools", style = MaterialTheme.typography.titleSmall)
                         Text(
-                            text = "Tap to expand offline tier & demo profile controls",
+                            stringResource(R.string.settings_dev_tools_title),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_dev_tools_subtitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     Icon(
                         imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                        contentDescription = if (expanded) "Collapse" else "Expand",
+                        contentDescription =
+                        stringResource(
+                            if (expanded) R.string.settings_collapse_cd else R.string.settings_expand_cd,
+                        ),
                     )
                 }
             }
 
             if (expanded) {
                 PreferenceSwitchRow(
-                    title = "Preview Mode (Free <-> Pro)",
-                    subtitle = "Switch locally between Free Tier and Pro Vision workflows",
+                    title = stringResource(R.string.settings_preview_mode_title),
+                    subtitle = stringResource(R.string.settings_preview_mode_subtitle),
                     checked = isPro,
                     onCheckedChange = onToggleProPreview,
                 )
@@ -447,7 +528,7 @@ internal fun DeveloperPreviewAccordionCard(
                         onClick = onActivateDemoProfile,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     ) {
-                        Text("Configure Local Demo Profile")
+                        Text(stringResource(R.string.settings_configure_demo_profile))
                     }
                 }
             }
@@ -469,7 +550,7 @@ private fun openExternalUrl(
             context.startActivity(intent)
         }.isSuccess
     if (!opened) {
-        onNotify("No browser available to open link.")
+        onNotify(context.getString(R.string.settings_err_no_browser))
     }
 }
 
@@ -483,7 +564,7 @@ private fun sendFeedbackEmail(
             val mailUri =
                 Uri.parse(
                     "mailto:support@appfactory.io?subject=" +
-                        Uri.encode("SplitLedger Feedback ($versionLabel)"),
+                        Uri.encode(context.getString(R.string.settings_feedback_subject, versionLabel)),
                 )
             val intent =
                 Intent(Intent.ACTION_SENDTO, mailUri).apply {
@@ -492,6 +573,6 @@ private fun sendFeedbackEmail(
             context.startActivity(intent)
         }.isSuccess
     if (!sent) {
-        onNotify("No email app found — share feedback on GitHub Issues.")
+        onNotify(context.getString(R.string.settings_err_no_email))
     }
 }

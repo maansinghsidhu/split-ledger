@@ -39,9 +39,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.splitledger.R
 import io.appfactory.splitledger.platform.AppTier
 import io.appfactory.splitledger.ui.theme.TabularMoneyTextStyle
 import kotlin.math.roundToInt
@@ -170,7 +172,7 @@ fun TierBadgePill(
         shape = MaterialTheme.shapes.extraSmall,
     ) {
         Text(
-            text = if (isPro) "PRO VISION" else "FREE TIER",
+            text = stringResource(if (isPro) R.string.tier_pro_vision else R.string.tier_free),
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
             color = fg,
             style = MaterialTheme.typography.labelSmall,
@@ -288,49 +290,79 @@ fun ProPreviewBottomSheet(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "SplitLedger Pro Vision",
+                    text = stringResource(R.string.pro_sheet_title),
                     style = MaterialTheme.typography.headlineMedium,
                 )
             }
             Text(
                 text =
-                if (isBillingLive) {
-                    "Unlock on-device itemized receipt OCR, Tap-to-Claim overlays, and batch tax bundles."
-                } else {
-                    "Explore itemized receipt OCR, Tap-to-Claim bounding boxes, and batch PDF tax bundles " +
-                        "using local Pro preview."
-                },
+                stringResource(
+                    if (isBillingLive) {
+                        R.string.pro_sheet_desc_billing
+                    } else {
+                        R.string.pro_sheet_desc_preview
+                    },
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            ProFeatureLine("1-Tap Itemized Receipt Line OCR & Tax/Tip Parsing")
-            ProFeatureLine("Interactive Tap-to-Claim Visual Receipt Bounding Boxes")
-            ProFeatureLine("On-Device Merchant Normalization & Tax Categorizer")
-            ProFeatureLine("Batch Multi-Receipt Travel Scanner + PDF/CSV Tax Bundle")
+            ProFeatureLine(stringResource(R.string.pro_feature_1))
+            ProFeatureLine(stringResource(R.string.pro_feature_2))
+            ProFeatureLine(stringResource(R.string.pro_feature_3))
+            ProFeatureLine(stringResource(R.string.pro_feature_4))
 
             Spacer(modifier = Modifier.height(4.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                OutlinedButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                ) {
-                    Text(if (currentTier == AppTier.PRO) "Keep Pro" else "Keep Free")
-                }
-                Button(
-                    onClick = {
-                        val next = if (currentTier == AppTier.PRO) AppTier.FREE else AppTier.PRO
-                        onToggleTier(next)
-                        onDismiss()
+            ProPreviewSheetActions(
+                currentTier = currentTier,
+                onToggleTier = onToggleTier,
+                onDismiss = onDismiss,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ProPreviewSheetActions(
+    currentTier: AppTier,
+    onToggleTier: (AppTier) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        OutlinedButton(
+            onClick = onDismiss,
+            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+        ) {
+            Text(
+                stringResource(
+                    if (currentTier == AppTier.PRO) {
+                        R.string.pro_action_keep_pro
+                    } else {
+                        R.string.pro_action_keep_free
                     },
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                ) {
-                    Text(if (currentTier == AppTier.PRO) "Switch to Free" else "Preview Pro Now")
-                }
-            }
+                ),
+            )
+        }
+        Button(
+            onClick = {
+                val next = if (currentTier == AppTier.PRO) AppTier.FREE else AppTier.PRO
+                onToggleTier(next)
+                onDismiss()
+            },
+            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+        ) {
+            Text(
+                stringResource(
+                    if (currentTier == AppTier.PRO) {
+                        R.string.pro_action_switch_free
+                    } else {
+                        R.string.pro_action_preview_now
+                    },
+                ),
+            )
         }
     }
 }
