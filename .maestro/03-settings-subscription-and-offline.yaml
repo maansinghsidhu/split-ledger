@@ -4,12 +4,14 @@ appId: io.appfactory.splitledger
     clearState: true
 - tapOn: "Settings"
 - assertVisible: "Settings"
+- takeScreenshot: "05-settings-overview"
 - scrollUntilVisible:
     element: "Upgrade & Compare"
     direction: DOWN
     timeout: 20000
 - tapOn: "Upgrade & Compare"
 - assertVisible: "SplitLedger Pro Vision"
+- takeScreenshot: "06-subscription-pro-vision"
 - scrollUntilVisible:
     element: "Monthly"
     direction: DOWN

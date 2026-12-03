@@ -14,4 +14,6 @@ object PlatformProviders {
     }
 
     fun createReceiptOcrEngine(): ReceiptOcrEngine = PlayReceiptOcrEngine()
+
+    fun createInAppReviewHelper(): InAppReviewHelper = PlatformInAppReviewHelper()
 }

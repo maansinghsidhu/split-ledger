@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.splitledger.BuildConfig
 import io.appfactory.splitledger.R
 import io.appfactory.splitledger.data.preferences.AppThemeMode
 import io.appfactory.splitledger.platform.AppLocaleManager
@@ -475,6 +476,7 @@ internal fun DeveloperPreviewAccordionCard(
     onToggleProPreview: (Boolean) -> Unit,
     onActivateDemoProfile: () -> Unit,
 ) {
+    if (!BuildConfig.DEBUG && BuildConfig.FLAVOR != "foss") return
     var expanded by rememberSaveable { mutableStateOf(false) }
     val isPro = state.tier == AppTier.PRO
 

@@ -7,6 +7,7 @@ import io.appfactory.splitledger.data.repository.LedgerRepository
 import io.appfactory.splitledger.platform.AccountAuthRepository
 import io.appfactory.splitledger.platform.CloudLedgerSyncRepository
 import io.appfactory.splitledger.platform.EntitlementRepository
+import io.appfactory.splitledger.platform.InAppReviewHelper
 import io.appfactory.splitledger.platform.LocalPreviewEntitlementRepository
 import io.appfactory.splitledger.platform.PlatformProviders
 import io.appfactory.splitledger.platform.ReceiptOcrEngine
@@ -49,4 +50,7 @@ class AppContainer(
 
     val receiptOcrEngine: ReceiptOcrEngine =
         PlatformProviders.createReceiptOcrEngine()
+
+    val inAppReviewHelper: InAppReviewHelper =
+        PlatformProviders.createInAppReviewHelper()
 }

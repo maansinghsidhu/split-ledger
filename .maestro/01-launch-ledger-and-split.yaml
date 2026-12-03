@@ -22,6 +22,7 @@ appId: io.appfactory.splitledger
     timeout: 20000
 - assertVisible: "Tokyo Autumn Trip (USD)"
 - assertVisible: "YOUR NET POSITION"
+- takeScreenshot: "01-ledger-home"
 - tapOn: "Scan"
 - assertVisible: "Scan & Tap-to-Claim"
 - scrollUntilVisible:
@@ -49,3 +50,4 @@ appId: io.appfactory.splitledger
     direction: UP
     timeout: 20000
 - assertVisible: "Matcha"
+- takeScreenshot: "02-scan-split-line-item"
