@@ -171,6 +171,7 @@ dependencies {
     "playImplementation"(libs.firebase.auth)
     "playImplementation"(libs.firebase.firestore)
     "playImplementation"(libs.mlkit.text.recognition)
+    "playImplementation"("com.google.android.play:review-ktx:2.0.2")
     "playImplementation"("com.google.guava:guava:32.1.3-android")
 
     debugImplementation(libs.androidx.compose.ui.tooling)

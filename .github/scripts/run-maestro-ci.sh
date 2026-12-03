@@ -36,6 +36,9 @@ wait "$REC_PID" || true
 sleep 2
 adb pull /sdcard/maestro-run.mp4 maestro-artifacts/maestro-run.mp4 || true
 
+# Copy any Maestro takeScreenshot PNGs into maestro-artifacts/
+find . -maxdepth 2 -name "*.png" -not -path "./maestro-artifacts/*" -exec cp {} maestro-artifacts/ \; || true
+
 # Capture full logcat and assert zero fatal crashes or ANRs for our app package
 adb logcat -d > maestro-artifacts/logcat.txt || true
 CRASH_HITS=$(grep -E "FATAL EXCEPTION|ANR in io.appfactory.splitledger" maestro-artifacts/logcat.txt || true)

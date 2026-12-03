@@ -14,4 +14,6 @@ object PlatformProviders {
     }
 
     fun createReceiptOcrEngine(): ReceiptOcrEngine = FossReceiptOcrEngine()
+
+    fun createInAppReviewHelper(): InAppReviewHelper = PlatformInAppReviewHelper()
 }

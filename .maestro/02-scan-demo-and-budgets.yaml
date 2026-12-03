@@ -22,10 +22,12 @@ appId: io.appfactory.splitledger
     direction: DOWN
     timeout: 20000
 - assertVisible: "Line List (6)"
+- takeScreenshot: "03-pro-tap-to-claim-receipt"
 - tapOn: "Line List (6)"
 - assertVisible: "2x Tonkotsu Ramen"
 - tapOn: "Budgets"
 - assertVisible: "Monthly Budgets & Vault"
+- takeScreenshot: "04-budgets-and-vault"
 - scrollUntilVisible:
     element: "OFFLINE MULTI-CURRENCY CONVERTER (32 CURRENCIES)"
     direction: DOWN
