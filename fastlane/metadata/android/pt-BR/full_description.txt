@@ -1,5 +1,5 @@
 Fotografe qualquer recibo, toque nos pratos para reivindicar e quite contas em grupo em segundos — 100% offline.
-O SplitLedger é o leitor de recibos e divisor de contas rápido, privado e sem anúncios feito como alternativa de código aberto e offline ao Splitwise.
+O SplitLedger é o leitor de recibos e divisor de contas rápido, privado e sem anúncios feito como alternativa de código aberto e offline para dividir despesas em grupo.
 Seja dividindo um jantar com amigos ou registrando despesas de viagem, aproveite um divisor por item e de contas sem anúncios, confiável offline e sem cadastro obrigatório.
 
 RECURSOS GRÁTIS (ILIMITADOS — ZERO LIMITES DIÁRIOS)

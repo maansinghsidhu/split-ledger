@@ -28,12 +28,14 @@ import io.appfactory.splitledger.domain.model.SettlementRecord
 import io.appfactory.splitledger.domain.model.SplitMode
 import io.appfactory.splitledger.platform.ReceiptBitmapUtils
 import io.appfactory.splitledger.platform.SplitLedgerWidgetUpdater
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.util.Calendar
 
 data class LedgerSnapshot(
@@ -199,7 +201,9 @@ class LedgerRepository(
                 it.expense.id != expenseId && it.expense.receiptImagePath == orphanPath
             }
             if (!stillReferenced) {
-                ReceiptBitmapUtils.deleteReceiptFileIfSafe(context, orphanPath)
+                withContext(Dispatchers.IO) {
+                    ReceiptBitmapUtils.deleteReceiptFileIfSafe(context, orphanPath)
+                }
             }
         }
         SplitLedgerWidgetUpdater.refreshAll(context)

@@ -1,5 +1,5 @@
 Fotografía cualquier recibo, toca platos para reclamar y salda cuentas grupales en segundos — 100 % sin conexión.
-SplitLedger es el escáner de recibos y divisor de cuentas rápido, privado y sin anuncios diseñado como una alternativa de código abierto y sin conexión a Splitwise.
+SplitLedger es el escáner de recibos y divisor de cuentas rápido, privado y sin anuncios diseñado como una alternativa de código abierto y sin conexión para dividir cuentas en grupo.
 Ya sea dividiendo una cena con amigos o registrando gastos de viaje, disfruta de un divisor de recibos por artículo y cuentas sin anuncios, con fiabilidad total sin conexión y sin cuentas obligatorias.
 
 FUNCIONES GRATIS (ILIMITADAS — CERO TOPES DIARIOS)

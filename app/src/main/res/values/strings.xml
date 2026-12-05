@@ -344,7 +344,7 @@
     <string name="privacy_body_camera">Receipt images and PDFs you scan or share into SplitLedger are processed locally on device to extract line items and totals. Temporary shared copies can be cleared anytime.</string>
     <string name="privacy_heading_cloud">Optional Cloud Backup &amp; Account Deletion</string>
     <string name="privacy_body_cloud_foss">This open-source FOSS edition contains zero advertising SDKs, analytics, or network tracking. Use JSON and CSV exports to keep portable backups under your own control.</string>
-    <string name="privacy_body_cloud_play">If you optionally sign in with Google or Email/Password, SplitLedger stores an isolated JSON backup snapshot in your dedicated Firebase tenant and database for your account. You can log out or permanently delete your cloud account and backup anytime in Settings.</string>
+    <string name="privacy_body_cloud_play">If you optionally sign in with Google or Email/Password, SplitLedger stores an isolated JSON backup snapshot (protected in transit via TLS and encrypted at rest by Google Cloud Firestore) in your dedicated Firebase tenant and database for your account. SplitLedger contains zero ads, zero analytics, and strips AD_ID permissions. You can log out or permanently delete your cloud account and backup anytime in Settings.</string>
     <string name="terms_heading_utility">Personal &amp; Shared Expense Utility</string>
     <string name="terms_body_utility">SplitLedger helps groups log bills, split receipts accurately to the smallest minor unit, and simplify settlements. Always review scanned totals before settling payments.</string>
     <string name="terms_heading_rates">Exchange Rates &amp; Tax Estimates</string>
@@ -382,7 +382,7 @@
     <string name="auth_hero_title_foss" formatted="false">100% On-Device &amp; Reproducible</string>
     <string name="auth_hero_title_play">Optional Private Cloud Backup</string>
     <string name="auth_hero_desc_foss">This F-Droid FOSS edition never connects to external servers. Export portable JSON or CSV backups anytime.</string>
-    <string name="auth_hero_desc_play">All core receipt scans and ledgers work offline forever. Sign in only if you want encrypted cloud backup across devices.</string>
+    <string name="auth_hero_desc_play">All core receipt scans and ledgers work offline forever. Sign in only if you want cloud backup (protected via TLS &amp; Google Cloud at rest) across devices.</string>
     <string name="auth_return_settings">Return to Settings</string>
     <string name="auth_continue_offline_no_acct">Continue Offline (No Account Needed)</string>
     <string name="auth_or_use_email">OR USE EMAIL</string>

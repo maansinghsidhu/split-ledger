@@ -32,6 +32,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
+import java.util.concurrent.atomic.AtomicInteger
 import android.graphics.Color as AndroidColor
 
 class MainActivity : ComponentActivity() {
@@ -41,6 +42,7 @@ class MainActivity : ComponentActivity() {
     private var launchEventToken by mutableIntStateOf(0)
     private var addExpenseEventToken by mutableIntStateOf(0)
     private var pendingSharedUri by mutableStateOf<Uri?>(null)
+    private var pendingIncomingUri by mutableStateOf<Uri?>(null)
     private var pendingSharedError by mutableStateOf<String?>(null)
 
     override fun attachBaseContext(newBase: Context) {
@@ -98,7 +100,10 @@ class MainActivity : ComponentActivity() {
                     pendingSharedError = pendingSharedError,
                     onConsumedSharedUri = { pendingSharedUri = null },
                     onConsumedSharedError = { pendingSharedError = null },
-                    onConsumedLaunchEvent = { launchEventToken = 0 },
+                    onConsumedLaunchEvent = {
+                        launchEventToken = 0
+                        launchDestination = SplitLedgerDestination.LEDGER
+                    },
                     onConsumedAddExpense = {
                         launchAddExpense = false
                         addExpenseEventToken = 0
@@ -117,6 +122,7 @@ class MainActivity : ComponentActivity() {
         outState.putInt(KEY_LAUNCH_TOKEN, launchEventToken)
         outState.putInt(KEY_ADD_TOKEN, addExpenseEventToken)
         pendingSharedUri?.let { outState.putString(KEY_SHARED_URI, it.toString()) }
+        pendingIncomingUri?.let { outState.putString(KEY_PENDING_INCOMING_URI, it.toString()) }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -134,6 +140,7 @@ class MainActivity : ComponentActivity() {
         launchEventToken = savedState.getInt(KEY_LAUNCH_TOKEN, 0)
         addExpenseEventToken = savedState.getInt(KEY_ADD_TOKEN, 0)
         pendingSharedUri = savedState.getString(KEY_SHARED_URI)?.let(Uri::parse)
+        savedState.getString(KEY_PENDING_INCOMING_URI)?.let(Uri::parse)?.let { startSharedUriCopy(it) }
     }
 
     private fun handleIncomingIntent(intent: Intent?) {
@@ -147,20 +154,7 @@ class MainActivity : ComponentActivity() {
                     intent.getParcelableExtra(Intent.EXTRA_STREAM)
                 }
             if (sharedUri != null) {
-                val appContext = applicationContext
-                lifecycleScope.launch {
-                    val safeUri =
-                        withContext(Dispatchers.IO) {
-                            copySharedUriToCache(appContext, sharedUri)
-                        }
-                    if (safeUri != null) {
-                        pendingSharedUri = safeUri
-                        launchDestination = SplitLedgerDestination.SCAN_SPLIT
-                        launchEventToken++
-                    } else {
-                        pendingSharedError = getString(R.string.error_shared_receipt_too_large)
-                    }
-                }
+                startSharedUriCopy(sharedUri)
                 intent.action = Intent.ACTION_MAIN
                 intent.removeExtra(Intent.EXTRA_STREAM)
                 return
@@ -186,6 +180,25 @@ class MainActivity : ComponentActivity() {
         intent.removeExtra(EXTRA_LAUNCH_MODE)
     }
 
+    private fun startSharedUriCopy(sharedUri: Uri) {
+        pendingIncomingUri = sharedUri
+        val appContext = applicationContext
+        lifecycleScope.launch {
+            val safeUri =
+                withContext(Dispatchers.IO) {
+                    copySharedUriToCache(appContext, sharedUri)
+                }
+            pendingIncomingUri = null
+            if (safeUri != null) {
+                pendingSharedUri = safeUri
+                launchDestination = SplitLedgerDestination.SCAN_SPLIT
+                launchEventToken++
+            } else {
+                pendingSharedError = getString(R.string.error_shared_receipt_too_large)
+            }
+        }
+    }
+
     private fun copySharedUriToCache(
         appContext: Context,
         uri: Uri,
@@ -195,7 +208,7 @@ class MainActivity : ComponentActivity() {
         val ext = if (isPdf) "pdf" else "jpg"
         val dir = File(appContext.cacheDir, "shared").apply { mkdirs() }
         ReceiptBitmapUtils.pruneOldFiles(dir)
-        val outFile = File(dir, "shared-${System.currentTimeMillis()}.$ext")
+        val outFile = File(dir, "shared-${System.currentTimeMillis()}-${sharedFileSeq.incrementAndGet()}.$ext")
         appContext.contentResolver.openInputStream(uri)?.use { input ->
             val buffer = ByteArray(8 * 1024)
             var copied = 0
@@ -226,5 +239,7 @@ class MainActivity : ComponentActivity() {
         private const val KEY_LAUNCH_TOKEN = "state_launch_token"
         private const val KEY_ADD_TOKEN = "state_add_token"
         private const val KEY_SHARED_URI = "state_shared_uri"
+        private const val KEY_PENDING_INCOMING_URI = "state_pending_incoming_uri"
+        private val sharedFileSeq = AtomicInteger(0)
     }
 }

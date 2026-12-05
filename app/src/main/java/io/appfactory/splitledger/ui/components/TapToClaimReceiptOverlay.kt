@@ -8,7 +8,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -41,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -261,10 +261,19 @@ private fun computeOverlaySlotBounds(req: OverlaySlotRequest): OverlaySlotBounds
             ?: req.containerH.roundToInt()
     val minTouchPx = (48f * req.density).roundToInt()
     val maxSlotPx = (midBelowPx - midAbovePx).coerceAtLeast(1)
-    val touchHeightPx = minOf(maxSlotPx, maxOf(visualBottomPx - visualTopPx, minTouchPx))
+    val touchHeightPx =
+        if (maxSlotPx >= minTouchPx) {
+            minOf(maxSlotPx, maxOf(visualBottomPx - visualTopPx, minTouchPx))
+        } else {
+            maxOf(visualBottomPx - visualTopPx, minTouchPx)
+        }
     val touchTopPx =
-        ((visualTopPx + visualBottomPx - touchHeightPx) / 2)
-            .coerceIn(midAbovePx, (midBelowPx - touchHeightPx).coerceAtLeast(midAbovePx))
+        if (maxSlotPx >= minTouchPx) {
+            ((visualTopPx + visualBottomPx - touchHeightPx) / 2)
+                .coerceIn(midAbovePx, (midBelowPx - touchHeightPx).coerceAtLeast(midAbovePx))
+        } else {
+            ((visualTopPx + visualBottomPx - touchHeightPx) / 2).coerceAtLeast(0)
+        }
     val touchHeightDp = (touchHeightPx / req.density).dp
     return OverlaySlotBounds(
         leftPx = leftPx,
@@ -531,7 +540,8 @@ private fun ClaimantNamePills(
     membersById: Map<Long, LedgerMember>,
 ) {
     if (claimedIds.isEmpty()) {
-        val unclaimedColor = if (isSystemInDarkTheme()) SplitAmberDark else SplitAmberTextLight
+        val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+        val unclaimedColor = if (isDark) SplitAmberDark else SplitAmberTextLight
         Text(
             text = stringResource(R.string.overlay_unclaimed_tap),
             style = MaterialTheme.typography.bodySmall,

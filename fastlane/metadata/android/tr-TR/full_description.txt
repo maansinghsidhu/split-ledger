@@ -1,5 +1,5 @@
 Fişinizi çekin, kalemlere dokunarak paylaşın ve grup hesaplarını saniyeler içinde kapatın — %100 çevrimdışı.
-SplitLedger; reklamsız, hızlı, gizlilik odaklı bir çevrimdışı fiş tarayıcı ve hesap bölüşme uygulamasıdır — internetsiz çalışan açık kaynaklı bir Splitwise alternatifi olarak tasarlandı.
+SplitLedger; reklamsız, hızlı, gizlilik odaklı bir çevrimdışı fiş tarayıcı ve hesap bölüşme uygulamasıdır — internetsiz çalışan açık kaynaklı bir grup hesap bölüşme alternatifi olarak tasarlandı.
 Arkadaşlarınızla akşam yemeğini bölüşürken veya seyahat masraflarını kaydederken sıfır reklam, tam çevrimdışı güvenilirlik ve zorunlu hesap olmadan kalem kalem bölüşümün tadını çıkarın.
 
 ÜCRETSİZ ÖZELLİKLER (SINIRSIZ — GÜNLÜK LİMİT YOK)

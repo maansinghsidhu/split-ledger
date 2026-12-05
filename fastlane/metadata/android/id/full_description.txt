@@ -1,5 +1,5 @@
 Potret struk apa saja, ketuk hidangan untuk klaim, dan selesaikan tagihan grup dalam hitungan detik — 100% offline.
-SplitLedger adalah pemindai struk dan pembagi tagihan offline yang cepat, privat, dan bebas iklan, dibangun sebagai alternatif Splitwise sumber terbuka tanpa koneksi internet.
+SplitLedger adalah pemindai struk dan pembagi tagihan offline yang cepat, privat, dan bebas iklan, dibangun sebagai alternatif pembagi tagihan grup sumber terbuka tanpa koneksi internet.
 Baik saat membagi makan malam bersama teman maupun mencatat pengeluaran perjalanan, nikmati pembagian struk per item tanpa iklan, andal secara offline, dan tanpa akun wajib.
 
 FITUR GRATIS (TAK TERBATAS — NOL BATAS HARIAN)

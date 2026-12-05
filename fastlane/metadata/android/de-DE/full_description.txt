@@ -1,5 +1,5 @@
 Beleg fotografieren, Gerichte antippen und Gruppenrechnungen in Sekunden teilen — 100 % offline.
-SplitLedger ist der schnelle, private und komplett werbefreie Offline-Belegscanner und Rechnungsteiler — entwickelt als Open-Source-Alternative zu Splitwise ohne Internetzwang.
+SplitLedger ist der schnelle, private und komplett werbefreie Offline-Belegscanner und Rechnungsteiler — entwickelt als Open-Source-Alternative für Gruppenrechnungen ohne Internetzwang.
 Ob beim gemeinsamen Abendessen oder auf Reisen: Teile Kassenbons postengenau auf, ohne Werbung, ohne Konto-Zwang und absolut zuverlässig offline.
 
 KOSTENLOSE FUNKTIONEN (UNBEGRENZT — OHNE TAGESLIMITS)

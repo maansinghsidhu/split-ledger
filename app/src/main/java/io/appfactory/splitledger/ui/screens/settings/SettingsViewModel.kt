@@ -143,10 +143,19 @@ class SettingsViewModel(
     private val entitlementRepository: EntitlementRepository,
     private val accountAuthRepository: AccountAuthRepository,
     private val cloudSyncRepository: CloudLedgerSyncRepository,
-    @Suppress("unused")
     private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
-    private val extraState = MutableStateFlow(SettingsExtraState())
+    private val extraState =
+        MutableStateFlow(
+            SettingsExtraState(
+                deleteDialogState = restoreDeleteDialogState(savedStateHandle),
+            ),
+        )
+
+    private fun updateDeleteDialogState(state: DeleteAccountDialogState) {
+        saveDeleteDialogState(savedStateHandle, state)
+        extraState.update { it.copy(deleteDialogState = state) }
+    }
 
     val uiState: StateFlow<SettingsUiState> =
         combine(
@@ -216,30 +225,32 @@ class SettingsViewModel(
 
     fun onPreferenceAction(action: SettingsPrefAction) {
         viewModelScope.launch {
-            when (action) {
-                is SettingsPrefAction.SetThemeMode -> repository.preferences.setThemeMode(action.mode)
-                is SettingsPrefAction.SetDynamicColor -> repository.preferences.setDynamicColor(action.enabled)
-                is SettingsPrefAction.SetHapticsEnabled -> repository.preferences.setHapticsEnabled(action.enabled)
-                is SettingsPrefAction.SetDefaultCurrency -> {
-                    repository.preferences.setDefaultCurrency(action.code)
-                    setStatus("Default currency set to ${action.code}")
+            runCatchingCancellable {
+                when (action) {
+                    is SettingsPrefAction.SetThemeMode -> repository.preferences.setThemeMode(action.mode)
+                    is SettingsPrefAction.SetDynamicColor -> repository.preferences.setDynamicColor(action.enabled)
+                    is SettingsPrefAction.SetHapticsEnabled -> repository.preferences.setHapticsEnabled(action.enabled)
+                    is SettingsPrefAction.SetDefaultCurrency -> {
+                        repository.preferences.setDefaultCurrency(action.code)
+                        setStatus("Default currency set to ${action.code}")
+                    }
+                    is SettingsPrefAction.SetDefaultTipPercent ->
+                        repository.preferences.setDefaultTipPercent(action.percent)
+                    is SettingsPrefAction.SetDefaultTaxPercent ->
+                        repository.preferences.setDefaultTaxPercent(action.percent)
+                    SettingsPrefAction.ClearTransientCache -> {
+                        val summary = repository.clearTransientCaches()
+                        val mb = String.format(Locale.US, "%.2f", summary.freedBytes / (1024f * 1024f))
+                        setStatus(
+                            if (summary.deletedFiles == 0) {
+                                "Temporary cache is already clean."
+                            } else {
+                                "Cleared ${summary.deletedFiles} cached file(s) ($mb MB freed)."
+                            },
+                        )
+                    }
                 }
-                is SettingsPrefAction.SetDefaultTipPercent ->
-                    repository.preferences.setDefaultTipPercent(action.percent)
-                is SettingsPrefAction.SetDefaultTaxPercent ->
-                    repository.preferences.setDefaultTaxPercent(action.percent)
-                SettingsPrefAction.ClearTransientCache -> {
-                    val summary = repository.clearTransientCaches()
-                    val mb = String.format(Locale.US, "%.2f", summary.freedBytes / (1024f * 1024f))
-                    setStatus(
-                        if (summary.deletedFiles == 0) {
-                            "Temporary cache is already clean."
-                        } else {
-                            "Cleared ${summary.deletedFiles} cached file(s) ($mb MB freed)."
-                        },
-                    )
-                }
-            }
+            } ?: setStatus("Could not update preference.")
         }
     }
 
@@ -270,12 +281,9 @@ class SettingsViewModel(
 
     fun onDeleteAccountAction(action: DeleteAccountAction) {
         when (action) {
-            DeleteAccountAction.Start ->
-                extraState.update { it.copy(deleteDialogState = DeleteAccountDialogState.StepOneExplain) }
-            DeleteAccountAction.AdvanceToConfirm ->
-                extraState.update { it.copy(deleteDialogState = DeleteAccountDialogState.StepTwoConfirm) }
-            DeleteAccountAction.Dismiss ->
-                extraState.update { it.copy(deleteDialogState = DeleteAccountDialogState.Hidden) }
+            DeleteAccountAction.Start -> updateDeleteDialogState(DeleteAccountDialogState.StepOneExplain)
+            DeleteAccountAction.AdvanceToConfirm -> updateDeleteDialogState(DeleteAccountDialogState.StepTwoConfirm)
+            DeleteAccountAction.Dismiss -> updateDeleteDialogState(DeleteAccountDialogState.Hidden)
             DeleteAccountAction.ConfirmDelete -> viewModelScope.launch { executeAccountDeletion() }
             is DeleteAccountAction.ReauthGoogle ->
                 viewModelScope.launch {
@@ -333,6 +341,8 @@ class SettingsViewModel(
             extraState.update {
                 it.copy(authBusy = false, authErrorMessage = "Authentication failed. Please try again.")
             }
+        } finally {
+            extraState.update { it.copy(authBusy = false) }
         }
     }
 
@@ -388,13 +398,20 @@ class SettingsViewModel(
     }
 
     private suspend fun executeAccountDeletion() {
-        extraState.update { it.copy(deleteDialogState = DeleteAccountDialogState.Deleting) }
+        updateDeleteDialogState(DeleteAccountDialogState.Deleting)
         val result =
-            accountAuthRepository.deleteAccount { uid ->
-                cloudSyncRepository.deleteCloudBackup(uid)
+            try {
+                accountAuthRepository.deleteAccount { uid ->
+                    cloudSyncRepository.deleteCloudBackup(uid)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                DeleteAccountResult.Error("Could not delete account. Please try again.")
             }
         when (result) {
             DeleteAccountResult.Success -> {
+                saveDeleteDialogState(savedStateHandle, DeleteAccountDialogState.Hidden)
                 extraState.update {
                     it.copy(
                         deleteDialogState = DeleteAccountDialogState.Hidden,
@@ -403,18 +420,16 @@ class SettingsViewModel(
                 }
             }
             is DeleteAccountResult.RequiresRecentLogin -> {
-                extraState.update {
-                    it.copy(
-                        deleteDialogState =
-                        DeleteAccountDialogState.RequiresReauth(
-                            providerKind = result.providerKind,
-                            email = result.email,
-                            errorMessage = result.message,
-                        ),
-                    )
-                }
+                updateDeleteDialogState(
+                    DeleteAccountDialogState.RequiresReauth(
+                        providerKind = result.providerKind,
+                        email = result.email,
+                        errorMessage = result.message,
+                    ),
+                )
             }
             is DeleteAccountResult.Error -> {
+                saveDeleteDialogState(savedStateHandle, DeleteAccountDialogState.Hidden)
                 extraState.update {
                     it.copy(
                         deleteDialogState = DeleteAccountDialogState.Hidden,
@@ -427,29 +442,31 @@ class SettingsViewModel(
 
     private suspend fun reauthAndDelete(reauthBlock: suspend () -> AuthResult) {
         val currentReauth = extraState.value.deleteDialogState as? DeleteAccountDialogState.RequiresReauth ?: return
-        extraState.update { it.copy(deleteDialogState = currentReauth.copy(isSubmitting = true, errorMessage = null)) }
-        when (val res = reauthBlock()) {
+        updateDeleteDialogState(currentReauth.copy(isSubmitting = true, errorMessage = null))
+        val res =
+            try {
+                reauthBlock()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                AuthResult.Error("Verification failed. Please try again.")
+            }
+        when (res) {
             is AuthResult.Success -> executeAccountDeletion()
             AuthResult.Cancelled ->
-                extraState.update {
-                    it.copy(
-                        deleteDialogState =
-                        currentReauth.copy(
-                            isSubmitting = false,
-                            errorMessage = "Verification cancelled.",
-                        ),
-                    )
-                }
+                updateDeleteDialogState(
+                    currentReauth.copy(
+                        isSubmitting = false,
+                        errorMessage = "Verification cancelled.",
+                    ),
+                )
             is AuthResult.Error ->
-                extraState.update {
-                    it.copy(
-                        deleteDialogState =
-                        currentReauth.copy(
-                            isSubmitting = false,
-                            errorMessage = res.message,
-                        ),
-                    )
-                }
+                updateDeleteDialogState(
+                    currentReauth.copy(
+                        isSubmitting = false,
+                        errorMessage = res.message,
+                    ),
+                )
         }
     }
 
@@ -483,6 +500,49 @@ class SettingsViewModel(
             cloudSyncRepository,
             extras.createSavedStateHandle(),
         ) as T
+    }
+
+    private companion object {
+        const val KEY_DELETE_STEP = "settings_delete_step"
+        const val KEY_REAUTH_PROVIDER = "settings_reauth_provider"
+        const val KEY_REAUTH_EMAIL = "settings_reauth_email"
+        const val KEY_REAUTH_ERROR = "settings_reauth_error"
+
+        fun saveDeleteDialogState(
+            handle: SavedStateHandle,
+            state: DeleteAccountDialogState,
+        ) {
+            when (state) {
+                DeleteAccountDialogState.Hidden -> handle[KEY_DELETE_STEP] = "HIDDEN"
+                DeleteAccountDialogState.StepOneExplain -> handle[KEY_DELETE_STEP] = "STEP1"
+                DeleteAccountDialogState.StepTwoConfirm -> handle[KEY_DELETE_STEP] = "STEP2"
+                DeleteAccountDialogState.Deleting -> handle[KEY_DELETE_STEP] = "STEP2"
+                is DeleteAccountDialogState.RequiresReauth -> {
+                    handle[KEY_DELETE_STEP] = "REAUTH"
+                    handle[KEY_REAUTH_PROVIDER] = state.providerKind.name
+                    handle[KEY_REAUTH_EMAIL] = state.email.take(256)
+                    handle[KEY_REAUTH_ERROR] = state.errorMessage?.take(256)
+                }
+            }
+        }
+
+        fun restoreDeleteDialogState(handle: SavedStateHandle): DeleteAccountDialogState =
+            when (handle.get<String>(KEY_DELETE_STEP)) {
+                "STEP1" -> DeleteAccountDialogState.StepOneExplain
+                "STEP2" -> DeleteAccountDialogState.StepTwoConfirm
+                "REAUTH" -> {
+                    val provName = handle.get<String>(KEY_REAUTH_PROVIDER)
+                    val prov =
+                        runCatching { AuthProviderKind.valueOf(provName.orEmpty()) }
+                            .getOrDefault(AuthProviderKind.EMAIL)
+                    DeleteAccountDialogState.RequiresReauth(
+                        providerKind = prov,
+                        email = handle.get<String>(KEY_REAUTH_EMAIL).orEmpty(),
+                        errorMessage = handle.get<String>(KEY_REAUTH_ERROR),
+                    )
+                }
+                else -> DeleteAccountDialogState.Hidden
+            }
     }
 }
 

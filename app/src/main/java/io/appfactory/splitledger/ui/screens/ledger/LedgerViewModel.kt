@@ -74,6 +74,7 @@ class LedgerViewModel(
     private val personalScope: StateFlow<Boolean> = savedStateHandle.getStateFlow(KEY_PERSONAL_SCOPE, false)
     internal val deletedExpenseUndoCandidate = MutableStateFlow<ExpenseRecord?>(null)
     internal val statusMessage = MutableStateFlow<String?>(null)
+    private var isSettling = false
 
     val uiState: StateFlow<LedgerUiState> =
         combine(
@@ -214,7 +215,9 @@ class LedgerViewModel(
     }
 
     fun settleTransfer(transfer: SuggestedTransfer) {
+        if (isSettling) return
         val groupId = uiState.value.activeGroup?.id ?: return
+        isSettling = true
         viewModelScope.launch {
             try {
                 repository.recordSettlement(
@@ -231,6 +234,8 @@ class LedgerViewModel(
                 throw e
             } catch (_: Exception) {
                 statusMessage.value = "Could not record settlement."
+            } finally {
+                isSettling = false
             }
         }
     }

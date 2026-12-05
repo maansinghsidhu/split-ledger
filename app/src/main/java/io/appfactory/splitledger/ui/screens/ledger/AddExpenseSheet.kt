@@ -199,7 +199,9 @@ private fun rememberSyncParticipantMaps(
             form.isPersonalEntry = isPersonal
             form.contextSeeded = true
         }
-        reconcileMemberMaps(members, selectedParticipants, customInputs, form)
+        if (members.isNotEmpty()) {
+            reconcileMemberMaps(members, selectedParticipants, customInputs, form)
+        }
     }
     return SyncedSheetParticipants(form, selectedParticipants, customInputs)
 }
@@ -783,15 +785,22 @@ private fun validateSplitConsistency(
         }
 }
 
+private fun parseFiniteNonNegative(raw: String): Double? {
+    val parsed = raw.trim().toDoubleOrNull() ?: return null
+    return if (parsed.isFinite()) parsed else null
+}
+
 private fun hasNegativeMemberInputs(
     form: SheetFormState,
     totals: SheetComputedTotals,
     customInputs: Map<Long, String>,
 ): Boolean = totals.activeMemberIds.any { id ->
     val raw = customInputs[id] ?: "0"
-    val numericNegative = (raw.toDoubleOrNull() ?: 0.0) < 0.0
+    val parsed = raw.trim().toDoubleOrNull()
+    val nonFinite = parsed != null && !parsed.isFinite()
+    val numericNegative = (parsed ?: 0.0) < 0.0
     val moneyNegative = (MoneyFormatter.parseToMinor(raw, form.currencyCode) ?: 0L) < 0L
-    numericNegative || moneyNegative
+    nonFinite || numericNegative || moneyNegative
 }
 
 private fun checkSplitModeTotals(
@@ -800,13 +809,24 @@ private fun checkSplitModeTotals(
     customInputs: Map<Long, String>,
 ): Int? = when (form.splitMode) {
     SplitMode.PERCENTAGE -> {
-        val pctSum = totals.activeMemberIds.sumOf { id -> customInputs[id]?.toDoubleOrNull() ?: 0.0 }
-        if (pctSum !in 99.5..100.5) R.string.add_expense_err_percent_sum else null
+        val parsed = totals.activeMemberIds.map { id -> parseFiniteNonNegative(customInputs[id] ?: "0") }
+        if (parsed.any { it == null }) {
+            R.string.add_expense_err_percent_sum
+        } else {
+            val pctSum = parsed.sumOf { it ?: 0.0 }
+            if (pctSum !in 99.5..100.5) R.string.add_expense_err_percent_sum else null
+        }
     }
     SplitMode.UNEQUAL -> validateUnequalAmounts(form, totals, customInputs)
     SplitMode.SHARES -> {
-        val wtSum = totals.activeMemberIds.sumOf { id -> customInputs[id]?.toDoubleOrNull() ?: 0.0 }
-        if (wtSum <= 0.0) R.string.add_expense_err_positive_weights else null
+        val weights =
+            totals.activeMemberIds.map { id ->
+                val raw = customInputs[id]
+                val v = if (raw.isNullOrBlank()) 0.0 else parseFiniteNonNegative(raw)
+                v?.let { (it * 100.0).toLong() }
+            }
+        val validPositiveWeight = weights.all { it != null } && weights.sumOf { it ?: 0L } > 0L
+        if (!validPositiveWeight) R.string.add_expense_err_positive_weights else null
     }
     else -> null
 }
@@ -922,14 +942,16 @@ private object ExpenseSharesCalculator {
                 LargestRemainderAllocator.allocateByWeights(
                     req.grandTotalMinor,
                     req.activeMemberIds.associateWith { id ->
-                        ((req.customInputs[id]?.toDoubleOrNull() ?: 0.0) * 100.0).toLong().coerceAtLeast(0L)
+                        val v = parseFiniteNonNegative(req.customInputs[id] ?: "0") ?: 0.0
+                        (v * 100.0).toLong().coerceAtLeast(0L)
                     },
                 )
             SplitMode.SHARES ->
                 LargestRemainderAllocator.allocateByWeights(
                     req.grandTotalMinor,
                     req.activeMemberIds.associateWith { id ->
-                        ((req.customInputs[id]?.toDoubleOrNull() ?: 1.0) * 100.0).toLong().coerceAtLeast(0L)
+                        val v = parseFiniteNonNegative(req.customInputs[id] ?: "1") ?: 0.0
+                        (v * 100.0).toLong().coerceAtLeast(0L)
                     },
                 )
             SplitMode.UNEQUAL -> computeUnequalWithExtras(req)

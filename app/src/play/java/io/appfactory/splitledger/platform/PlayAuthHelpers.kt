@@ -250,7 +250,7 @@ internal object PlayFirebaseAuthHelper {
                     if (cont.isActive) cont.cancel()
                 }
         }
-    } ?: throw CancellationException(timeoutMessage)
+    } ?: throw java.util.concurrent.TimeoutException(timeoutMessage)
 
     private suspend fun awaitVoidTaskWithTimeout(
         task: com.google.android.gms.tasks.Task<Void>,
@@ -269,6 +269,6 @@ internal object PlayFirebaseAuthHelper {
                         if (cont.isActive) cont.cancel()
                     }
             }
-        } ?: throw CancellationException(timeoutMessage)
+        } ?: throw java.util.concurrent.TimeoutException(timeoutMessage)
     }
 }

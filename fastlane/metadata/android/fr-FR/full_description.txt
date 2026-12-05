@@ -1,5 +1,5 @@
 Photographiez un reçu, touchez les plats à réclamer et réglez les notes de groupe en secondes — 100 % hors ligne.
-SplitLedger est le scanner de reçus et répartiteur de dépenses rapide, privé et sans publicité conçu comme une alternative open source et hors ligne à Splitwise.
+SplitLedger est le scanner de reçus et répartiteur de dépenses rapide, privé et sans publicité conçu comme une alternative open source et hors ligne pour partager des frais en groupe.
 Pour partager un dîner entre amis ou suivre des frais de voyage, profitez d'un partage par article fiable hors ligne, sans pub et sans compte obligatoire.
 
 FONCTIONS GRATUITES (ILLIMITÉES — ZÉRO PLAFOND QUOTIDIEN)

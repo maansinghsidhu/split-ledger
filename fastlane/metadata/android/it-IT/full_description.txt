@@ -1,5 +1,5 @@
 Fotografa qualsiasi ricevuta, tocca i piatti per assegnarli e dividi i conti di gruppo in pochi secondi — 100% offline.
-SplitLedger è lo scanner di scontrini e divisore di spese offline, veloce, privato e senza pubblicità, creato come alternativa open source a Splitwise senza bisogno di connessione.
+SplitLedger è lo scanner di scontrini e divisore di spese offline, veloce, privato e senza pubblicità, creato come alternativa open source per dividere spese di gruppo senza bisogno di connessione.
 Che tu stia dividendo una cena tra amici o registrando spese di viaggio, gestisci ricevute voce per voce senza annunci e senza account obbligatori.
 
 FUNZIONI GRATUITE (ILLIMITATE — ZERO LIMITI GIORNALIERI)

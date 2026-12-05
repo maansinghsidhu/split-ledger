@@ -1,5 +1,5 @@
 Snap any receipt, tap dishes to claim, and settle group bills in seconds — 100% offline.
-SplitLedger is the fast, private, zero-ad offline receipt scanner and bill splitter built as an open-source Splitwise alternative offline.
+SplitLedger is the fast, private, zero-ad offline receipt scanner and bill splitter built as an open-source group bill-splitting alternative offline.
 Whether splitting dinner with friends or logging travel expenses, enjoy an itemized receipt splitter and bill splitter with no ads, offline reliability, and zero mandatory accounts.
 
 FREE FEATURES (UNLIMITED — ZERO DAILY CAPS)

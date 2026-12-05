@@ -19,6 +19,7 @@ import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Dual-flavor receipt OCR abstraction:
@@ -54,13 +55,15 @@ object ReceiptBitmapUtils {
         }.getOrNull()
     }
 
+    private val receiptFileSeq = AtomicInteger(0)
+
     suspend fun saveReceiptBitmap(
         context: Context,
         bitmap: Bitmap,
     ): String? = withContext(Dispatchers.IO) {
         runCatching {
             val dir = File(context.filesDir, "receipts").apply { mkdirs() }
-            val file = File(dir, "receipt-${System.currentTimeMillis()}.jpg")
+            val file = File(dir, "receipt-${System.currentTimeMillis()}-${receiptFileSeq.incrementAndGet()}.jpg")
             FileOutputStream(file).use { out ->
                 bitmap.compress(Bitmap.CompressFormat.JPEG, 88, out)
             }

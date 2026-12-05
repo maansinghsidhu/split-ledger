@@ -6,7 +6,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -52,6 +51,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -646,7 +646,8 @@ private fun ProportionalSplitSummaryCard(
         }
         if (breakdown.unassignedItemsSubtotalMinor > 0L) {
             val unclaimedFmt = MoneyFormatter.formatMinor(breakdown.unassignedItemsSubtotalMinor, state.currencyCode)
-            val warnColor = if (isSystemInDarkTheme()) SplitAmberDark else SplitAmberTextLight
+            val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+            val warnColor = if (isDark) SplitAmberDark else SplitAmberTextLight
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = stringResource(R.string.split_unclaimed_remaining, unclaimedFmt),

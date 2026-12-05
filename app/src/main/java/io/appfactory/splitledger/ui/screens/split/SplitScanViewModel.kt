@@ -452,7 +452,10 @@ class SplitScanViewModel(
         }
     }
 
+    private var isSavingSplit = false
+
     fun saveSplitToLedger(onSaved: () -> Unit) {
+        if (isSavingSplit) return
         val state = uiState.value
         val subtotal = state.lineItems.sumOf { it.lineTotalMinor }
         if (subtotal <= 0L) {
@@ -463,6 +466,7 @@ class SplitScanViewModel(
             statusMessage.value = "Assign all unclaimed items (or tap Split Unclaimed) before saving."
             return
         }
+        isSavingSplit = true
         val record = SplitDraftAssembler.buildExpenseRecord(state, subtotal)
         viewModelScope.launch {
             try {
@@ -474,6 +478,8 @@ class SplitScanViewModel(
                 throw e
             } catch (_: Exception) {
                 statusMessage.value = "Could not save split. Please try again."
+            } finally {
+                isSavingSplit = false
             }
         }
     }

@@ -1,6 +1,7 @@
 package io.appfactory.splitledger
 
 import android.content.Context
+import android.graphics.Bitmap
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import io.appfactory.splitledger.domain.export.LedgerBackupPayload
@@ -15,6 +16,7 @@ import io.appfactory.splitledger.domain.model.OcrRecognitionResult
 import io.appfactory.splitledger.domain.model.OcrTextLine
 import io.appfactory.splitledger.domain.model.SplitMode
 import io.appfactory.splitledger.domain.ocr.ReceiptLineParser
+import io.appfactory.splitledger.platform.ReceiptBitmapUtils
 import io.appfactory.splitledger.ui.screens.ledger.LedgerViewModel
 import io.appfactory.splitledger.ui.screens.ledger.restoreLastDeletedExpense
 import io.appfactory.splitledger.ui.screens.split.SplitScanViewModel
@@ -247,6 +249,15 @@ class ProductionAuditRegressionTest {
         val autoSplitPercents = LargestRemainderAllocator.allocateEqual(100L, listOf(1L, 2L, 3L))
         assertEquals(mapOf(1L to 34L, 2L to 33L, 3L to 33L), autoSplitPercents)
         assertEquals(100L, autoSplitPercents.values.sum())
+    }
+
+    @Test
+    fun receiptBitmapUtils_saveReceiptBitmap_generatesUniqueFilesInSameMillisecond() = runBlocking {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val bmp = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888)
+        val p1 = ReceiptBitmapUtils.saveReceiptBitmap(ctx, bmp)
+        val p2 = ReceiptBitmapUtils.saveReceiptBitmap(ctx, bmp)
+        assertTrue(!p1.isNullOrBlank() && !p2.isNullOrBlank() && p1 != p2)
     }
 
     private suspend fun awaitUntil(predicate: () -> Boolean) {
