@@ -526,8 +526,8 @@ class SettingsViewModel(
             }
         }
 
-        fun restoreDeleteDialogState(handle: SavedStateHandle): DeleteAccountDialogState =
-            when (handle.get<String>(KEY_DELETE_STEP)) {
+        fun restoreDeleteDialogState(handle: SavedStateHandle): DeleteAccountDialogState {
+            return when (handle.get<String>(KEY_DELETE_STEP)) {
                 "STEP1" -> DeleteAccountDialogState.StepOneExplain
                 "STEP2" -> DeleteAccountDialogState.StepTwoConfirm
                 "REAUTH" -> {
@@ -543,6 +543,7 @@ class SettingsViewModel(
                 }
                 else -> DeleteAccountDialogState.Hidden
             }
+        }
     }
 }
 
