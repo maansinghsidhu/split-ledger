@@ -527,7 +527,8 @@ class SettingsViewModel(
         }
 
         fun restoreDeleteDialogState(handle: SavedStateHandle): DeleteAccountDialogState {
-            return when (handle.get<String>(KEY_DELETE_STEP)) {
+            val step = handle.get<String>(KEY_DELETE_STEP)
+            return when (step) {
                 "STEP1" -> DeleteAccountDialogState.StepOneExplain
                 "STEP2" -> DeleteAccountDialogState.StepTwoConfirm
                 "REAUTH" -> {
