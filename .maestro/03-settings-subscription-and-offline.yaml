@@ -21,17 +21,17 @@ appId: io.appfactory.splitledger
 - tapOn: "Budgets"
 - assertVisible: "Monthly Budgets & Vault"
 - assertVisible: "PRO VISION"
-- takeScreenshot: "maestro-artifacts/buttons/25_budgets_pro_home"
+- takeScreenshot: "26_budgets_pro_home"
 
-- tapOn: "Dining & Coffee"
+- tapOn: "Dining & Coffee.*"
 - assertVisible: "Dining & Coffee Budget"
 - tapOn: "Monthly Limit (USD)"
 - eraseText: 10
 - inputText: "500.00"
 - hideKeyboard
 - tapOn: "Save"
-- assertVisible: "$500.00"
-- takeScreenshot: "maestro-artifacts/buttons/26_budgets_limit_edited"
+- assertVisible: ".*500\\.00.*"
+- takeScreenshot: "27_budgets_limit_edited"
 
 - scrollUntilVisible:
     element: "Batch Demo"
@@ -39,7 +39,7 @@ appId: io.appfactory.splitledger
     timeout: 20000
 - tapOn: "Batch Demo"
 - assertVisible: "2 tax-deductible receipts"
-- takeScreenshot: "maestro-artifacts/buttons/27_budgets_batch_demo"
+- takeScreenshot: "28_budgets_batch_demo"
 
 # Currency Converter: Picker + Swap
 - scrollUntilVisible:
@@ -57,26 +57,26 @@ appId: io.appfactory.splitledger
 - tapOn: "Swap currencies"
 - assertVisible: "From USD"
 - assertVisible: "To JPY"
-- takeScreenshot: "maestro-artifacts/buttons/28_budgets_converter_swapped"
+- takeScreenshot: "29_budgets_converter_swapped"
 
 # Custom Exchange Rate Edit + Reset
 - scrollUntilVisible:
-    element: "EUR •"
+    element: "EUR •.*"
     direction: DOWN
     timeout: 20000
-- tapOn: "EUR •"
+- tapOn: "EUR •.*"
 - assertVisible: "EUR Offline Exchange Rate"
 - tapOn: "EUR per 1 USD"
 - eraseText: 10
 - inputText: "0.95"
 - hideKeyboard
 - tapOn: "Save Rate"
-- assertVisible: "Custom rate"
-- takeScreenshot: "maestro-artifacts/buttons/29_budgets_custom_rate"
-- tapOn: "EUR •"
+- assertVisible: ".*Custom rate.*"
+- takeScreenshot: "30_budgets_custom_rate"
+- tapOn: "EUR •.*"
 - assertVisible: "Reset"
 - tapOn: "Reset"
-- assertNotVisible: "Custom rate"
+- assertNotVisible: ".*Custom rate.*"
 
 # Settings Tab: Local Profile, Sync, Logout, Theme, Currency, Language, Cache, Legal
 - tapOn: "Settings"
@@ -86,8 +86,8 @@ appId: io.appfactory.splitledger
 - tapOn: "Save Profile"
 - assertVisible: "Local FOSS User"
 - tapOn: "Sync Now"
-- assertVisible: "Last snapshot:"
-- takeScreenshot: "maestro-artifacts/buttons/30_settings_profile_synced"
+- assertVisible: "Last snapshot:.*"
+- takeScreenshot: "31_settings_profile_synced"
 - tapOn: "Log Out"
 - assertVisible: "Log out of SplitLedger Sync?"
 - tapOn:
@@ -101,7 +101,7 @@ appId: io.appfactory.splitledger
     direction: DOWN
     timeout: 20000
 - tapOn: "Dark"
-- takeScreenshot: "maestro-artifacts/buttons/31_settings_dark_theme"
+- takeScreenshot: "32_settings_dark_theme"
 - tapOn: "System"
 
 # Language Picker Dialog
@@ -111,7 +111,7 @@ appId: io.appfactory.splitledger
     timeout: 20000
 - tapOn: "Language"
 - assertVisible: "Choose Language"
-- takeScreenshot: "maestro-artifacts/buttons/32_settings_language_dialog"
+- takeScreenshot: "33_settings_language_dialog"
 - tapOn: "Cancel"
 
 # Clear Cache, Privacy Policy, Terms of Service, Open-Source Licenses
@@ -129,7 +129,7 @@ appId: io.appfactory.splitledger
     timeout: 20000
 - tapOn: "Privacy Policy"
 - assertVisible: "Local-First Ledger Storage"
-- takeScreenshot: "maestro-artifacts/buttons/33_settings_privacy_sheet"
+- takeScreenshot: "34_settings_privacy_sheet"
 - tapOn: "Close"
 
 - tapOn: "Terms of Service"
@@ -142,5 +142,5 @@ appId: io.appfactory.splitledger
     timeout: 20000
 - tapOn: "Open-Source Licenses"
 - assertVisible: "SplitLedger is built with open-source libraries:"
-- takeScreenshot: "maestro-artifacts/buttons/34_settings_licenses_dialog"
+- takeScreenshot: "35_settings_licenses_dialog"
 - tapOn: "Done"

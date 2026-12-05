@@ -198,6 +198,7 @@ private fun SplitLedgerBottomBar(
                 label = {
                     Text(
                         text = label,
+                        style = MaterialTheme.typography.labelSmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -231,6 +232,7 @@ private fun SplitLedgerNavRail(
                 label = {
                     Text(
                         text = label,
+                        style = MaterialTheme.typography.labelSmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

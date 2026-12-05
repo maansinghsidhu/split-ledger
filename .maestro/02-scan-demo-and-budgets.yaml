@@ -5,7 +5,7 @@ appId: io.appfactory.splitledger
 - tapOn: "Scan"
 - assertVisible: "Scan & Tap-to-Claim"
 - assertVisible: "FREE TIER"
-- takeScreenshot: "maestro-artifacts/buttons/15_scan_free_home"
+- takeScreenshot: "16_scan_free_home"
 
 # Open Subscription Screen from Pro Vision Upsell card
 - scrollUntilVisible:
@@ -14,9 +14,9 @@ appId: io.appfactory.splitledger
     timeout: 20000
 - tapOn: "Explore Pro Vision Plans"
 - assertVisible: "SplitLedger Pro Vision"
-- takeScreenshot: "maestro-artifacts/buttons/16_subscription_from_scan"
+- takeScreenshot: "17_subscription_from_scan"
 
-# Exercise Subscription plan selections, Restore Purchases, and Activate Pro Preview
+# Exercise Subscription plan selections, Activate Pro Preview, then Restore Purchases
 - scrollUntilVisible:
     element: "Monthly"
     direction: DOWN
@@ -33,18 +33,18 @@ appId: io.appfactory.splitledger
     timeout: 20000
 - tapOn: "Yearly"
 - scrollUntilVisible:
+    element: "Activate Pro Vision Preview"
+    direction: DOWN
+    timeout: 20000
+- takeScreenshot: "18_subscription_plans"
+- tapOn: "Activate Pro Vision Preview"
+- assertVisible: "PRO VISION"
+- takeScreenshot: "19_subscription_pro_activated"
+- scrollUntilVisible:
     element: "Restore Purchases"
     direction: DOWN
     timeout: 20000
 - tapOn: "Restore Purchases"
-- takeScreenshot: "maestro-artifacts/buttons/17_subscription_plans"
-- scrollUntilVisible:
-    element: "Activate Pro Vision Preview"
-    direction: UP
-    timeout: 20000
-- tapOn: "Activate Pro Vision Preview"
-- assertVisible: "PRO VISION"
-- takeScreenshot: "maestro-artifacts/buttons/18_subscription_pro_activated"
 - tapOn: "Back"
 - assertVisible: "Scan & Tap-to-Claim"
 - assertVisible: "PRO VISION"
@@ -56,17 +56,17 @@ appId: io.appfactory.splitledger
     direction: DOWN
     timeout: 20000
 - assertVisible: "Line List (6)"
-- takeScreenshot: "maestro-artifacts/buttons/19_scan_pro_visual_overlay"
+- takeScreenshot: "20_scan_pro_visual_overlay"
 
 # Select Maya and tap receipt item 1 on visual overlay
 - tapOn: "Active diner Maya"
-- tapOn: "Claim receipt item 1"
+- tapOn: "Claim receipt item 1.*"
 - scrollUntilVisible:
-    element: "Items $34.00"
+    element: "Items .*34\\.00.*"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Items $34.00"
-- takeScreenshot: "maestro-artifacts/buttons/20_scan_pro_item_claimed"
+- assertVisible: "Items .*34\\.00.*"
+- takeScreenshot: "21_scan_pro_item_claimed"
 
 # Switch to Line List and add a manual item
 - scrollUntilVisible:
@@ -75,7 +75,7 @@ appId: io.appfactory.splitledger
     timeout: 20000
 - tapOn: "Line List (6)"
 - assertVisible: "2x Tonkotsu Ramen"
-- takeScreenshot: "maestro-artifacts/buttons/21_scan_line_list"
+- takeScreenshot: "22_scan_line_list"
 
 - scrollUntilVisible:
     element: "Dish / Item"
@@ -104,8 +104,8 @@ appId: io.appfactory.splitledger
     direction: DOWN
     timeout: 20000
 - tapOn: "Split Unclaimed"
-- assertNotVisible: "Unclaimed items remaining"
-- takeScreenshot: "maestro-artifacts/buttons/22_scan_all_claimed_ready"
+- assertNotVisible: "Unclaimed items remaining.*"
+- takeScreenshot: "23_scan_all_claimed_ready"
 - scrollUntilVisible:
     element: "Save to Weekend Crew"
     direction: DOWN
@@ -113,11 +113,11 @@ appId: io.appfactory.splitledger
 - tapOn: "Save to Weekend Crew"
 - assertVisible: "Weekend Crew (USD)"
 - scrollUntilVisible:
-    element: "Ramen House"
+    element: "Yokocho Ramen House"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Ramen House"
-- takeScreenshot: "maestro-artifacts/buttons/23_scan_saved_to_ledger"
+- assertVisible: "Yokocho Ramen House"
+- takeScreenshot: "24_scan_saved_to_ledger"
 
 # Return to Scan, load Trader Joe's demo, and test Clear Scan Draft
 - tapOn: "Scan"
@@ -128,4 +128,4 @@ appId: io.appfactory.splitledger
     timeout: 20000
 - tapOn: "Clear Scan Draft"
 - assertNotVisible: "Clear Scan Draft"
-- takeScreenshot: "maestro-artifacts/buttons/24_scan_draft_cleared"
+- takeScreenshot: "25_scan_draft_cleared"

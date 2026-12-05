@@ -37,8 +37,18 @@ wait "$REC_PID" || true
 sleep 2
 adb pull /sdcard/maestro-run.mp4 maestro-artifacts/maestro-run.mp4 || true
 
-# Copy any stray Maestro PNGs if placed outside maestro-artifacts/
-find . -maxdepth 2 -name "*.png" -not -path "./maestro-artifacts/*" -exec cp {} maestro-artifacts/buttons/ \; || true
+# Collect all numbered Maestro takeScreenshot PNGs from cwd, debug output, and ~/.maestro/tests
+find . "$HOME/.maestro" -type f -name "[0-9][0-9]_*.png" \
+  -not -path "./maestro-artifacts/buttons/*" \
+  -not -path "./app/*" \
+  -exec cp {} maestro-artifacts/buttons/ \; || true
+echo "Collected $(find maestro-artifacts/buttons -name '*.png' | wc -l) button screenshots."
+
+# Seed populated Tokyo Sample Trip ledger cleanly before the 13-language screenshot sweep
+if [ -f ".maestro/seed/04-prepare-populated-i18n-state.yaml" ]; then
+  echo "Seeding populated sample ledger for 13-language sweep..."
+  maestro test .maestro/seed/04-prepare-populated-i18n-state.yaml || true
+fi
 
 # 13-language real emulator screenshot sweep (per-app locale API 33)
 LOCALES=(en es pt-BR fr de it ja ko zh-CN hi id tr ar)
@@ -73,19 +83,17 @@ done
 # Reset app locale back to system default
 adb shell cmd locale set-app-locales "$APP_ID" --locales "" || true
 
+# Ensure Pillow is installed before generating contact sheets
+if ! python3 -c "import PIL" >/dev/null 2>&1; then
+  python3 -m pip install --break-system-packages --quiet pillow || sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil
+fi
+
 # Generate contact sheets using Pillow
 python3 - <<'PY'
 import glob
 import math
 import os
-import subprocess
-import sys
-
-try:
-    from PIL import Image, ImageDraw, ImageFont
-except ImportError:
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "--quiet", "pillow"])
-    from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
 
 def make_contact_sheet(pattern: str, out_path: str, cols: int = 4) -> None:
