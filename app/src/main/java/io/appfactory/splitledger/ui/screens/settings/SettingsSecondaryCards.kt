@@ -565,7 +565,7 @@ private fun sendFeedbackEmail(
         runCatching {
             val mailUri =
                 Uri.parse(
-                    "mailto:support@appfactory.io?subject=" +
+                    "mailto:maanindersinghsidhu@gmail.com?subject=" +
                         Uri.encode(context.getString(R.string.settings_feedback_subject, versionLabel)),
                 )
             val intent =
