@@ -58,8 +58,12 @@ appId: io.appfactory.splitledger
 - assertVisible: "Line List (6)"
 - takeScreenshot: "20_scan_pro_visual_overlay"
 
-# Select Maya and tap receipt item 1 on visual overlay
+# Select Maya, bring receipt boxes clear of toast/snackbar, and tap receipt item 1
 - tapOn: "Active diner Maya"
+- scrollUntilVisible:
+    element: "Claim receipt item 4.*"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Claim receipt item 1.*"
 - scrollUntilVisible:
     element: "Items .*34\\.00.*"
@@ -121,8 +125,12 @@ appId: io.appfactory.splitledger
 - assertVisible: "Yokocho Ramen House"
 - takeScreenshot: "24_scan_saved_to_ledger"
 
-# Return to Scan, load Trader Joe's demo, and test Clear Scan Draft
+# Return to Scan, scroll up to Trader Joe's demo, and test Clear Scan Draft
 - tapOn: "Scan"
+- scrollUntilVisible:
+    element: "Trader Joe's #104"
+    direction: UP
+    timeout: 20000
 - tapOn: "Trader Joe's #104"
 - scrollUntilVisible:
     element: "Clear Scan Draft"

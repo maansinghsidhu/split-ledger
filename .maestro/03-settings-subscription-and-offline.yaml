@@ -83,6 +83,10 @@ appId: io.appfactory.splitledger
 
 # Settings Tab: Local Profile, Sync, Logout, Theme, Currency, Language, Cache, Legal
 - tapOn: "Settings"
+- scrollUntilVisible:
+    element: "OFFLINE FOSS MODE"
+    direction: UP
+    timeout: 20000
 - assertVisible: "OFFLINE FOSS MODE"
 - tapOn: "Configure Local Profile"
 - assertVisible: "Local FOSS Profile"
@@ -127,7 +131,7 @@ appId: io.appfactory.splitledger
 - tapOn: "Clear Cache"
 
 - scrollUntilVisible:
-    element: "Privacy Policy"
+    element: "Open-Source Licenses"
     direction: DOWN
     timeout: 20000
 - tapOn: "Privacy Policy"
@@ -139,10 +143,6 @@ appId: io.appfactory.splitledger
 - assertVisible: "Personal & Shared Expense Utility"
 - tapOn: "Close"
 
-- scrollUntilVisible:
-    element: "Open-Source Licenses"
-    direction: DOWN
-    timeout: 20000
 - tapOn: "Open-Source Licenses"
 - assertVisible: "SplitLedger is built with open-source libraries:"
 - takeScreenshot: "35_settings_licenses_dialog"
