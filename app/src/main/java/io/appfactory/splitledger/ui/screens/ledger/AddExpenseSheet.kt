@@ -785,11 +785,6 @@ private fun validateSplitConsistency(
         }
 }
 
-private fun parseFiniteNonNegative(raw: String): Double? {
-    val parsed = raw.trim().toDoubleOrNull() ?: return null
-    return if (parsed.isFinite()) parsed else null
-}
-
 private fun hasNegativeMemberInputs(
     form: SheetFormState,
     totals: SheetComputedTotals,
@@ -809,7 +804,10 @@ private fun checkSplitModeTotals(
     customInputs: Map<Long, String>,
 ): Int? = when (form.splitMode) {
     SplitMode.PERCENTAGE -> {
-        val parsed = totals.activeMemberIds.map { id -> parseFiniteNonNegative(customInputs[id] ?: "0") }
+        val parsed =
+            totals.activeMemberIds.map { id ->
+                (customInputs[id] ?: "0").trim().toDoubleOrNull()?.takeIf { it.isFinite() }
+            }
         if (parsed.any { it == null }) {
             R.string.add_expense_err_percent_sum
         } else {
@@ -822,7 +820,7 @@ private fun checkSplitModeTotals(
         val weights =
             totals.activeMemberIds.map { id ->
                 val raw = customInputs[id]
-                val v = if (raw.isNullOrBlank()) 0.0 else parseFiniteNonNegative(raw)
+                val v = if (raw.isNullOrBlank()) 0.0 else raw.trim().toDoubleOrNull()?.takeIf { it.isFinite() }
                 v?.let { (it * 100.0).toLong() }
             }
         val validPositiveWeight = weights.all { it != null } && weights.sumOf { it ?: 0L } > 0L
@@ -942,7 +940,7 @@ private object ExpenseSharesCalculator {
                 LargestRemainderAllocator.allocateByWeights(
                     req.grandTotalMinor,
                     req.activeMemberIds.associateWith { id ->
-                        val v = parseFiniteNonNegative(req.customInputs[id] ?: "0") ?: 0.0
+                        val v = (req.customInputs[id] ?: "0").trim().toDoubleOrNull()?.takeIf { it.isFinite() } ?: 0.0
                         (v * 100.0).toLong().coerceAtLeast(0L)
                     },
                 )
@@ -950,7 +948,7 @@ private object ExpenseSharesCalculator {
                 LargestRemainderAllocator.allocateByWeights(
                     req.grandTotalMinor,
                     req.activeMemberIds.associateWith { id ->
-                        val v = parseFiniteNonNegative(req.customInputs[id] ?: "1") ?: 0.0
+                        val v = (req.customInputs[id] ?: "1").trim().toDoubleOrNull()?.takeIf { it.isFinite() } ?: 0.0
                         (v * 100.0).toLong().coerceAtLeast(0L)
                     },
                 )

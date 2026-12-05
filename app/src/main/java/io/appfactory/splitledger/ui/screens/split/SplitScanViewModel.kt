@@ -458,12 +458,15 @@ class SplitScanViewModel(
         if (isSavingSplit) return
         val state = uiState.value
         val subtotal = state.lineItems.sumOf { it.lineTotalMinor }
-        if (subtotal <= 0L) {
-            statusMessage.value = "Add or scan at least one line item before saving."
-            return
-        }
-        if (state.splitMode == SplitMode.ITEMIZED && state.breakdown.unassignedItemsSubtotalMinor > 0L) {
-            statusMessage.value = "Assign all unclaimed items (or tap Split Unclaimed) before saving."
+        val validationError =
+            when {
+                subtotal <= 0L -> "Add or scan at least one line item before saving."
+                state.splitMode == SplitMode.ITEMIZED && state.breakdown.unassignedItemsSubtotalMinor > 0L ->
+                    "Assign all unclaimed items (or tap Split Unclaimed) before saving."
+                else -> null
+            }
+        if (validationError != null) {
+            statusMessage.value = validationError
             return
         }
         isSavingSplit = true
