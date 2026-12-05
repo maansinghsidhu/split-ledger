@@ -2,9 +2,10 @@ package io.appfactory.splitledger.ui.screens.ledger
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Add
@@ -60,6 +60,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -75,6 +76,7 @@ import io.appfactory.splitledger.ui.components.SwissLedgerSectionHeader
 import io.appfactory.splitledger.ui.components.SwissRuleDivider
 import io.appfactory.splitledger.ui.components.TabularAmountText
 import io.appfactory.splitledger.ui.components.TierBadgePill
+import io.appfactory.splitledger.ui.resolveLocalizedText
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -124,9 +126,10 @@ fun LedgerScreen(
             onConsumedAddExpense()
         }
     }
+    val context = LocalContext.current
     val undoLabel = stringResource(R.string.action_undo)
-    LaunchedEffect(state.statusMessage) {
-        val msg = state.statusMessage ?: return@LaunchedEffect
+    LaunchedEffect(state.statusMessage, state.statusText) {
+        val msg = context.resolveLocalizedText(state.statusText, state.statusMessage) ?: return@LaunchedEffect
         val actionLabel = if (state.canUndoDelete) undoLabel else null
         val result =
             snackbarHostState.showSnackbar(
@@ -346,6 +349,7 @@ private fun LedgerSingleColumnLayout(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LedgerTopHeaderAndSelector(
     state: LedgerUiState,
@@ -367,9 +371,10 @@ private fun LedgerTopHeaderAndSelector(
             },
             trailing = { TierBadgePill(tier = state.tier) },
         )
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             state.groups.forEach { group ->
                 FilterChip(
@@ -399,15 +404,23 @@ private fun LedgerTopHeaderAndSelector(
             }
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button(onClick = onScanReceipt, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+            Button(
+                onClick = onScanReceipt,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+            ) {
                 Icon(Icons.Outlined.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(stringResource(R.string.ledger_scan_split))
+                Text(stringResource(R.string.ledger_scan_split), textAlign = TextAlign.Center)
             }
-            OutlinedButton(onClick = onAddExpense, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+            OutlinedButton(
+                onClick = onAddExpense,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+            ) {
                 Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(stringResource(R.string.ledger_add_expense))
+                Text(stringResource(R.string.ledger_add_expense), textAlign = TextAlign.Center)
             }
         }
     }
@@ -703,11 +716,19 @@ private fun EmptyLedgerCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onAddExpense, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.ledger_first_expense))
+                Button(
+                    onClick = onAddExpense,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                ) {
+                    Text(stringResource(R.string.ledger_first_expense), textAlign = TextAlign.Center)
                 }
-                OutlinedButton(onClick = onScanReceipt, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.ledger_scan_receipt))
+                OutlinedButton(
+                    onClick = onScanReceipt,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                ) {
+                    Text(stringResource(R.string.ledger_scan_receipt), textAlign = TextAlign.Center)
                 }
             }
             TextButton(
@@ -733,7 +754,7 @@ private fun ExpenseTapeItemCard(
     val payerName = expense.paidByMemberId?.let { membersById[it]?.name } ?: selfFallback
     val dateStr =
         remember(expense.occurredAtMs) {
-            SimpleDateFormat("MMM dd, yyyy", Locale.US).format(Date(expense.occurredAtMs))
+            SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()).format(Date(expense.occurredAtMs))
         }
     val paidByText = stringResource(R.string.ledger_paid_by, payerName)
     val itemsText = stringResource(R.string.ledger_items_count, expense.lineItems.size)
@@ -903,20 +924,35 @@ private fun AddMemberDialog(
     onDismiss: () -> Unit,
     onAdd: (String) -> Unit,
 ) {
+    val context = LocalContext.current
     var memberName by rememberSaveable { mutableStateOf("") }
+    var errorMsg by rememberSaveable { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.ledger_add_diner_title, groupName)) },
         text = {
             OutlinedTextField(
                 value = memberName,
-                onValueChange = { memberName = it },
+                onValueChange = {
+                    memberName = it
+                    errorMsg = null
+                },
                 label = { Text(stringResource(R.string.ledger_diner_name_label)) },
                 singleLine = true,
+                isError = errorMsg != null,
+                supportingText = errorMsg?.let { msg -> { Text(msg) } },
             )
         },
         confirmButton = {
-            Button(onClick = { if (memberName.isNotBlank()) onAdd(memberName) }) {
+            Button(
+                onClick = {
+                    if (memberName.isBlank()) {
+                        errorMsg = context.getString(R.string.ledger_err_diner_name)
+                    } else {
+                        onAdd(memberName)
+                    }
+                },
+            ) {
                 Text(stringResource(R.string.action_add))
             }
         },

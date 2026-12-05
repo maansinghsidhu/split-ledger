@@ -198,6 +198,7 @@ private fun SplitLedgerBottomBar(
                 label = {
                     Text(
                         text = label,
+                        style = MaterialTheme.typography.labelSmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -231,6 +232,7 @@ private fun SplitLedgerNavRail(
                 label = {
                     Text(
                         text = label,
+                        style = MaterialTheme.typography.labelSmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -370,7 +372,6 @@ private fun AppNavHostBody(
         registerSecondaryRoutes(
             navController = navController,
             settingsVm = vms.settingsVm,
-            settingsState = settingsState,
             onShowPrivacySheet = { showPrivacySheet = true },
             onShowTermsSheet = { showTermsSheet = true },
         )
@@ -416,18 +417,19 @@ private fun AppLaunchNavigationEffect(
 private fun NavGraphBuilder.registerSecondaryRoutes(
     navController: NavHostController,
     settingsVm: SettingsViewModel,
-    settingsState: io.appfactory.splitledger.ui.screens.settings.SettingsUiState,
     onShowPrivacySheet: () -> Unit,
     onShowTermsSheet: () -> Unit,
 ) {
     composable(AUTH_ROUTE) {
+        val secondarySettingsState by settingsVm.uiState.collectAsStateWithLifecycle()
         AuthScreen(
-            authState = settingsState.authState,
-            capabilities = settingsState.authCapabilities,
-            isFossFlavor = settingsState.isFossFlavor,
-            authBusy = settingsState.authBusy,
-            authErrorMessage = settingsState.authErrorMessage,
-            statusMessage = settingsState.statusMessage,
+            authState = secondarySettingsState.authState,
+            capabilities = secondarySettingsState.authCapabilities,
+            isFossFlavor = secondarySettingsState.isFossFlavor,
+            authBusy = secondarySettingsState.authBusy,
+            authErrorMessage = secondarySettingsState.authErrorMessage,
+            statusMessage = secondarySettingsState.statusMessage,
+            statusText = secondarySettingsState.statusText,
             onClearStatus = settingsVm::clearStatusMessage,
             onClearAuthError = { settingsVm.onAuthAction(SettingsAuthAction.ClearAuthError) },
             onGoogleSignIn = { activity ->
@@ -450,11 +452,13 @@ private fun NavGraphBuilder.registerSecondaryRoutes(
         )
     }
     composable(SUBSCRIPTION_ROUTE) {
+        val secondarySettingsState by settingsVm.uiState.collectAsStateWithLifecycle()
         SubscriptionScreen(
-            currentTier = settingsState.tier,
-            isBillingLive = settingsState.isBillingLive,
-            isFossFlavor = settingsState.isFossFlavor,
-            statusMessage = settingsState.statusMessage,
+            currentTier = secondarySettingsState.tier,
+            isBillingLive = secondarySettingsState.isBillingLive,
+            isFossFlavor = secondarySettingsState.isFossFlavor,
+            statusMessage = secondarySettingsState.statusMessage,
+            statusText = secondarySettingsState.statusText,
             onClearStatus = settingsVm::clearStatusMessage,
             onSelectUpgradePlan = settingsVm::selectUpgradePlan,
             onTogglePreviewPro = settingsVm::toggleProPreview,

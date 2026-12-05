@@ -176,6 +176,10 @@ class MainActivity : ComponentActivity() {
                 launchDestination = SplitLedgerDestination.LEDGER
                 launchEventToken++
             }
+            MODE_SETTINGS -> {
+                launchDestination = SplitLedgerDestination.SETTINGS
+                launchEventToken++
+            }
         }
         intent.removeExtra(EXTRA_LAUNCH_MODE)
     }
@@ -233,6 +237,7 @@ class MainActivity : ComponentActivity() {
         const val MODE_SCAN_RECEIPT = "scan_receipt"
         const val MODE_ADD_EXPENSE = "add_expense"
         const val MODE_SETTLE = "settle"
+        const val MODE_SETTINGS = "settings"
         private const val MAX_SHARED_BYTES = 25 * 1024 * 1024
         private const val KEY_LAUNCH_DEST = "state_launch_dest"
         private const val KEY_LAUNCH_ADD = "state_launch_add"

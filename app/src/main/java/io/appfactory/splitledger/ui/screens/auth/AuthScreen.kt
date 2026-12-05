@@ -78,6 +78,9 @@ import androidx.compose.ui.unit.dp
 import io.appfactory.splitledger.R
 import io.appfactory.splitledger.platform.AccountAuthCapabilities
 import io.appfactory.splitledger.platform.AuthState
+import io.appfactory.splitledger.ui.LocalizedText
+import io.appfactory.splitledger.ui.authProviderLabelRes
+import io.appfactory.splitledger.ui.resolveLocalizedText
 
 private const val MIN_PASSWORD_LEN = 6
 
@@ -100,10 +103,12 @@ fun AuthScreen(
     onSignOut: () -> Unit,
     onContinueOffline: () -> Unit,
     modifier: Modifier = Modifier,
+    statusText: LocalizedText? = null,
 ) {
+    val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
-    LaunchedEffect(statusMessage) {
-        val msg = statusMessage ?: return@LaunchedEffect
+    LaunchedEffect(statusMessage, statusText) {
+        val msg = context.resolveLocalizedText(statusText, statusMessage) ?: return@LaunchedEffect
         snackbarHostState.showSnackbar(msg)
         onClearStatus()
     }
@@ -278,8 +283,9 @@ private fun AuthSignedInContent(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(auth.user.displayName, style = MaterialTheme.typography.titleMedium)
+                    val providerLabel = stringResource(authProviderLabelRes(auth.user))
                     Text(
-                        text = "${auth.user.email} · ${auth.user.providerLabel}",
+                        text = "${auth.user.email} · $providerLabel",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

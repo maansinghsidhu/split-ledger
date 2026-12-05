@@ -5,7 +5,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -21,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
@@ -73,6 +71,7 @@ import io.appfactory.splitledger.ui.components.SwissRuleDivider
 import io.appfactory.splitledger.ui.components.TabularAmountText
 import io.appfactory.splitledger.ui.components.TapToClaimVisualReceiptOverlay
 import io.appfactory.splitledger.ui.components.TierBadgePill
+import io.appfactory.splitledger.ui.resolveLocalizedText
 import io.appfactory.splitledger.ui.theme.SplitAmberDark
 import io.appfactory.splitledger.ui.theme.SplitAmberTextLight
 
@@ -88,7 +87,8 @@ fun SplitScanScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val appContext = LocalContext.current.applicationContext
+    val context = LocalContext.current
+    val appContext = context.applicationContext
     val galleryPicker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) viewModel.onSharedOrPickedUri(appContext, uri)
@@ -105,8 +105,8 @@ fun SplitScanScreen(
             onConsumedSharedUri()
         }
     }
-    LaunchedEffect(state.statusMessage) {
-        val msg = state.statusMessage ?: return@LaunchedEffect
+    LaunchedEffect(state.statusMessage, state.statusText) {
+        val msg = context.resolveLocalizedText(state.statusText, state.statusMessage) ?: return@LaunchedEffect
         snackbarHostState.showSnackbar(msg)
         viewModel.clearStatusMessage()
     }
@@ -149,7 +149,8 @@ private fun SplitDualPaneBody(
     onOpenProPreviewSheet: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val appContext = LocalContext.current.applicationContext
+    val context = LocalContext.current
+    val appContext = context.applicationContext
     Row(
         modifier = modifier.fillMaxSize().padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -184,7 +185,8 @@ private fun SplitSinglePaneBody(
     onOpenProPreviewSheet: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val appContext = LocalContext.current.applicationContext
+    val context = LocalContext.current
+    val appContext = context.applicationContext
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
@@ -207,6 +209,7 @@ private fun SplitSinglePaneBody(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ScannerCaptureSection(
     state: SplitScanUiState,
@@ -233,9 +236,10 @@ private fun ScannerCaptureSection(
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             DemoReceiptId.entries.forEach { demo ->
                 FilterChip(

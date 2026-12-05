@@ -42,10 +42,10 @@ class LocalPreviewEntitlementRepository(
     }
 
     override suspend fun setPreviewTier(tier: AppTier) {
+        applyTier(tier)
         runCatching {
             context.entitlementDataStore.edit { prefs -> prefs[tierKey] = tier.name }
         }
-        applyTier(tier)
     }
 
     override suspend fun refreshEntitlements() {

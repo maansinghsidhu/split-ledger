@@ -65,6 +65,7 @@ import io.appfactory.splitledger.platform.AppTier
 import io.appfactory.splitledger.ui.components.SwissLedgerSectionHeader
 import io.appfactory.splitledger.ui.components.TabularAmountText
 import io.appfactory.splitledger.ui.components.TierBadgePill
+import io.appfactory.splitledger.ui.resolveLocalizedText
 import io.appfactory.splitledger.ui.screens.settings.CurrencyPickerDialog
 import java.util.Locale
 
@@ -76,7 +77,8 @@ fun BudgetsVaultScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val appContext = LocalContext.current.applicationContext
+    val context = LocalContext.current
+    val appContext = context.applicationContext
     var editingBudgetCategoryName by rememberSaveable { mutableStateOf<String?>(null) }
     var editingRateCode by rememberSaveable { mutableStateOf<String?>(null) }
     var showFromCurrencyPicker by rememberSaveable { mutableStateOf(false) }
@@ -91,8 +93,8 @@ fun BudgetsVaultScreen(
             if (uris.isNotEmpty()) viewModel.runBatchUriImport(appContext, uris)
         }
 
-    LaunchedEffect(state.statusMessage) {
-        val msg = state.statusMessage ?: return@LaunchedEffect
+    LaunchedEffect(state.statusMessage, state.statusText) {
+        val msg = context.resolveLocalizedText(state.statusText, state.statusMessage) ?: return@LaunchedEffect
         snackbarHostState.showSnackbar(msg)
         viewModel.clearStatusMessage()
     }
@@ -277,7 +279,8 @@ private fun CurrencyRateListRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("${spec.code} • ${spec.name}", style = MaterialTheme.typography.titleSmall)
+                val currencyLabel = CurrencyCatalog.localizedName(spec.code, spec.name)
+                Text("${spec.code} • $currencyLabel", style = MaterialTheme.typography.titleSmall)
                 Text(
                     text =
                     if (isOverridden) {

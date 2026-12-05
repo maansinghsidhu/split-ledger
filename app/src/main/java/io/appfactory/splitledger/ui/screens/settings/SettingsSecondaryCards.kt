@@ -376,14 +376,14 @@ internal fun DataAndPrivacyCard(
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         stringResource(R.string.settings_privacy_policy),
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
                 TextButton(onClick = onOpenTerms, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Text(
                         stringResource(R.string.settings_terms_of_service),
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }

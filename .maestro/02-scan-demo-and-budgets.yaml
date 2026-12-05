@@ -2,43 +2,141 @@ appId: io.appfactory.splitledger
 ---
 - launchApp:
     clearState: true
-- tapOn: "Settings"
-- assertVisible: "Settings"
-- scrollUntilVisible:
-    element: "Developer / Preview Tools"
-    direction: DOWN
-    timeout: 20000
-- tapOn: "Developer / Preview Tools"
-- scrollUntilVisible:
-    element: "Preview Mode (Free <-> Pro)"
-    direction: DOWN
-    timeout: 20000
-- tapOn: "Preview Mode (Free <-> Pro)"
 - tapOn: "Scan"
+- assertVisible: "Scan & Tap-to-Claim"
+- assertVisible: "FREE TIER"
+- takeScreenshot: "16_scan_free_home"
+
+# Open Subscription Screen from Pro Vision Upsell card
+- scrollUntilVisible:
+    element: "Explore Pro Vision Plans"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Explore Pro Vision Plans"
+- assertVisible: "SplitLedger Pro Vision"
+- takeScreenshot: "17_subscription_from_scan"
+
+# Exercise Subscription plan selections, Activate Pro Preview, then Restore Purchases
+- scrollUntilVisible:
+    element: "Monthly"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Monthly"
+- scrollUntilVisible:
+    element: "Lifetime"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Lifetime"
+- scrollUntilVisible:
+    element: "Yearly"
+    direction: UP
+    timeout: 20000
+- tapOn: "Yearly"
+- scrollUntilVisible:
+    element: "Activate Pro Vision Preview"
+    direction: DOWN
+    timeout: 20000
+- takeScreenshot: "18_subscription_plans"
+- tapOn: "Activate Pro Vision Preview"
 - assertVisible: "PRO VISION"
+- takeScreenshot: "19_subscription_pro_activated"
+- scrollUntilVisible:
+    element: "Restore Purchases"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Restore Purchases"
+- tapOn: "Back"
+- assertVisible: "Scan & Tap-to-Claim"
+- assertVisible: "PRO VISION"
+
+# Load Bistro Ramen Demo in Pro mode -> Tap-to-Claim Visual Overlay
 - tapOn: "Bistro Ramen & Izakaya"
 - scrollUntilVisible:
     element: "TAP-TO-CLAIM RECEIPT OVERLAY"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Line List (6)"
-- takeScreenshot: "03-pro-tap-to-claim-receipt"
+- takeScreenshot: "20_scan_pro_visual_overlay"
+
+# Select Maya, bring receipt boxes clear of toast/snackbar, and tap receipt item 1
+- tapOn: "Active diner Maya"
+- scrollUntilVisible:
+    element: "Claim receipt item 4.*"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Claim receipt item 1.*"
+- scrollUntilVisible:
+    element: "Items .*34\\.00.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Items .*34\\.00.*"
+- takeScreenshot: "21_scan_pro_item_claimed"
+
+# Switch to Line List and add a manual item
+- scrollUntilVisible:
+    element: "Line List (6)"
+    direction: UP
+    timeout: 20000
 - tapOn: "Line List (6)"
 - assertVisible: "2x Tonkotsu Ramen"
-- tapOn: "Budgets"
-- assertVisible: "Monthly Budgets & Vault"
-- takeScreenshot: "04-budgets-and-vault"
+- takeScreenshot: "22_scan_line_list"
+
 - scrollUntilVisible:
-    element: "OFFLINE MULTI-CURRENCY CONVERTER (32 CURRENCIES)"
+    element: "Merchant / Receipt Title"
     direction: DOWN
     timeout: 20000
-- assertVisible: "OFFLINE MULTI-CURRENCY CONVERTER (32 CURRENCIES)"
+- tapOn: "Dish / Item"
+- inputText: "Matcha"
+- hideKeyboard
+- tapOn:
+    text: "USD"
+    below: "ADD LINE ITEM.*"
+- inputText: "5.00"
+- hideKeyboard
+- tapOn: "Add line item"
 - scrollUntilVisible:
-    element: "Swap currencies"
+    element: "Matcha"
+    direction: UP
+    timeout: 20000
+- assertVisible: "Matcha"
+
+# Apply 20% Tip chip and Split Unclaimed, then Save to Weekend Crew
+- scrollUntilVisible:
+    element: "20% Tip"
     direction: DOWN
     timeout: 20000
-- assertVisible: "From EUR"
-- assertVisible: "To USD"
-- tapOn: "Swap currencies"
-- assertVisible: "From USD"
-- assertVisible: "To EUR"
+- tapOn: "20% Tip"
+- scrollUntilVisible:
+    element: "Split Unclaimed"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Split Unclaimed"
+- assertNotVisible: "Unclaimed items remaining.*"
+- takeScreenshot: "23_scan_all_claimed_ready"
+- scrollUntilVisible:
+    element: "Save to Weekend Crew"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Save to Weekend Crew"
+- assertVisible: "Weekend Crew (USD)"
+- scrollUntilVisible:
+    element: "Ramen House"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Ramen House"
+- takeScreenshot: "24_scan_saved_to_ledger"
+
+# Return to Scan, scroll up to Trader Joe's demo, and test Clear Scan Draft
+- tapOn: "Scan"
+- scrollUntilVisible:
+    element: "Trader Joe's #104"
+    direction: UP
+    timeout: 20000
+- tapOn: "Trader Joe's #104"
+- scrollUntilVisible:
+    element: "Clear Scan Draft"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Clear Scan Draft"
+- assertNotVisible: "Clear Scan Draft"
+- takeScreenshot: "25_scan_draft_cleared"
