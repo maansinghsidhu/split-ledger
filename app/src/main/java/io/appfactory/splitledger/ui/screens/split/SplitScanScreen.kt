@@ -73,6 +73,7 @@ import io.appfactory.splitledger.ui.components.SwissRuleDivider
 import io.appfactory.splitledger.ui.components.TabularAmountText
 import io.appfactory.splitledger.ui.components.TapToClaimVisualReceiptOverlay
 import io.appfactory.splitledger.ui.components.TierBadgePill
+import io.appfactory.splitledger.ui.resolveLocalizedText
 import io.appfactory.splitledger.ui.theme.SplitAmberDark
 import io.appfactory.splitledger.ui.theme.SplitAmberTextLight
 
@@ -88,7 +89,8 @@ fun SplitScanScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val appContext = LocalContext.current.applicationContext
+    val context = LocalContext.current
+    val appContext = context.applicationContext
     val galleryPicker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) viewModel.onSharedOrPickedUri(appContext, uri)
@@ -105,8 +107,8 @@ fun SplitScanScreen(
             onConsumedSharedUri()
         }
     }
-    LaunchedEffect(state.statusMessage) {
-        val msg = state.statusMessage ?: return@LaunchedEffect
+    LaunchedEffect(state.statusMessage, state.statusText) {
+        val msg = context.resolveLocalizedText(state.statusText, state.statusMessage) ?: return@LaunchedEffect
         snackbarHostState.showSnackbar(msg)
         viewModel.clearStatusMessage()
     }
@@ -149,7 +151,8 @@ private fun SplitDualPaneBody(
     onOpenProPreviewSheet: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val appContext = LocalContext.current.applicationContext
+    val context = LocalContext.current
+    val appContext = context.applicationContext
     Row(
         modifier = modifier.fillMaxSize().padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -184,7 +187,8 @@ private fun SplitSinglePaneBody(
     onOpenProPreviewSheet: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val appContext = LocalContext.current.applicationContext
+    val context = LocalContext.current
+    val appContext = context.applicationContext
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),

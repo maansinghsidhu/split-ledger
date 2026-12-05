@@ -189,6 +189,28 @@ class ProductionAuditRegressionTest {
     }
 
     @Test
+    fun splitScanViewModel_exportMarkdownOnEmptyDraft_emitsClearStatusInsteadOfSilentNoOp() = runBlocking {
+        container.ledgerRepository.ensureDefaultSpace()
+        val vm =
+            SplitScanViewModel(
+                repository = container.ledgerRepository,
+                entitlementRepository = container.entitlementRepository,
+                ocrEngine = container.receiptOcrEngine,
+                savedStateHandle = SavedStateHandle(),
+            )
+        val collector = launch { vm.uiState.collect {} }
+        awaitUntil { vm.uiState.value.members.isNotEmpty() }
+
+        vm.exportMarkdownSummary(context)
+        assertEquals(
+            "Scan or add items first to share a Markdown split.",
+            vm.uiState.value.statusMessage,
+        )
+        assertEquals(R.string.msg_split_md_empty, vm.uiState.value.statusText?.resId)
+        collector.cancel()
+    }
+
+    @Test
     fun ledgerViewModel_deleteExpenseFollowedByRestore_restoresDeletedExpense() = runBlocking {
         container.ledgerRepository.ensureDefaultSpace()
         val vm =

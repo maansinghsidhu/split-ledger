@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
+import io.appfactory.splitledger.R
 import io.appfactory.splitledger.data.repository.LedgerRepository
 import io.appfactory.splitledger.domain.currency.CurrencyCatalog
 import io.appfactory.splitledger.domain.export.LedgerExportEngine
@@ -27,6 +28,9 @@ import io.appfactory.splitledger.platform.ReceiptOcrEngine
 import io.appfactory.splitledger.platform.SampleReceiptRenderer
 import io.appfactory.splitledger.platform.ShareFileHelper
 import io.appfactory.splitledger.platform.TaxBundlePdfPrinter
+import io.appfactory.splitledger.ui.LocalizedText
+import io.appfactory.splitledger.ui.TextArg
+import io.appfactory.splitledger.ui.localizedText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,6 +57,12 @@ data class BudgetsVaultUiState(
     val converterOutputFormatted: String = "$108.70",
     val isBatchScanning: Boolean = false,
     val statusMessage: String? = null,
+    val statusText: LocalizedText? = null,
+)
+
+private data class BudgetsStatusPayload(
+    val fallback: String,
+    val text: LocalizedText,
 )
 
 private data class ConverterInputs(
@@ -80,7 +90,15 @@ class BudgetsVaultViewModel(
             initialValue = ConverterInputs(),
         )
     private val isBatchScanning = MutableStateFlow(false)
-    private val statusMessage = MutableStateFlow<String?>(null)
+    private val statusPayload = MutableStateFlow<BudgetsStatusPayload?>(null)
+
+    private fun setStatus(
+        fallback: String,
+        resId: Int,
+        vararg args: TextArg,
+    ) {
+        statusPayload.value = BudgetsStatusPayload(fallback, localizedText(resId, *args))
+    }
 
     val uiState: StateFlow<BudgetsVaultUiState> =
         combine(
@@ -88,8 +106,8 @@ class BudgetsVaultViewModel(
             entitlementRepository.tier,
             converterInputs,
             isBatchScanning,
-            statusMessage,
-        ) { snap, tier, conv, batchBusy, msg ->
+            statusPayload,
+        ) { snap, tier, conv, batchBusy, payload ->
             val baseCurrency = snap.settings.defaultCurrency
             val monthStart = LedgerRepository.monthStartMillis()
             val monthExpenses = snap.expenses.filter { it.occurredAtMs >= monthStart }
@@ -170,7 +188,8 @@ class BudgetsVaultViewModel(
                 converterTo = conv.toCode,
                 converterOutputFormatted = convertedDisplay,
                 isBatchScanning = batchBusy,
-                statusMessage = msg,
+                statusMessage = payload?.fallback,
+                statusText = payload?.text,
             )
         }.stateIn(
             scope = viewModelScope,
@@ -185,17 +204,21 @@ class BudgetsVaultViewModel(
         val currency = uiState.value.baseCurrency
         val minor = MoneyFormatter.parseToMinor(limitInput, currency)
         if (minor == null || minor < 0L) {
-            statusMessage.value = "Budget limit cannot be negative."
+            setStatus("Budget limit cannot be negative.", R.string.msg_budget_negative)
             return
         }
         viewModelScope.launch {
             try {
                 repository.upsertBudget(category, minor, currency)
-                statusMessage.value = "Updated ${category.displayName} budget"
+                setStatus(
+                    "Updated ${category.displayName} budget",
+                    R.string.msg_budget_updated,
+                    TextArg.Res(category.displayNameRes),
+                )
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                statusMessage.value = "Could not update budget limit."
+                setStatus("Could not update budget limit.", R.string.msg_budget_update_error)
             }
         }
     }
@@ -217,17 +240,22 @@ class BudgetsVaultViewModel(
     ) {
         val rate = rateInput.toDoubleOrNull()
         if (rate == null || !rate.isFinite() || rate <= 0.0) {
-            statusMessage.value = "Enter a positive exchange rate."
+            setStatus("Enter a positive exchange rate.", R.string.msg_rate_positive)
             return
         }
         viewModelScope.launch {
             try {
                 repository.updateCurrencyRate(currencyCode, rate)
-                statusMessage.value = "Saved offline $currencyCode rate ($rate / USD)"
+                setStatus(
+                    "Saved offline $currencyCode rate ($rate / USD)",
+                    R.string.msg_rate_saved,
+                    TextArg.Raw(currencyCode),
+                    TextArg.Raw(rate.toString()),
+                )
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                statusMessage.value = "Could not save custom rate."
+                setStatus("Could not save custom rate.", R.string.msg_rate_save_error)
             }
         }
     }
@@ -236,11 +264,15 @@ class BudgetsVaultViewModel(
         viewModelScope.launch {
             try {
                 repository.updateCurrencyRate(currencyCode, null)
-                statusMessage.value = "Reset $currencyCode to offline reference rate"
+                setStatus(
+                    "Reset $currencyCode to offline reference rate",
+                    R.string.msg_rate_reset,
+                    TextArg.Raw(currencyCode),
+                )
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                statusMessage.value = "Could not reset custom rate."
+                setStatus("Could not reset custom rate.", R.string.msg_rate_reset_error)
             }
         }
     }
@@ -282,11 +314,15 @@ class BudgetsVaultViewModel(
                         bitmap.recycle()
                     }
                 }
-                statusMessage.value = "Batch scanned $imported travel & tax receipts into Vault"
+                setStatus(
+                    "Batch scanned $imported travel & tax receipts into Vault",
+                    R.string.msg_batch_demo_done,
+                    TextArg.Raw(imported),
+                )
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                statusMessage.value = "Batch demo scan failed. Please try again."
+                setStatus("Batch demo scan failed. Please try again.", R.string.msg_batch_demo_error)
             } finally {
                 isBatchScanning.value = false
             }
@@ -311,17 +347,30 @@ class BudgetsVaultViewModel(
                         skipped++
                     }
                 }
-                statusMessage.value =
-                    when {
-                        count > 0 && skipped > 0 ->
-                            "Batch imported $count receipt(s) ($skipped unreadable skipped)"
-                        count > 0 -> "Batch imported $count receipt(s)"
-                        else -> "No readable receipt totals found in selected files."
-                    }
+                when {
+                    count > 0 && skipped > 0 ->
+                        setStatus(
+                            "Batch imported $count receipt(s) ($skipped unreadable skipped)",
+                            R.string.msg_batch_import_partial,
+                            TextArg.Raw(count),
+                            TextArg.Raw(skipped),
+                        )
+                    count > 0 ->
+                        setStatus(
+                            "Batch imported $count receipt(s)",
+                            R.string.msg_batch_import_done,
+                            TextArg.Raw(count),
+                        )
+                    else ->
+                        setStatus(
+                            "No readable receipt totals found in selected files.",
+                            R.string.msg_batch_import_empty,
+                        )
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                statusMessage.value = "Batch receipt import failed."
+                setStatus("Batch receipt import failed.", R.string.msg_batch_import_error)
             } finally {
                 isBatchScanning.value = false
             }
@@ -345,7 +394,7 @@ class BudgetsVaultViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                statusMessage.value = "Could not export Tax PDF."
+                setStatus("Could not export Tax PDF.", R.string.msg_tax_pdf_error)
             }
         }
     }
@@ -369,7 +418,7 @@ class BudgetsVaultViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                statusMessage.value = "Could not export Tax CSV."
+                setStatus("Could not export Tax CSV.", R.string.msg_tax_csv_error)
             }
         }
     }
@@ -377,12 +426,15 @@ class BudgetsVaultViewModel(
     fun enableProPreview() {
         viewModelScope.launch {
             entitlementRepository.setPreviewTier(AppTier.PRO)
-            statusMessage.value = "Pro Preview active — Batch Tax Scanner & PDF Bundle unlocked"
+            setStatus(
+                "Pro Preview active — Batch Tax Scanner & PDF Bundle unlocked",
+                R.string.msg_budgets_pro_enabled,
+            )
         }
     }
 
     fun clearStatusMessage() {
-        statusMessage.value = null
+        statusPayload.value = null
     }
 
     class Factory(

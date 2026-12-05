@@ -1,0 +1,15 @@
+appId: io.appfactory.splitledger
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Ledger"
+- scrollUntilVisible:
+    element: "Load Sample Tokyo Trip Ledger"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Load Sample Tokyo Trip Ledger"
+- scrollUntilVisible:
+    element: "Tokyo Autumn Trip (USD)"
+    direction: UP
+    timeout: 20000
+- assertVisible: "Tokyo Autumn Trip (USD)"

@@ -63,8 +63,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.appfactory.splitledger.R
 import io.appfactory.splitledger.platform.AppLocaleManager
 import io.appfactory.splitledger.platform.AuthState
+import io.appfactory.splitledger.ui.authProviderLabelRes
 import io.appfactory.splitledger.ui.components.SwissLedgerSectionHeader
 import io.appfactory.splitledger.ui.components.TierBadgePill
+import io.appfactory.splitledger.ui.resolveLocalizedText
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -100,8 +102,8 @@ fun SettingsScreen(
             if (uri != null) viewModel.restoreBackupUri(appContext, uri)
         }
 
-    LaunchedEffect(state.statusMessage) {
-        val msg = state.statusMessage ?: return@LaunchedEffect
+    LaunchedEffect(state.statusMessage, state.statusText) {
+        val msg = context.resolveLocalizedText(state.statusText, state.statusMessage) ?: return@LaunchedEffect
         snackbarHostState.showSnackbar(msg)
         viewModel.clearStatusMessage()
     }
@@ -327,6 +329,22 @@ private fun AccountAndSyncCard(
     onRequestDeleteAccount: () -> Unit,
 ) {
     val caps = state.authCapabilities
+    val resolvedModeTitle =
+        when {
+            state.isFossFlavor -> stringResource(R.string.auth_mode_title_foss)
+            caps.isLiveGoogleFirebaseConfigured -> stringResource(R.string.auth_mode_title_play_live)
+            caps.modeTitle == "Cloud Account (Offline Preview)" ->
+                stringResource(R.string.auth_mode_title_play_preview)
+            else -> caps.modeTitle
+        }
+    val resolvedModeDesc =
+        when {
+            state.isFossFlavor -> stringResource(R.string.auth_mode_desc_foss)
+            caps.isLiveGoogleFirebaseConfigured -> stringResource(R.string.auth_mode_desc_play_live)
+            caps.modeTitle == "Cloud Account (Offline Preview)" ->
+                stringResource(R.string.auth_mode_desc_play_preview)
+            else -> caps.modeDescription
+        }
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -335,12 +353,12 @@ private fun AccountAndSyncCard(
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = caps.modeTitle.uppercase(),
+                text = resolvedModeTitle.uppercase(Locale.getDefault()),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
             )
             Text(
-                text = caps.modeDescription,
+                text = resolvedModeDesc,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -414,13 +432,14 @@ private fun SignedInAccountBody(
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(auth.user.displayName, style = MaterialTheme.typography.titleMedium)
+            val providerLabel = stringResource(authProviderLabelRes(auth.user))
             Text(
-                text = "${auth.user.email} · ${auth.user.providerLabel}",
+                text = "${auth.user.email} · $providerLabel",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (auth.lastSyncedAtMs != null) {
-                val timeStr = SimpleDateFormat("MMM dd HH:mm", Locale.US).format(Date(auth.lastSyncedAtMs))
+                val timeStr = SimpleDateFormat("MMM dd HH:mm", Locale.getDefault()).format(Date(auth.lastSyncedAtMs))
                 Text(
                     text = stringResource(R.string.settings_last_snapshot, timeStr),
                     style = MaterialTheme.typography.labelSmall,

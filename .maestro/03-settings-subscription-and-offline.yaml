@@ -2,44 +2,145 @@ appId: io.appfactory.splitledger
 ---
 - launchApp:
     clearState: true
+
+# Enable Pro Preview in Settings Developer Tools
 - tapOn: "Settings"
 - assertVisible: "Settings"
-- takeScreenshot: "05-settings-overview"
 - scrollUntilVisible:
-    element: "Upgrade & Compare"
+    element: "Developer / Preview Tools"
     direction: DOWN
     timeout: 20000
-- tapOn: "Upgrade & Compare"
-- assertVisible: "SplitLedger Pro Vision"
-- takeScreenshot: "06-subscription-pro-vision"
+- tapOn: "Developer / Preview Tools"
 - scrollUntilVisible:
-    element: "Monthly"
+    element: "Preview Mode (Free <-> Pro)"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Monthly"
+- tapOn: "Preview Mode (Free <-> Pro)"
+
+# Budgets & Vault Tab: Edit Budget, Batch Demo, Currency Converter, Custom Rate
+- tapOn: "Budgets"
+- assertVisible: "Monthly Budgets & Vault"
+- assertVisible: "PRO VISION"
+- takeScreenshot: "maestro-artifacts/buttons/25_budgets_pro_home"
+
+- tapOn: "Dining & Coffee"
+- assertVisible: "Dining & Coffee Budget"
+- tapOn: "Monthly Limit (USD)"
+- eraseText: 10
+- inputText: "500.00"
+- hideKeyboard
+- tapOn: "Save"
+- assertVisible: "$500.00"
+- takeScreenshot: "maestro-artifacts/buttons/26_budgets_limit_edited"
+
 - scrollUntilVisible:
-    element: "Yearly"
+    element: "Batch Demo"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Yearly"
+- tapOn: "Batch Demo"
+- assertVisible: "2 tax-deductible receipts"
+- takeScreenshot: "maestro-artifacts/buttons/27_budgets_batch_demo"
+
+# Currency Converter: Picker + Swap
 - scrollUntilVisible:
-    element: "Lifetime"
+    element: "OFFLINE MULTI-CURRENCY CONVERTER (32 CURRENCIES)"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Lifetime"
 - scrollUntilVisible:
-    element: "Restore Purchases"
+    element: "Swap currencies"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Restore Purchases"
-- tapOn: "Back"
+- tapOn: "From EUR"
+- assertVisible: "Convert From Currency"
+- tapOn: "JPY · ¥"
+- assertVisible: "From JPY"
+- tapOn: "Swap currencies"
+- assertVisible: "From USD"
+- assertVisible: "To JPY"
+- takeScreenshot: "maestro-artifacts/buttons/28_budgets_converter_swapped"
+
+# Custom Exchange Rate Edit + Reset
 - scrollUntilVisible:
-    element: "Configure Local Profile"
-    direction: UP
+    element: "EUR •"
+    direction: DOWN
     timeout: 20000
+- tapOn: "EUR •"
+- assertVisible: "EUR Offline Exchange Rate"
+- tapOn: "EUR per 1 USD"
+- eraseText: 10
+- inputText: "0.95"
+- hideKeyboard
+- tapOn: "Save Rate"
+- assertVisible: "Custom rate"
+- takeScreenshot: "maestro-artifacts/buttons/29_budgets_custom_rate"
+- tapOn: "EUR •"
+- assertVisible: "Reset"
+- tapOn: "Reset"
+- assertNotVisible: "Custom rate"
+
+# Settings Tab: Local Profile, Sync, Logout, Theme, Currency, Language, Cache, Legal
+- tapOn: "Settings"
 - assertVisible: "OFFLINE FOSS MODE"
 - tapOn: "Configure Local Profile"
 - assertVisible: "Local FOSS Profile"
 - tapOn: "Save Profile"
 - assertVisible: "Local FOSS User"
-- assertVisible: "Log Out"
+- tapOn: "Sync Now"
+- assertVisible: "Last snapshot:"
+- takeScreenshot: "maestro-artifacts/buttons/30_settings_profile_synced"
+- tapOn: "Log Out"
+- assertVisible: "Log out of SplitLedger Sync?"
+- tapOn:
+    text: "Log Out"
+    below: "Log out of SplitLedger Sync?"
+- assertVisible: "Configure Local Profile"
+
+# Theme & Preferences
+- scrollUntilVisible:
+    element: "Dark"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Dark"
+- takeScreenshot: "maestro-artifacts/buttons/31_settings_dark_theme"
+- tapOn: "System"
+
+# Language Picker Dialog
+- scrollUntilVisible:
+    element: "Language"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Language"
+- assertVisible: "Choose Language"
+- takeScreenshot: "maestro-artifacts/buttons/32_settings_language_dialog"
+- tapOn: "Cancel"
+
+# Clear Cache, Privacy Policy, Terms of Service, Open-Source Licenses
+- scrollUntilVisible:
+    element: "Clear Temporary Export Cache"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Clear Temporary Export Cache"
+- assertVisible: "Clear temporary cache?"
+- tapOn: "Clear Cache"
+
+- scrollUntilVisible:
+    element: "Privacy Policy"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Privacy Policy"
+- assertVisible: "Local-First Ledger Storage"
+- takeScreenshot: "maestro-artifacts/buttons/33_settings_privacy_sheet"
+- tapOn: "Close"
+
+- tapOn: "Terms of Service"
+- assertVisible: "Personal & Shared Expense Utility"
+- tapOn: "Close"
+
+- scrollUntilVisible:
+    element: "Open-Source Licenses"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Open-Source Licenses"
+- assertVisible: "SplitLedger is built with open-source libraries:"
+- takeScreenshot: "maestro-artifacts/buttons/34_settings_licenses_dialog"
+- tapOn: "Done"

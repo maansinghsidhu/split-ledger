@@ -1,6 +1,8 @@
 package io.appfactory.splitledger.domain.currency
 
 import io.appfactory.splitledger.domain.model.CurrencySpec
+import java.util.Currency
+import java.util.Locale
 import kotlin.math.roundToLong
 
 object CurrencyCatalog {
@@ -47,6 +49,14 @@ object CurrencyCatalog {
         val normalized = code.trim().uppercase()
         return byCode[normalized] ?: usdSpec
     }
+
+    fun localizedName(
+        code: String,
+        fallback: String,
+        locale: Locale = Locale.getDefault(),
+    ): String = runCatching {
+        Currency.getInstance(code.trim().uppercase(Locale.ROOT)).getDisplayName(locale)
+    }.getOrNull()?.takeIf { it.isNotBlank() } ?: fallback
 
     fun effectiveRatePerUsd(
         code: String,

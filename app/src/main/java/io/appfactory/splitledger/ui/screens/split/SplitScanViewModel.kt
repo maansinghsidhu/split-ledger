@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
+import io.appfactory.splitledger.R
 import io.appfactory.splitledger.data.repository.LedgerRepository
 import io.appfactory.splitledger.data.repository.LedgerSnapshot
 import io.appfactory.splitledger.domain.export.LedgerExportEngine
@@ -32,6 +33,9 @@ import io.appfactory.splitledger.platform.ReceiptOcrEngine
 import io.appfactory.splitledger.platform.SampleReceiptRenderer
 import io.appfactory.splitledger.platform.ShareFileHelper
 import io.appfactory.splitledger.platform.SplitCardRenderer
+import io.appfactory.splitledger.ui.LocalizedText
+import io.appfactory.splitledger.ui.TextArg
+import io.appfactory.splitledger.ui.localizedText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -75,6 +79,12 @@ data class SplitScanUiState(
     val defaultTipPercent: Int = 0,
     val useVisualOverlay: Boolean = true,
     val statusMessage: String? = null,
+    val statusText: LocalizedText? = null,
+)
+
+private data class SplitStatusPayload(
+    val fallback: String,
+    val text: LocalizedText,
 )
 
 private data class ReceiptDraft(
@@ -139,7 +149,15 @@ class SplitScanViewModel(
     private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
     private val draft = MutableStateFlow(SplitDraftPersistence.restore(savedStateHandle))
-    private val statusMessage = MutableStateFlow<String?>(null)
+    private val statusPayload = MutableStateFlow<SplitStatusPayload?>(null)
+
+    private fun setStatus(
+        fallback: String,
+        resId: Int,
+        vararg args: TextArg,
+    ) {
+        statusPayload.value = SplitStatusPayload(fallback, localizedText(resId, *args))
+    }
 
     private fun updateDraft(
         persistToState: Boolean = true,
@@ -155,9 +173,9 @@ class SplitScanViewModel(
             repository.snapshotFlow,
             entitlementRepository.tier,
             draft,
-            statusMessage,
-        ) { snap, tier, currentDraft, msg ->
-            SplitDraftAssembler.assembleUiState(snap, tier, currentDraft, msg)
+            statusPayload,
+        ) { snap, tier, currentDraft, payload ->
+            SplitDraftAssembler.assembleUiState(snap, tier, currentDraft, payload?.fallback, payload?.text)
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
@@ -198,13 +216,20 @@ class SplitScanViewModel(
                 if (runOcrNow || entitlementRepository.tier.value == AppTier.PRO) {
                     runReceiptOcrInternal(bitmap, demoId)
                 } else {
-                    statusMessage.value =
-                        "Loaded ${demoId.title} photo. Enable Pro Preview for 1-tap OCR or add items below."
+                    setStatus(
+                        "Loaded ${demoId.title} photo. Enable Pro Preview for 1-tap OCR or add items below.",
+                        R.string.msg_split_demo_loaded_free,
+                        TextArg.Res(demoId.titleRes),
+                    )
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                statusMessage.value = "Could not load ${demoId.title} sample receipt."
+                setStatus(
+                    "Could not load ${demoId.title} sample receipt.",
+                    R.string.msg_split_demo_error,
+                    TextArg.Res(demoId.titleRes),
+                )
             }
         }
     }
@@ -221,12 +246,15 @@ class SplitScanViewModel(
                 if (entitlementRepository.tier.value == AppTier.PRO) {
                     runReceiptOcrInternal(bitmap, null)
                 } else {
-                    statusMessage.value = "Receipt photo attached. Add items manually or try Pro OCR preview."
+                    setStatus(
+                        "Receipt photo attached. Add items manually or try Pro OCR preview.",
+                        R.string.msg_split_photo_attached,
+                    )
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                statusMessage.value = "Could not process captured receipt image."
+                setStatus("Could not process captured receipt image.", R.string.msg_split_photo_error)
             }
         }
     }
@@ -240,14 +268,14 @@ class SplitScanViewModel(
             try {
                 val bitmap = ReceiptBitmapUtils.decodeReceiptOrPdfBitmap(appContext, uri)
                 if (bitmap == null) {
-                    statusMessage.value = "Could not decode receipt image or PDF."
+                    setStatus("Could not decode receipt image or PDF.", R.string.msg_split_decode_error)
                 } else {
                     onCapturedBitmap(appContext, bitmap)
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                statusMessage.value = "Could not read shared receipt file."
+                setStatus("Could not read shared receipt file.", R.string.msg_split_read_error)
             }
         }
     }
@@ -303,16 +331,24 @@ class SplitScanViewModel(
                     nextLocalItemId = nextId,
                 )
             }
-            statusMessage.value =
-                if (newItems.isEmpty()) {
-                    "OCR scanned via ${ocrResult.engineName}. Add any missing rows below."
-                } else {
-                    "Extracted ${newItems.size} items via ${ocrResult.engineName}. Tap dishes to claim!"
-                }
+            if (newItems.isEmpty()) {
+                setStatus(
+                    "OCR scanned via ${ocrResult.engineName}. Add any missing rows below.",
+                    R.string.msg_split_ocr_empty,
+                    TextArg.Raw(ocrResult.engineName),
+                )
+            } else {
+                setStatus(
+                    "Extracted ${newItems.size} items via ${ocrResult.engineName}. Tap dishes to claim!",
+                    R.string.msg_split_ocr_extracted,
+                    TextArg.Raw(newItems.size),
+                    TextArg.Raw(ocrResult.engineName),
+                )
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            statusMessage.value = "OCR scan failed. Edit or add items manually."
+            setStatus("OCR scan failed. Edit or add items manually.", R.string.msg_split_ocr_failed)
         } finally {
             if (draft.value.isScanning) {
                 updateDraft(persistToState = false) { it.copy(isScanning = false) }
@@ -373,7 +409,7 @@ class SplitScanViewModel(
     ) {
         val minor = MoneyFormatter.parseToMinor(priceInput, uiState.value.currencyCode)
         if (name.isBlank() || minor == null || minor <= 0L) {
-            statusMessage.value = "Enter an item name and positive price."
+            setStatus("Enter an item name and positive price.", R.string.msg_split_item_invalid)
             return
         }
         val activeClaimant = uiState.value.activeClaimantId
@@ -408,7 +444,7 @@ class SplitScanViewModel(
         val parsedSvc = parseNonNegativeAmount(serviceInput, currency, draft.value.serviceMinor)
         val parsedTip = parseNonNegativeAmount(tipInput, currency, draft.value.tipMinor)
         if (parsedTax.wasNegative || parsedSvc.wasNegative || parsedTip.wasNegative) {
-            statusMessage.value = "Tax, service, and tip cannot be negative."
+            setStatus("Tax, service, and tip cannot be negative.", R.string.msg_split_negative_fees)
         }
         val tipChanged = tipInput != draft.value.tipText
         updateDraft { current ->
@@ -437,7 +473,7 @@ class SplitScanViewModel(
 
     fun clearDraft() {
         updateDraft { ReceiptDraft() }
-        statusMessage.value = "Cleared current receipt scan draft."
+        setStatus("Cleared current receipt scan draft.", R.string.msg_split_draft_cleared)
     }
 
     fun enableProPreview() {
@@ -447,7 +483,10 @@ class SplitScanViewModel(
             if (current.bitmap != null && current.items.isEmpty()) {
                 runReceiptOcrInternal(current.bitmap, current.demoId)
             } else {
-                statusMessage.value = "Pro Preview enabled — tap OCR or Tap-to-Claim boxes!"
+                setStatus(
+                    "Pro Preview enabled — tap OCR or Tap-to-Claim boxes!",
+                    R.string.msg_split_pro_enabled,
+                )
             }
         }
     }
@@ -460,13 +499,20 @@ class SplitScanViewModel(
         val subtotal = state.lineItems.sumOf { it.lineTotalMinor }
         val validationError =
             when {
-                subtotal <= 0L -> "Add or scan at least one line item before saving."
+                subtotal <= 0L ->
+                    SplitStatusPayload(
+                        "Add or scan at least one line item before saving.",
+                        localizedText(R.string.msg_split_no_items),
+                    )
                 state.splitMode == SplitMode.ITEMIZED && state.breakdown.unassignedItemsSubtotalMinor > 0L ->
-                    "Assign all unclaimed items (or tap Split Unclaimed) before saving."
+                    SplitStatusPayload(
+                        "Assign all unclaimed items (or tap Split Unclaimed) before saving.",
+                        localizedText(R.string.msg_split_unclaimed_items),
+                    )
                 else -> null
             }
         if (validationError != null) {
-            statusMessage.value = validationError
+            statusPayload.value = validationError
             return
         }
         isSavingSplit = true
@@ -474,13 +520,17 @@ class SplitScanViewModel(
         viewModelScope.launch {
             try {
                 repository.saveExpense(record)
-                statusMessage.value = "Saved split \"${record.title}\" to ledger"
+                setStatus(
+                    "Saved split \"${record.title}\" to ledger",
+                    R.string.msg_split_saved,
+                    TextArg.Raw(record.title),
+                )
                 updateDraft { ReceiptDraft() }
                 onSaved()
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                statusMessage.value = "Could not save split. Please try again."
+                setStatus("Could not save split. Please try again.", R.string.msg_split_save_error)
             } finally {
                 isSavingSplit = false
             }
@@ -491,7 +541,10 @@ class SplitScanViewModel(
         val state = uiState.value
         val subtotal = state.lineItems.sumOf { it.lineTotalMinor }
         if (subtotal <= 0L) {
-            statusMessage.value = "Scan or add items first to export a PNG split card."
+            setStatus(
+                "Scan or add items first to export a PNG split card.",
+                R.string.msg_split_png_empty,
+            )
             return
         }
         val appContext = context.applicationContext
@@ -509,7 +562,7 @@ class SplitScanViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                statusMessage.value = "Could not export PNG split card."
+                setStatus("Could not export PNG split card.", R.string.msg_split_png_error)
             }
         }
     }
@@ -517,7 +570,13 @@ class SplitScanViewModel(
     fun exportMarkdownSummary(context: Context) {
         val state = uiState.value
         val subtotal = state.lineItems.sumOf { it.lineTotalMinor }
-        if (subtotal <= 0L) return
+        if (subtotal <= 0L) {
+            setStatus(
+                "Scan or add items first to share a Markdown split.",
+                R.string.msg_split_md_empty,
+            )
+            return
+        }
         val record = SplitDraftAssembler.buildExpenseRecord(state, subtotal)
         val md = LedgerExportEngine.exportExpenseMarkdown(record, state.members.associateBy { it.id })
         ShareFileHelper.sharePlainText(
@@ -529,7 +588,7 @@ class SplitScanViewModel(
     }
 
     fun clearStatusMessage() {
-        statusMessage.value = null
+        statusPayload.value = null
     }
 
     class Factory(
@@ -651,6 +710,7 @@ private object SplitDraftAssembler {
         tier: AppTier,
         currentDraft: ReceiptDraft,
         msg: String?,
+        statusText: LocalizedText?,
     ): SplitScanUiState {
         val group = snap.groups.firstOrNull { it.id == snap.settings.activeGroupId } ?: snap.groups.firstOrNull()
         val members = if (group != null) snap.members.filter { it.groupId == group.id } else snap.members
@@ -706,6 +766,7 @@ private object SplitDraftAssembler {
             defaultTipPercent = snap.settings.defaultTipPercent,
             useVisualOverlay = currentDraft.useVisualOverlay,
             statusMessage = msg,
+            statusText = statusText,
         )
     }
 

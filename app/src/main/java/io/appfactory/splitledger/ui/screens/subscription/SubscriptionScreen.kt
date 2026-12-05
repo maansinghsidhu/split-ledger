@@ -55,11 +55,14 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.splitledger.R
 import io.appfactory.splitledger.platform.AppTier
+import io.appfactory.splitledger.ui.LocalizedText
 import io.appfactory.splitledger.ui.components.TierBadgePill
+import io.appfactory.splitledger.ui.resolveLocalizedText
 
 private data class FeatureRowSpec(
     @StringRes val featureRes: Int,
@@ -95,13 +98,14 @@ fun SubscriptionScreen(
     onOpenTerms: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    statusText: LocalizedText? = null,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
     var selectedPlan by rememberSaveable { mutableStateOf(BillingPlanOption.YEARLY) }
 
-    LaunchedEffect(statusMessage) {
-        val msg = statusMessage ?: return@LaunchedEffect
+    LaunchedEffect(statusMessage, statusText) {
+        val msg = context.resolveLocalizedText(statusText, statusMessage) ?: return@LaunchedEffect
         snackbarHostState.showSnackbar(msg)
         onClearStatus()
     }
@@ -367,12 +371,18 @@ private fun FeatureComparisonMatrix() {
                 Text(
                     stringResource(R.string.sub_col_free),
                     style = MaterialTheme.typography.labelSmall,
-                    modifier = Modifier.width(44.dp),
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.width(60.dp),
                 )
                 Text(
                     stringResource(R.string.sub_col_pro),
                     style = MaterialTheme.typography.labelSmall,
-                    modifier = Modifier.width(36.dp),
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.width(42.dp),
                 )
             }
             HorizontalDivider()
@@ -386,10 +396,10 @@ private fun FeatureComparisonMatrix() {
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.weight(1f),
                     )
-                    Box(modifier = Modifier.width(44.dp), contentAlignment = Alignment.Center) {
+                    Box(modifier = Modifier.width(60.dp), contentAlignment = Alignment.Center) {
                         ComparisonMark(included = row.freeIncluded)
                     }
-                    Box(modifier = Modifier.width(36.dp), contentAlignment = Alignment.Center) {
+                    Box(modifier = Modifier.width(42.dp), contentAlignment = Alignment.Center) {
                         ComparisonMark(included = row.proIncluded)
                     }
                 }

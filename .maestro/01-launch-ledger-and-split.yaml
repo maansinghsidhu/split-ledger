@@ -5,6 +5,14 @@ appId: io.appfactory.splitledger
 - assertVisible: "Ledger"
 - assertVisible: "YOUR NET POSITION"
 - assertVisible: "FREE TIER"
+- takeScreenshot: "maestro-artifacts/buttons/01_ledger_empty_home"
+
+# Dismiss optional sync banner
+- tapOn: "Dismiss sync banner"
+- assertNotVisible: "Local-first offline ledger"
+- takeScreenshot: "maestro-artifacts/buttons/02_ledger_banner_dismissed"
+
+# Load Sample Tokyo Trip Ledger
 - scrollUntilVisible:
     element: "Load Sample Tokyo Trip Ledger"
     direction: DOWN
@@ -21,33 +29,123 @@ appId: io.appfactory.splitledger
     direction: UP
     timeout: 20000
 - assertVisible: "Tokyo Autumn Trip (USD)"
-- assertVisible: "YOUR NET POSITION"
-- takeScreenshot: "01-ledger-home"
-- tapOn: "Scan"
-- assertVisible: "Scan & Tap-to-Claim"
+- takeScreenshot: "maestro-artifacts/buttons/03_ledger_sample_loaded"
+
+# Settle a simplified transfer and verify settlement count decreases from 3 to 2
 - scrollUntilVisible:
-    element: "Dish / Item"
+    element: "SIMPLIFIED SETTLEMENTS (3)"
     direction: DOWN
     timeout: 20000
-- tapOn: "Dish / Item"
-- inputText: "Matcha"
-- tapOn: "USD"
-- inputText: "5.00"
+- assertVisible: "SIMPLIFIED SETTLEMENTS (3)"
+- tapOn:
+    text: "Settle"
+    index: 0
+- assertVisible: "SIMPLIFIED SETTLEMENTS (2)"
+- takeScreenshot: "maestro-artifacts/buttons/04_ledger_settled_transfer"
+
+# Export Group CSV (opens Android Sharesheet, then dismiss back to app)
+- tapOn: "CSV"
+- waitForAnimationToEnd
+- takeScreenshot: "maestro-artifacts/buttons/05_ledger_csv_share"
+- pressKey: back
+- assertVisible: "Ledger"
+
+# Search filter and Clear Search Filter
+- scrollUntilVisible:
+    element: "Search merchant, title, or category..."
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Search merchant, title, or category..."
+- inputText: "Ramen"
 - hideKeyboard
-- tapOn: "Add line item"
+- assertVisible: "Yokocho Ramen House"
+- assertNotVisible: "JR East Airport Express"
+- takeScreenshot: "maestro-artifacts/buttons/06_ledger_search_match"
+- tapOn: "Ramen"
+- eraseText: 10
+- inputText: "ZZZZNOTFOUND"
+- hideKeyboard
+- assertVisible: "No matching expenses"
+- tapOn: "Clear Search Filter"
+- assertVisible: "Yokocho Ramen House"
+- takeScreenshot: "maestro-artifacts/buttons/07_ledger_search_cleared"
+
+# Create New Group and Add Diner
 - scrollUntilVisible:
-    element: "Equal"
-    direction: DOWN
-    timeout: 20000
-- tapOn: "Equal"
-- scrollUntilVisible:
-    element: "$5.00"
-    direction: DOWN
-    timeout: 20000
-- assertVisible: "$5.00"
-- scrollUntilVisible:
-    element: "Matcha"
+    element: "New Group"
     direction: UP
     timeout: 20000
-- assertVisible: "Matcha"
-- takeScreenshot: "02-scan-split-line-item"
+- tapOn: "New Group"
+- assertVisible: "Create Group Ledger"
+- tapOn: "Group / Trip Name"
+- inputText: "Paris Trip"
+- hideKeyboard
+- tapOn: "Create"
+- assertVisible: "Paris Trip (USD)"
+- takeScreenshot: "maestro-artifacts/buttons/08_ledger_new_group"
+
+- tapOn: "Diner"
+- assertVisible: "Add Diner to Paris Trip"
+- tapOn: "Diner Name"
+- inputText: "Chloe"
+- hideKeyboard
+- tapOn: "Add"
+- assertVisible: "Added Chloe to Paris Trip"
+- takeScreenshot: "maestro-artifacts/buttons/09_ledger_diner_added"
+
+# Toggle Personal Only scope and back to Paris Trip
+- tapOn: "Personal Only"
+- assertVisible: "Personal Ledger"
+- assertVisible: "PERSONAL SPEND (MO)"
+- takeScreenshot: "maestro-artifacts/buttons/10_ledger_personal_scope"
+- tapOn: "Paris Trip (USD)"
+- assertVisible: "YOUR NET POSITION"
+
+# Open Add Expense Bottom Sheet and exercise fields, defaults, split modes, and save
+- tapOn: "Add Expense"
+- assertVisible: "Log Expense"
+- tapOn: "Title or Merchant"
+- inputText: "Croissant Cafe"
+- tapOn: "Subtotal (USD)"
+- inputText: "40.00"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Apply Defaults"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Apply Defaults"
+- scrollUntilVisible:
+    element: "Mark as Tax-Deductible / Reimbursable"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Mark as Tax-Deductible / Reimbursable"
+- scrollUntilVisible:
+    element: "Percent"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Percent"
+- tapOn: "Equal"
+- takeScreenshot: "maestro-artifacts/buttons/11_add_expense_sheet"
+- scrollUntilVisible:
+    element: "Save Expense"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Save Expense"
+- scrollUntilVisible:
+    element: "Croissant Cafe"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Croissant Cafe"
+- takeScreenshot: "maestro-artifacts/buttons/12_ledger_expense_saved"
+
+# Share PNG Card then Delete Expense + Undo
+- tapOn: "PNG Card"
+- waitForAnimationToEnd
+- pressKey: back
+- assertVisible: "Croissant Cafe"
+- tapOn: "Delete Croissant Cafe"
+- assertVisible: "Undo"
+- takeScreenshot: "maestro-artifacts/buttons/13_ledger_delete_undo_bar"
+- tapOn: "Undo"
+- assertVisible: "Croissant Cafe"
+- takeScreenshot: "maestro-artifacts/buttons/14_ledger_expense_restored"

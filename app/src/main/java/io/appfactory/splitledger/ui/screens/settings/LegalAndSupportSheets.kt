@@ -217,7 +217,7 @@ fun CurrencyPickerDialog(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text("${spec.code} · ${spec.symbol}", fontWeight = FontWeight.Bold)
                                     Text(
-                                        text = spec.name,
+                                        text = CurrencyCatalog.localizedName(spec.code, spec.name),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )

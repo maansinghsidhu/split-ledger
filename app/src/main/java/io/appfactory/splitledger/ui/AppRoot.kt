@@ -428,6 +428,7 @@ private fun NavGraphBuilder.registerSecondaryRoutes(
             authBusy = settingsState.authBusy,
             authErrorMessage = settingsState.authErrorMessage,
             statusMessage = settingsState.statusMessage,
+            statusText = settingsState.statusText,
             onClearStatus = settingsVm::clearStatusMessage,
             onClearAuthError = { settingsVm.onAuthAction(SettingsAuthAction.ClearAuthError) },
             onGoogleSignIn = { activity ->
@@ -455,6 +456,7 @@ private fun NavGraphBuilder.registerSecondaryRoutes(
             isBillingLive = settingsState.isBillingLive,
             isFossFlavor = settingsState.isFossFlavor,
             statusMessage = settingsState.statusMessage,
+            statusText = settingsState.statusText,
             onClearStatus = settingsVm::clearStatusMessage,
             onSelectUpgradePlan = settingsVm::selectUpgradePlan,
             onTogglePreviewPro = settingsVm::toggleProPreview,

@@ -75,6 +75,7 @@ import io.appfactory.splitledger.ui.components.SwissLedgerSectionHeader
 import io.appfactory.splitledger.ui.components.SwissRuleDivider
 import io.appfactory.splitledger.ui.components.TabularAmountText
 import io.appfactory.splitledger.ui.components.TierBadgePill
+import io.appfactory.splitledger.ui.resolveLocalizedText
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -124,9 +125,10 @@ fun LedgerScreen(
             onConsumedAddExpense()
         }
     }
+    val context = LocalContext.current
     val undoLabel = stringResource(R.string.action_undo)
-    LaunchedEffect(state.statusMessage) {
-        val msg = state.statusMessage ?: return@LaunchedEffect
+    LaunchedEffect(state.statusMessage, state.statusText) {
+        val msg = context.resolveLocalizedText(state.statusText, state.statusMessage) ?: return@LaunchedEffect
         val actionLabel = if (state.canUndoDelete) undoLabel else null
         val result =
             snackbarHostState.showSnackbar(
@@ -733,7 +735,7 @@ private fun ExpenseTapeItemCard(
     val payerName = expense.paidByMemberId?.let { membersById[it]?.name } ?: selfFallback
     val dateStr =
         remember(expense.occurredAtMs) {
-            SimpleDateFormat("MMM dd, yyyy", Locale.US).format(Date(expense.occurredAtMs))
+            SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()).format(Date(expense.occurredAtMs))
         }
     val paidByText = stringResource(R.string.ledger_paid_by, payerName)
     val itemsText = stringResource(R.string.ledger_items_count, expense.lineItems.size)
@@ -903,20 +905,35 @@ private fun AddMemberDialog(
     onDismiss: () -> Unit,
     onAdd: (String) -> Unit,
 ) {
+    val context = LocalContext.current
     var memberName by rememberSaveable { mutableStateOf("") }
+    var errorMsg by rememberSaveable { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.ledger_add_diner_title, groupName)) },
         text = {
             OutlinedTextField(
                 value = memberName,
-                onValueChange = { memberName = it },
+                onValueChange = {
+                    memberName = it
+                    errorMsg = null
+                },
                 label = { Text(stringResource(R.string.ledger_diner_name_label)) },
                 singleLine = true,
+                isError = errorMsg != null,
+                supportingText = errorMsg?.let { msg -> { Text(msg) } },
             )
         },
         confirmButton = {
-            Button(onClick = { if (memberName.isNotBlank()) onAdd(memberName) }) {
+            Button(
+                onClick = {
+                    if (memberName.isBlank()) {
+                        errorMsg = context.getString(R.string.ledger_err_diner_name)
+                    } else {
+                        onAdd(memberName)
+                    }
+                },
+            ) {
                 Text(stringResource(R.string.action_add))
             }
         },

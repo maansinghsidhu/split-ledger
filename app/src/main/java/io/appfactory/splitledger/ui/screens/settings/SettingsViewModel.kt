@@ -10,6 +10,7 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import io.appfactory.splitledger.BuildConfig
+import io.appfactory.splitledger.R
 import io.appfactory.splitledger.data.preferences.AppThemeMode
 import io.appfactory.splitledger.data.preferences.UserSettings
 import io.appfactory.splitledger.data.repository.LedgerRepository
@@ -30,6 +31,9 @@ import io.appfactory.splitledger.platform.DistributionInfo
 import io.appfactory.splitledger.platform.EntitlementRepository
 import io.appfactory.splitledger.platform.EntitlementSource
 import io.appfactory.splitledger.platform.ShareFileHelper
+import io.appfactory.splitledger.ui.LocalizedText
+import io.appfactory.splitledger.ui.TextArg
+import io.appfactory.splitledger.ui.localizedText
 import io.appfactory.splitledger.ui.screens.subscription.BillingPlanOption
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -114,6 +118,7 @@ private data class SettingsExtraState(
     val authBusy: Boolean = false,
     val authErrorMessage: String? = null,
     val statusMessage: String? = null,
+    val statusText: LocalizedText? = null,
     val deleteDialogState: DeleteAccountDialogState = DeleteAccountDialogState.Hidden,
 )
 
@@ -134,6 +139,7 @@ data class SettingsUiState(
     val authBusy: Boolean = false,
     val authErrorMessage: String? = null,
     val statusMessage: String? = null,
+    val statusText: LocalizedText? = null,
     val deleteDialogState: DeleteAccountDialogState = DeleteAccountDialogState.Hidden,
 )
 
@@ -180,6 +186,7 @@ class SettingsViewModel(
                 authBusy = extra.authBusy,
                 authErrorMessage = extra.authErrorMessage,
                 statusMessage = extra.statusMessage,
+                statusText = extra.statusText,
                 deleteDialogState = extra.deleteDialogState,
             )
         }.stateIn(
@@ -192,8 +199,12 @@ class SettingsViewModel(
         viewModelScope.launch {
             runCatchingCancellable {
                 entitlementRepository.setPreviewTier(if (enablePro) AppTier.PRO else AppTier.FREE)
-                setStatus(if (enablePro) "Switched to SplitLedger Pro preview" else "Switched to SplitLedger Free")
-            } ?: setStatus("Could not update subscription preview.")
+                if (enablePro) {
+                    setStatus("Switched to SplitLedger Pro preview", R.string.msg_settings_pro_on)
+                } else {
+                    setStatus("Switched to SplitLedger Free", R.string.msg_settings_pro_off)
+                }
+            } ?: setStatus("Could not update subscription preview.", R.string.msg_settings_preview_error)
         }
     }
 
@@ -203,7 +214,11 @@ class SettingsViewModel(
             return
         }
         viewModelScope.launch {
-            setStatus("Play Billing purchase flow for ${plan.title} is starting soon.")
+            setStatus(
+                "Play Billing purchase flow for ${plan.title} is starting soon.",
+                R.string.msg_settings_billing_soon,
+                TextArg.Res(plan.titleRes),
+            )
         }
     }
 
@@ -212,14 +227,12 @@ class SettingsViewModel(
             runCatchingCancellable {
                 entitlementRepository.refreshEntitlements()
                 val isPro = entitlementRepository.tier.value == AppTier.PRO
-                setStatus(
-                    if (isPro) {
-                        "SplitLedger Pro entitlement active."
-                    } else {
-                        "No prior Play purchase found — Free plan active."
-                    },
-                )
-            } ?: setStatus("Could not refresh purchases right now.")
+                if (isPro) {
+                    setStatus("SplitLedger Pro entitlement active.", R.string.msg_settings_pro_active)
+                } else {
+                    setStatus("No prior Play purchase found — Free plan active.", R.string.msg_settings_free_active)
+                }
+            } ?: setStatus("Could not refresh purchases right now.", R.string.msg_settings_refresh_error)
         }
     }
 
@@ -232,7 +245,11 @@ class SettingsViewModel(
                     is SettingsPrefAction.SetHapticsEnabled -> repository.preferences.setHapticsEnabled(action.enabled)
                     is SettingsPrefAction.SetDefaultCurrency -> {
                         repository.preferences.setDefaultCurrency(action.code)
-                        setStatus("Default currency set to ${action.code}")
+                        setStatus(
+                            "Default currency set to ${action.code}",
+                            R.string.msg_settings_currency_set,
+                            TextArg.Raw(action.code),
+                        )
                     }
                     is SettingsPrefAction.SetDefaultTipPercent ->
                         repository.preferences.setDefaultTipPercent(action.percent)
@@ -241,16 +258,19 @@ class SettingsViewModel(
                     SettingsPrefAction.ClearTransientCache -> {
                         val summary = repository.clearTransientCaches()
                         val mb = String.format(Locale.US, "%.2f", summary.freedBytes / (1024f * 1024f))
-                        setStatus(
-                            if (summary.deletedFiles == 0) {
-                                "Temporary cache is already clean."
-                            } else {
-                                "Cleared ${summary.deletedFiles} cached file(s) ($mb MB freed)."
-                            },
-                        )
+                        if (summary.deletedFiles == 0) {
+                            setStatus("Temporary cache is already clean.", R.string.msg_settings_cache_clean)
+                        } else {
+                            setStatus(
+                                "Cleared ${summary.deletedFiles} cached file(s) ($mb MB freed).",
+                                R.string.msg_settings_cache_cleared,
+                                TextArg.Raw(summary.deletedFiles),
+                                TextArg.Raw(mb),
+                            )
+                        }
                     }
                 }
-            } ?: setStatus("Could not update preference.")
+            } ?: setStatus("Could not update preference.", R.string.msg_settings_pref_error)
         }
     }
 
@@ -304,14 +324,14 @@ class SettingsViewModel(
         val appContext = context.applicationContext
         viewModelScope.launch {
             runCatchingCancellable {
-                val msg = SettingsBackupHelper.execute(appContext, repository, exportCsv, restoreUri)
-                if (msg != null) setStatus(msg)
-            } ?: setStatus("Backup action failed.")
+                val payload = SettingsBackupHelper.execute(appContext, repository, exportCsv, restoreUri)
+                if (payload != null) setStatus(payload.first, payload.second)
+            } ?: setStatus("Backup action failed.", R.string.msg_settings_backup_error)
         }
     }
 
     internal fun clearMessageInternal() {
-        extraState.update { it.copy(statusMessage = null) }
+        extraState.update { it.copy(statusMessage = null, statusText = null) }
     }
 
     private suspend fun handleAuthSubmission(block: suspend () -> AuthResult) {
@@ -324,11 +344,20 @@ class SettingsViewModel(
                             authBusy = false,
                             authErrorMessage = null,
                             statusMessage = "Signed in as ${res.user.displayName}",
+                            statusText =
+                            localizedText(
+                                R.string.msg_settings_signed_in,
+                                TextArg.Raw(res.user.displayName),
+                            ),
                         )
                     }
                 AuthResult.Cancelled ->
                     extraState.update {
-                        it.copy(authBusy = false, statusMessage = "Sign-in cancelled.")
+                        it.copy(
+                            authBusy = false,
+                            statusMessage = "Sign-in cancelled.",
+                            statusText = localizedText(R.string.msg_settings_signin_cancelled),
+                        )
                     }
                 is AuthResult.Error ->
                     extraState.update {
@@ -350,7 +379,9 @@ class SettingsViewModel(
         extraState.update { it.copy(authBusy = true, authErrorMessage = null) }
         try {
             accountAuthRepository.sendPasswordResetEmail(email)
-                .onSuccess { msg -> extraState.update { it.copy(authBusy = false, statusMessage = msg) } }
+                .onSuccess { msg ->
+                    extraState.update { it.copy(authBusy = false, statusMessage = msg, statusText = null) }
+                }
                 .onFailure { err ->
                     extraState.update {
                         it.copy(
@@ -377,14 +408,22 @@ class SettingsViewModel(
                 cloudSyncRepository.syncSnapshot(state.authState, backupJson, state.expenseCount, state.groupCount)
             result.onSuccess { syncRes ->
                 accountAuthRepository.updateSyncTimestamp("${syncRes.summary} (${syncRes.destinationLabel})")
-                setStatus(syncRes.summary)
+                extraState.update { it.copy(statusMessage = syncRes.summary, statusText = null) }
             }.onFailure { err ->
-                setStatus("Sync failed: ${err.message ?: "Please check your connection."}")
+                val detail = err.message ?: "Please check your connection."
+                setStatus(
+                    "Sync failed: $detail",
+                    R.string.msg_settings_sync_failed,
+                    TextArg.Raw(detail),
+                )
             }
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            setStatus("Sync failed. Your local ledger remains intact.")
+            setStatus(
+                "Sync failed. Your local ledger remains intact.",
+                R.string.msg_settings_sync_failed_offline,
+            )
         } finally {
             extraState.update { it.copy(isSyncing = false) }
         }
@@ -393,8 +432,11 @@ class SettingsViewModel(
     private suspend fun signOutInternal() {
         runCatchingCancellable {
             accountAuthRepository.signOut()
-            setStatus("Logged out — all local ledger data stays safe on your device.")
-        } ?: setStatus("Could not log out.")
+            setStatus(
+                "Logged out — all local ledger data stays safe on your device.",
+                R.string.msg_settings_logged_out,
+            )
+        } ?: setStatus("Could not log out.", R.string.msg_settings_logout_error)
     }
 
     private suspend fun executeAccountDeletion() {
@@ -416,6 +458,7 @@ class SettingsViewModel(
                     it.copy(
                         deleteDialogState = DeleteAccountDialogState.Hidden,
                         statusMessage = "Account & cloud backup deleted. Local ledger data stays on this device.",
+                        statusText = localizedText(R.string.msg_settings_account_deleted),
                     )
                 }
             }
@@ -434,6 +477,7 @@ class SettingsViewModel(
                     it.copy(
                         deleteDialogState = DeleteAccountDialogState.Hidden,
                         statusMessage = result.message,
+                        statusText = null,
                     )
                 }
             }
@@ -470,8 +514,24 @@ class SettingsViewModel(
         }
     }
 
-    private fun setStatus(message: String) {
-        extraState.update { it.copy(statusMessage = message) }
+    private fun setStatus(
+        message: String,
+        resId: Int,
+        vararg args: TextArg,
+    ) {
+        extraState.update {
+            it.copy(
+                statusMessage = message,
+                statusText = localizedText(resId, *args),
+            )
+        }
+    }
+
+    private fun setStatus(
+        message: String,
+        text: LocalizedText,
+    ) {
+        extraState.update { it.copy(statusMessage = message, statusText = text) }
     }
 
     private suspend inline fun runCatchingCancellable(crossinline block: suspend () -> Unit): Unit? = try {
@@ -568,28 +628,40 @@ private object SettingsBackupHelper {
         repository: LedgerRepository,
         exportCsv: Boolean,
         restoreUri: Uri?,
-    ): String? = if (restoreUri != null) {
+    ): Pair<String, LocalizedText>? = if (restoreUri != null) {
         restoreFromUri(context, repository, restoreUri)
     } else {
         exportData(context, repository, exportCsv)
+        null
     }
 
     private suspend fun restoreFromUri(
         context: Context,
         repository: LedgerRepository,
         restoreUri: Uri,
-    ): String {
+    ): Pair<String, LocalizedText> {
         val raw =
             withContext(Dispatchers.IO) {
                 readBoundedBackupText(context, restoreUri)
             }
         return when {
-            raw == SENTINEL_TOO_LARGE -> "Selected backup file exceeds the 5 MB safety limit."
-            raw.isNullOrBlank() -> "Could not read selected backup file."
+            raw == SENTINEL_TOO_LARGE ->
+                "Selected backup file exceeds the 5 MB safety limit." to
+                    localizedText(R.string.msg_settings_backup_too_large)
+            raw.isNullOrBlank() ->
+                "Could not read selected backup file." to
+                    localizedText(R.string.msg_settings_backup_unreadable)
             else ->
                 repository.restoreFromBackupJson(raw).fold(
-                    onSuccess = { count -> "Restored $count expense(s) from backup" },
-                    onFailure = { err -> "Invalid backup JSON: ${err.message}" },
+                    onSuccess = { count ->
+                        "Restored $count expense(s) from backup" to
+                            localizedText(R.string.msg_settings_backup_restored, TextArg.Raw(count))
+                    },
+                    onFailure = { err ->
+                        val msg = err.message.orEmpty()
+                        "Invalid backup JSON: $msg" to
+                            localizedText(R.string.msg_settings_backup_invalid, TextArg.Raw(msg))
+                    },
                 )
         }
     }
@@ -598,7 +670,7 @@ private object SettingsBackupHelper {
         context: Context,
         repository: LedgerRepository,
         exportCsv: Boolean,
-    ): String? {
+    ) {
         val raw = repository.buildBackupJson()
         if (exportCsv) {
             val csv =
@@ -619,7 +691,6 @@ private object SettingsBackupHelper {
             val file = ShareFileHelper.writeExportTextFile(context, "splitledger-backup.json", raw)
             ShareFileHelper.shareFile(context, file, "application/json", "Export SplitLedger Backup JSON")
         }
-        return null
     }
 
     private fun readBoundedBackupText(
