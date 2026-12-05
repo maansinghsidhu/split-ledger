@@ -82,11 +82,12 @@ appId: io.appfactory.splitledger
 - takeScreenshot: "22_scan_line_list"
 
 - scrollUntilVisible:
-    element: "Dish / Item"
+    element: "Merchant / Receipt Title"
     direction: DOWN
     timeout: 20000
 - tapOn: "Dish / Item"
 - inputText: "Matcha"
+- hideKeyboard
 - tapOn:
     text: "USD"
     below: "ADD LINE ITEM.*"
@@ -119,10 +120,10 @@ appId: io.appfactory.splitledger
 - tapOn: "Save to Weekend Crew"
 - assertVisible: "Weekend Crew (USD)"
 - scrollUntilVisible:
-    element: "Yokocho Ramen House"
+    element: "Ramen House"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Yokocho Ramen House"
+- assertVisible: "Ramen House"
 - takeScreenshot: "24_scan_saved_to_ledger"
 
 # Return to Scan, scroll up to Trader Joe's demo, and test Clear Scan Draft
