@@ -52,6 +52,9 @@ appId: io.appfactory.splitledger
     timeout: 20000
 - tapOn: "From EUR"
 - assertVisible: "Convert From Currency"
+- tapOn: "Search 32 currencies"
+- inputText: "JPY"
+- hideKeyboard
 - tapOn: "JPY · ¥"
 - assertVisible: "From JPY"
 - tapOn: "Swap currencies"

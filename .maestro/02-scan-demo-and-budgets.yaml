@@ -83,7 +83,9 @@ appId: io.appfactory.splitledger
     timeout: 20000
 - tapOn: "Dish / Item"
 - inputText: "Matcha"
-- tapOn: "USD"
+- tapOn:
+    text: "USD"
+    below: "ADD LINE ITEM (MANUAL / ADJUST)"
 - inputText: "5.00"
 - hideKeyboard
 - tapOn: "Add line item"
