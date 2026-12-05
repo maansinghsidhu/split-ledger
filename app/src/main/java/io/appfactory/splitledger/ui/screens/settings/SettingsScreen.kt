@@ -320,6 +320,21 @@ private fun SettingsDialogsHost(
 }
 
 @Composable
+private fun resolveAccountModeCopy(state: SettingsUiState): Pair<String, String> {
+    val caps = state.authCapabilities
+    return when {
+        state.isFossFlavor ->
+            stringResource(R.string.auth_mode_title_foss) to stringResource(R.string.auth_mode_desc_foss)
+        caps.isLiveGoogleFirebaseConfigured ->
+            stringResource(R.string.auth_mode_title_play_live) to stringResource(R.string.auth_mode_desc_play_live)
+        caps.modeTitle == "Cloud Account (Offline Preview)" ->
+            stringResource(R.string.auth_mode_title_play_preview) to
+                stringResource(R.string.auth_mode_desc_play_preview)
+        else -> caps.modeTitle to caps.modeDescription
+    }
+}
+
+@Composable
 private fun AccountAndSyncCard(
     state: SettingsUiState,
     onOpenAuth: () -> Unit,
@@ -329,22 +344,7 @@ private fun AccountAndSyncCard(
     onRequestDeleteAccount: () -> Unit,
 ) {
     val caps = state.authCapabilities
-    val resolvedModeTitle =
-        when {
-            state.isFossFlavor -> stringResource(R.string.auth_mode_title_foss)
-            caps.isLiveGoogleFirebaseConfigured -> stringResource(R.string.auth_mode_title_play_live)
-            caps.modeTitle == "Cloud Account (Offline Preview)" ->
-                stringResource(R.string.auth_mode_title_play_preview)
-            else -> caps.modeTitle
-        }
-    val resolvedModeDesc =
-        when {
-            state.isFossFlavor -> stringResource(R.string.auth_mode_desc_foss)
-            caps.isLiveGoogleFirebaseConfigured -> stringResource(R.string.auth_mode_desc_play_live)
-            caps.modeTitle == "Cloud Account (Offline Preview)" ->
-                stringResource(R.string.auth_mode_desc_play_preview)
-            else -> caps.modeDescription
-        }
+    val (resolvedModeTitle, resolvedModeDesc) = resolveAccountModeCopy(state)
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainerLow,

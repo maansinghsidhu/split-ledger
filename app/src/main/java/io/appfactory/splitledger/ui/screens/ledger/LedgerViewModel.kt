@@ -74,6 +74,15 @@ internal data class LedgerStatusPayload(
     val text: LocalizedText,
 )
 
+internal fun MutableStateFlow<LedgerStatusPayload?>.emitStatus(
+    fallback: String,
+    resId: Int,
+    arg1: TextArg? = null,
+    arg2: TextArg? = null,
+) {
+    value = LedgerStatusPayload(fallback, localizedText(resId, arg1, arg2))
+}
+
 class LedgerViewModel(
     internal val repository: LedgerRepository,
     private val entitlementRepository: EntitlementRepository,
@@ -107,14 +116,6 @@ class LedgerViewModel(
             initialValue = LedgerUiState(),
         )
 
-    private fun setStatus(
-        fallback: String,
-        resId: Int,
-        vararg args: TextArg,
-    ) {
-        statusPayload.value = LedgerStatusPayload(fallback, localizedText(resId, *args))
-    }
-
     init {
         viewModelScope.launch {
             try {
@@ -122,7 +123,7 @@ class LedgerViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                setStatus("Could not initialize local ledger database.", R.string.msg_ledger_db_error)
+                statusPayload.emitStatus("Could not initialize local ledger database.", R.string.msg_ledger_db_error)
             }
         }
     }
@@ -138,7 +139,7 @@ class LedgerViewModel(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
-                    setStatus("Could not switch ledger space.", R.string.msg_ledger_switch_error)
+                    statusPayload.emitStatus("Could not switch ledger space.", R.string.msg_ledger_switch_error)
                 }
             }
         }
@@ -155,7 +156,10 @@ class LedgerViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                setStatus("Could not update sync banner preference.", R.string.msg_ledger_banner_error)
+                statusPayload.emitStatus(
+                    "Could not update sync banner preference.",
+                    R.string.msg_ledger_banner_error,
+                )
             }
         }
     }
@@ -177,7 +181,7 @@ class LedgerViewModel(
                 val finalNames = if (names.isEmpty()) listOf("You", "Friend") else names
                 repository.createGroup(trimmedName, validCurrency, finalNames)
                 savedStateHandle[KEY_PERSONAL_SCOPE] = false
-                setStatus(
+                statusPayload.emitStatus(
                     "Created ledger \"$trimmedName\" ($validCurrency)",
                     R.string.msg_ledger_created,
                     TextArg.Raw(trimmedName),
@@ -186,7 +190,7 @@ class LedgerViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                setStatus("Could not create group ledger.", R.string.msg_ledger_create_error)
+                statusPayload.emitStatus("Could not create group ledger.", R.string.msg_ledger_create_error)
             }
         }
     }
@@ -199,7 +203,7 @@ class LedgerViewModel(
                 repository.addMember(groupId, name)
                 val cleanName = name.trim()
                 val groupName = uiState.value.activeGroup?.name.orEmpty()
-                setStatus(
+                statusPayload.emitStatus(
                     "Added $cleanName to $groupName",
                     R.string.msg_ledger_diner_added,
                     TextArg.Raw(cleanName),
@@ -208,7 +212,7 @@ class LedgerViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                setStatus("Could not add diner.", R.string.msg_ledger_diner_error)
+                statusPayload.emitStatus("Could not add diner.", R.string.msg_ledger_diner_error)
             }
         }
     }
@@ -217,7 +221,7 @@ class LedgerViewModel(
         viewModelScope.launch {
             try {
                 repository.saveExpense(record)
-                setStatus(
+                statusPayload.emitStatus(
                     "Saved \"${record.title}\"",
                     R.string.msg_ledger_expense_saved,
                     TextArg.Raw(record.title),
@@ -225,7 +229,7 @@ class LedgerViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                setStatus("Could not save expense.", R.string.msg_ledger_expense_save_error)
+                statusPayload.emitStatus("Could not save expense.", R.string.msg_ledger_expense_save_error)
             }
         }
     }
@@ -236,18 +240,18 @@ class LedgerViewModel(
                 val removed = repository.deleteExpense(expenseId)
                 deletedExpenseUndoCandidate.value = removed
                 if (removed != null) {
-                    setStatus(
+                    statusPayload.emitStatus(
                         "Removed \"${removed.title}\"",
                         R.string.msg_ledger_expense_removed,
                         TextArg.Raw(removed.title),
                     )
                 } else {
-                    setStatus("Removed expense entry", R.string.msg_ledger_expense_removed_generic)
+                    statusPayload.emitStatus("Removed expense entry", R.string.msg_ledger_expense_removed_generic)
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                setStatus("Could not remove expense.", R.string.msg_ledger_expense_remove_error)
+                statusPayload.emitStatus("Could not remove expense.", R.string.msg_ledger_expense_remove_error)
             }
         }
     }
@@ -267,11 +271,11 @@ class LedgerViewModel(
                         currencyCode = transfer.currencyCode,
                     ),
                 )
-                setStatus("Marked settlement complete", R.string.msg_ledger_settled)
+                statusPayload.emitStatus("Marked settlement complete", R.string.msg_ledger_settled)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                setStatus("Could not record settlement.", R.string.msg_ledger_settle_error)
+                statusPayload.emitStatus("Could not record settlement.", R.string.msg_ledger_settle_error)
             } finally {
                 isSettling = false
             }
@@ -283,11 +287,11 @@ class LedgerViewModel(
             try {
                 repository.loadSampleTripDemo()
                 savedStateHandle[KEY_PERSONAL_SCOPE] = false
-                setStatus("Loaded Tokyo Autumn Trip sample ledger", R.string.msg_ledger_sample_loaded)
+                statusPayload.emitStatus("Loaded Tokyo Autumn Trip sample ledger", R.string.msg_ledger_sample_loaded)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                setStatus("Could not load sample trip.", R.string.msg_ledger_sample_error)
+                statusPayload.emitStatus("Could not load sample trip.", R.string.msg_ledger_sample_error)
             }
         }
     }
@@ -304,17 +308,9 @@ class LedgerViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                setStatus("Export could not be completed.", R.string.msg_ledger_export_error)
+                statusPayload.emitStatus("Export could not be completed.", R.string.msg_ledger_export_error)
             }
         }
-    }
-
-    internal fun emitRestoredStatus(title: String) {
-        setStatus("Restored \"$title\"", R.string.msg_ledger_expense_restored, TextArg.Raw(title))
-    }
-
-    internal fun emitRestoreErrorStatus() {
-        setStatus("Could not restore deleted expense.", R.string.msg_ledger_expense_restore_error)
     }
 
     class Factory(
@@ -351,11 +347,18 @@ fun LedgerViewModel.restoreLastDeletedExpense() {
     viewModelScope.launch {
         try {
             repository.saveExpense(candidate.copy(id = 0L))
-            emitRestoredStatus(candidate.title)
+            statusPayload.emitStatus(
+                "Restored \"${candidate.title}\"",
+                R.string.msg_ledger_expense_restored,
+                TextArg.Raw(candidate.title),
+            )
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            emitRestoreErrorStatus()
+            statusPayload.emitStatus(
+                "Could not restore deleted expense.",
+                R.string.msg_ledger_expense_restore_error,
+            )
         }
     }
 }

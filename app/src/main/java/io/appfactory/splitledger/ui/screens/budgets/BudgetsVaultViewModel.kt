@@ -65,6 +65,15 @@ private data class BudgetsStatusPayload(
     val text: LocalizedText,
 )
 
+private fun MutableStateFlow<BudgetsStatusPayload?>.emitStatus(
+    fallback: String,
+    resId: Int,
+    arg1: TextArg? = null,
+    arg2: TextArg? = null,
+) {
+    value = BudgetsStatusPayload(fallback, localizedText(resId, arg1, arg2))
+}
+
 private data class ConverterInputs(
     val amountInput: String = "100.00",
     val fromCode: String = "EUR",
@@ -91,14 +100,6 @@ class BudgetsVaultViewModel(
         )
     private val isBatchScanning = MutableStateFlow(false)
     private val statusPayload = MutableStateFlow<BudgetsStatusPayload?>(null)
-
-    private fun setStatus(
-        fallback: String,
-        resId: Int,
-        vararg args: TextArg,
-    ) {
-        statusPayload.value = BudgetsStatusPayload(fallback, localizedText(resId, *args))
-    }
 
     val uiState: StateFlow<BudgetsVaultUiState> =
         combine(
@@ -204,13 +205,13 @@ class BudgetsVaultViewModel(
         val currency = uiState.value.baseCurrency
         val minor = MoneyFormatter.parseToMinor(limitInput, currency)
         if (minor == null || minor < 0L) {
-            setStatus("Budget limit cannot be negative.", R.string.msg_budget_negative)
+            statusPayload.emitStatus("Budget limit cannot be negative.", R.string.msg_budget_negative)
             return
         }
         viewModelScope.launch {
             try {
                 repository.upsertBudget(category, minor, currency)
-                setStatus(
+                statusPayload.emitStatus(
                     "Updated ${category.displayName} budget",
                     R.string.msg_budget_updated,
                     TextArg.Res(category.displayNameRes),
@@ -218,7 +219,7 @@ class BudgetsVaultViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                setStatus("Could not update budget limit.", R.string.msg_budget_update_error)
+                statusPayload.emitStatus("Could not update budget limit.", R.string.msg_budget_update_error)
             }
         }
     }
@@ -240,13 +241,13 @@ class BudgetsVaultViewModel(
     ) {
         val rate = rateInput.toDoubleOrNull()
         if (rate == null || !rate.isFinite() || rate <= 0.0) {
-            setStatus("Enter a positive exchange rate.", R.string.msg_rate_positive)
+            statusPayload.emitStatus("Enter a positive exchange rate.", R.string.msg_rate_positive)
             return
         }
         viewModelScope.launch {
             try {
                 repository.updateCurrencyRate(currencyCode, rate)
-                setStatus(
+                statusPayload.emitStatus(
                     "Saved offline $currencyCode rate ($rate / USD)",
                     R.string.msg_rate_saved,
                     TextArg.Raw(currencyCode),
@@ -255,7 +256,7 @@ class BudgetsVaultViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                setStatus("Could not save custom rate.", R.string.msg_rate_save_error)
+                statusPayload.emitStatus("Could not save custom rate.", R.string.msg_rate_save_error)
             }
         }
     }
@@ -264,7 +265,7 @@ class BudgetsVaultViewModel(
         viewModelScope.launch {
             try {
                 repository.updateCurrencyRate(currencyCode, null)
-                setStatus(
+                statusPayload.emitStatus(
                     "Reset $currencyCode to offline reference rate",
                     R.string.msg_rate_reset,
                     TextArg.Raw(currencyCode),
@@ -272,7 +273,7 @@ class BudgetsVaultViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                setStatus("Could not reset custom rate.", R.string.msg_rate_reset_error)
+                statusPayload.emitStatus("Could not reset custom rate.", R.string.msg_rate_reset_error)
             }
         }
     }
@@ -314,7 +315,7 @@ class BudgetsVaultViewModel(
                         bitmap.recycle()
                     }
                 }
-                setStatus(
+                statusPayload.emitStatus(
                     "Batch scanned $imported travel & tax receipts into Vault",
                     R.string.msg_batch_demo_done,
                     TextArg.Raw(imported),
@@ -322,7 +323,7 @@ class BudgetsVaultViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                setStatus("Batch demo scan failed. Please try again.", R.string.msg_batch_demo_error)
+                statusPayload.emitStatus("Batch demo scan failed. Please try again.", R.string.msg_batch_demo_error)
             } finally {
                 isBatchScanning.value = false
             }
@@ -349,20 +350,20 @@ class BudgetsVaultViewModel(
                 }
                 when {
                     count > 0 && skipped > 0 ->
-                        setStatus(
+                        statusPayload.emitStatus(
                             "Batch imported $count receipt(s) ($skipped unreadable skipped)",
                             R.string.msg_batch_import_partial,
                             TextArg.Raw(count),
                             TextArg.Raw(skipped),
                         )
                     count > 0 ->
-                        setStatus(
+                        statusPayload.emitStatus(
                             "Batch imported $count receipt(s)",
                             R.string.msg_batch_import_done,
                             TextArg.Raw(count),
                         )
                     else ->
-                        setStatus(
+                        statusPayload.emitStatus(
                             "No readable receipt totals found in selected files.",
                             R.string.msg_batch_import_empty,
                         )
@@ -370,7 +371,7 @@ class BudgetsVaultViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                setStatus("Batch receipt import failed.", R.string.msg_batch_import_error)
+                statusPayload.emitStatus("Batch receipt import failed.", R.string.msg_batch_import_error)
             } finally {
                 isBatchScanning.value = false
             }
@@ -394,7 +395,7 @@ class BudgetsVaultViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                setStatus("Could not export Tax PDF.", R.string.msg_tax_pdf_error)
+                statusPayload.emitStatus("Could not export Tax PDF.", R.string.msg_tax_pdf_error)
             }
         }
     }
@@ -418,7 +419,7 @@ class BudgetsVaultViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                setStatus("Could not export Tax CSV.", R.string.msg_tax_csv_error)
+                statusPayload.emitStatus("Could not export Tax CSV.", R.string.msg_tax_csv_error)
             }
         }
     }
@@ -426,7 +427,7 @@ class BudgetsVaultViewModel(
     fun enableProPreview() {
         viewModelScope.launch {
             entitlementRepository.setPreviewTier(AppTier.PRO)
-            setStatus(
+            statusPayload.emitStatus(
                 "Pro Preview active — Batch Tax Scanner & PDF Bundle unlocked",
                 R.string.msg_budgets_pro_enabled,
             )

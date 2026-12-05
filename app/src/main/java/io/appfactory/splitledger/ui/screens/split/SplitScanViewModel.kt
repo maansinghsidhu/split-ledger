@@ -154,9 +154,10 @@ class SplitScanViewModel(
     private fun setStatus(
         fallback: String,
         resId: Int,
-        vararg args: TextArg,
+        arg1: TextArg? = null,
+        arg2: TextArg? = null,
     ) {
-        statusPayload.value = SplitStatusPayload(fallback, localizedText(resId, *args))
+        statusPayload.value = SplitStatusPayload(fallback, localizedText(resId, arg1, arg2))
     }
 
     private fun updateDraft(

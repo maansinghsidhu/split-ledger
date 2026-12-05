@@ -517,12 +517,13 @@ class SettingsViewModel(
     private fun setStatus(
         message: String,
         resId: Int,
-        vararg args: TextArg,
+        arg1: TextArg? = null,
+        arg2: TextArg? = null,
     ) {
         extraState.update {
             it.copy(
                 statusMessage = message,
-                statusText = localizedText(resId, *args),
+                statusText = localizedText(resId, arg1, arg2),
             )
         }
     }

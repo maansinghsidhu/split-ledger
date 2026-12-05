@@ -21,8 +21,9 @@ data class LocalizedText(
 
 fun localizedText(
     @StringRes resId: Int,
-    vararg args: TextArg,
-): LocalizedText = LocalizedText(resId = resId, args = args.toList())
+    arg1: TextArg? = null,
+    arg2: TextArg? = null,
+): LocalizedText = LocalizedText(resId = resId, args = listOfNotNull(arg1, arg2))
 
 fun Context.resolveLocalizedText(
     text: LocalizedText?,
@@ -35,8 +36,13 @@ fun Context.resolveLocalizedText(
                 is TextArg.Raw -> arg.value
                 is TextArg.Res -> getString(arg.resId)
             }
-        }.toTypedArray()
-    return if (resolvedArgs.isEmpty()) getString(text.resId) else getString(text.resId, *resolvedArgs)
+        }
+    return when (resolvedArgs.size) {
+        0 -> getString(text.resId)
+        1 -> getString(text.resId, resolvedArgs[0])
+        2 -> getString(text.resId, resolvedArgs[0], resolvedArgs[1])
+        else -> getString(text.resId)
+    }
 }
 
 @StringRes
