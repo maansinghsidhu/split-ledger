@@ -39,6 +39,7 @@ android {
         }
         create("play") {
             dimension = "distribution"
+            applicationId = "com.splitledger"
             val googleWebClientId = (project.findProperty("GOOGLE_WEB_CLIENT_ID") as String?)?.trim() ?: ""
             val tenantId =
                 (project.findProperty("FIREBASE_TENANT_ID") as String?)?.trim()?.takeIf { it.isNotEmpty() }
