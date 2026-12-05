@@ -89,7 +89,7 @@ appId: io.appfactory.splitledger
 - inputText: "Matcha"
 - tapOn:
     text: "USD"
-    below: "ADD LINE ITEM (MANUAL / ADJUST)"
+    below: "ADD LINE ITEM.*"
 - inputText: "5.00"
 - hideKeyboard
 - tapOn: "Add line item"
